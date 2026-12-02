@@ -1,0 +1,8 @@
+{
+  "name": "RILZ — AI Women's Fashion Marketplace & Store Builder",
+  "description": "Multi-store women's fashion marketplace, store builder, 3D couture showcase, and customizable AI fashion assistant in Arabic, English, and French.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
