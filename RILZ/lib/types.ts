@@ -12,6 +12,7 @@ export type MainView =
   | 'my-store'
   | 'admin-panel'
   | 'favorites'
+  | 'rilz'
   | 'purchases'
   | 'account';
 
@@ -61,6 +62,69 @@ export interface StoreOriginRect {
   height: number;
 }
 
+export interface ProductVariant {
+  color: string;
+  size: string;
+  stock: number;
+  price?: number;
+  imageKey?: StoreEditorialMediaKey;
+  customImageUrl?: string;
+}
+
+export interface RestockSubscription {
+  id: string;
+  productId: string;
+  color: string;
+  size: string;
+  email: string;
+  userId?: string;
+  createdAt: string;
+}
+
+export type GarmentCut = 'fitted' | 'regular' | 'relaxed' | 'oversized' | 'structured';
+export type FabricElasticity = 'non_stretch' | 'slight_stretch' | 'high_stretch';
+export type StoreSizingSystem = 'tailored_french' | 'standard_european' | 'relaxed_modest';
+
+export interface GarmentSizeMeasurement {
+  size: string;
+  bustCm?: [number, number];
+  waistCm?: [number, number];
+  hipCm?: [number, number];
+  garmentLengthCm?: number;
+  shoulderCm?: number;
+  recommendedHeightCm?: [number, number];
+}
+
+export interface GarmentSizingSpec {
+  cut: GarmentCut;
+  elasticity: FabricElasticity;
+  fitNotes?: LocalizedText;
+  elasticityNotes?: LocalizedText;
+  measurementsBySize: GarmentSizeMeasurement[];
+}
+
+export type PreferredFit = 'fitted' | 'regular' | 'loose';
+export type HeightUnit = 'cm' | 'ft_in';
+export type WeightUnit = 'kg' | 'lb';
+export type BodyMeasureUnit = 'cm' | 'in';
+
+export interface CustomerFitProfile {
+  heightCm?: number;
+  weightKg?: number;
+  usualSize?: string;
+  preferredFit: PreferredFit;
+  bustCm?: number;
+  waistCm?: number;
+  hipCm?: number;
+  referenceBrand?: string;
+  referenceBrandSize?: string;
+  heightUnit: HeightUnit;
+  weightUnit: WeightUnit;
+  bodyUnit: BodyMeasureUnit;
+  consentSaved: boolean;
+  updatedAt: string;
+}
+
 export interface Product {
   id: string;
   storeId: string;
@@ -76,6 +140,8 @@ export interface Product {
   originalPrice?: number;
   colors: string[];
   sizes: string[];
+  variants?: ProductVariant[];
+  sizingSpec?: GarmentSizingSpec;
   material: LocalizedText;
   style: LocalizedText;
   length: 'mini' | 'midi' | 'maxi' | 'standard';
@@ -93,6 +159,34 @@ export interface Product {
   isBestseller?: boolean;
   isExclusiveDrop?: boolean;
   salesCount?: number;
+}
+
+export interface GeoCoordinates {
+  lat: number;
+  lng: number;
+}
+
+export interface StoreLocation {
+  label: LocalizedText;
+  city: string;
+  address: string;
+  coords: GeoCoordinates;
+}
+
+export interface CourierTelemetry {
+  lat: number;
+  lng: number;
+  updatedAt: string;
+  headingDeg?: number;
+  note?: LocalizedText;
+}
+
+export interface OrderTrackingEvent {
+  id: string;
+  stage: 'accepted' | 'in_transit' | 'delivered';
+  label: LocalizedText;
+  detail?: LocalizedText;
+  timestamp?: string;
 }
 
 export interface Store {
@@ -113,6 +207,9 @@ export interface Store {
   returnPolicy: LocalizedText;
   coverImageKey: Product['imageKey'];
   logoUrl?: string;
+  supportsSilkGarmentBag?: boolean;
+  sizingSystem?: StoreSizingSystem;
+  location?: StoreLocation;
 }
 
 export interface CartItem {
@@ -138,24 +235,50 @@ export interface AddToCartFlyMeta {
   eventTimeStamp?: number;
 }
 
+export interface OrderItem {
+  productId: string;
+  name: LocalizedText;
+  storeName: string;
+  price: number;
+  quantity: number;
+  color: string;
+  size: string;
+  imageKey: StoreEditorialMediaKey;
+  customImageUrl?: string;
+}
+
+export type DeliveryMethod = 'standard' | 'express';
+
 export interface Order {
   id: string;
   orderNumber: string;
   createdAt: string;
   status: 'confirmed' | 'preparing' | 'shipped' | 'completed';
+  paymentStatus?: 'paid' | 'pending';
+  trackingNumber?: string;
+  estimatedDelivery?: string;
+  estimatedDeliveryAt?: string;
+  subtotal?: number;
+  discount?: number;
+  deliveryFee?: number;
+  deliveryMethod?: DeliveryMethod;
+  deliveryFeeDetermined?: boolean;
+  taxAmount?: number;
   total: number;
-  items: Array<{
-    productId: string;
-    name: LocalizedText;
-    storeName: string;
-    price: number;
-    quantity: number;
-    color: string;
-    size: string;
-    imageKey: Product['imageKey'];
-  }>;
+  items: OrderItem[];
   shippingAddress: string;
   paymentMethod: 'card' | 'cod';
+  giftWrapping?: boolean;
+  giftNote?: string;
+  customerId?: string;
+  storeId?: string;
+  storeAcceptedAt?: string;
+  dispatchedAt?: string;
+  deliveredAt?: string;
+  destinationCoords?: GeoCoordinates;
+  courierLocation?: CourierTelemetry;
+  trackingEvents?: OrderTrackingEvent[];
+  trackingAcknowledgedDelivered?: boolean;
 }
 
 export interface UserAccount {

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   canPerformProtectedAction,
   computeCartSummary,
+  computeCheckoutInvoice,
   computePlatformRevenue,
   filterAccessoriesProducts,
   filterWomensProducts,
@@ -116,6 +117,47 @@ test('cart calculation applies complimentary shipping over $250 and totals accur
   assert.equal(freeShipping.subtotal, 420);
   assert.equal(freeShipping.shipping, 0);
   assert.equal(freeShipping.total, 420);
+});
+
+test('checkout invoice computes Subtotal - Discounts + Delivery Fee + Taxes accurately without double-counting', () => {
+  const itemBelowThreshold = [
+    { productId: 'prod-9', quantity: 1, selectedColor: 'Champagne Gold', selectedSize: 'One Size' },
+  ];
+  const standardInvoice = computeCheckoutInvoice({
+    cart: itemBelowThreshold,
+    products: SEED_PRODUCTS,
+    address: '24 Avenue Montaigne, Paris',
+    deliveryMethod: 'standard',
+  });
+  assert.equal(standardInvoice.subtotal, 120);
+  assert.equal(standardInvoice.discount, 0);
+  assert.equal(standardInvoice.deliveryFeeDetermined, true);
+  assert.equal(standardInvoice.deliveryFee, 18);
+  assert.equal(standardInvoice.taxAmount, 0);
+  assert.equal(standardInvoice.finalTotal, 138);
+
+  const expressInvoice = computeCheckoutInvoice({
+    cart: [{ productId: 'prod-1', quantity: 1, selectedColor: 'Rose Pink', selectedSize: 'M' }],
+    products: SEED_PRODUCTS,
+    address: '24 Avenue Montaigne, Paris',
+    deliveryMethod: 'express',
+    discount: 20,
+  });
+  assert.equal(expressInvoice.subtotal, 420);
+  assert.equal(expressInvoice.discount, 20);
+  assert.equal(expressInvoice.deliveryFee, 28);
+  assert.equal(expressInvoice.finalTotal, 428);
+
+  // Undetermined address must not fabricate a delivery fee
+  const pendingAddress = computeCheckoutInvoice({
+    cart: itemBelowThreshold,
+    products: SEED_PRODUCTS,
+    address: '   ',
+    deliveryMethod: 'standard',
+  });
+  assert.equal(pendingAddress.deliveryFeeDetermined, false);
+  assert.equal(pendingAddress.deliveryFee, 0);
+  assert.equal(pendingAddress.finalTotal, 120);
 });
 
 test('language direction and marketplace search behave accurately', () => {

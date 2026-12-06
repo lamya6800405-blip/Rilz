@@ -1,5 +1,11 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import { AtelierCursor } from '@/components/AtelierCursor';
+import { TooltipProvider } from '@/components/ui/tooltip';
+import { Geist } from "next/font/google";
+import { cn } from "@/lib/utils";
+
+const geist = Geist({subsets:['latin'],variable:'--font-sans'});
 
 export const metadata: Metadata = {
   title: 'RILZ — AI Women\'s Fashion Marketplace & Store Builder',
@@ -41,7 +47,7 @@ const THEME_INIT_SCRIPT = `
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning className={cn("font-sans", geist.variable)}>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
@@ -49,7 +55,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         suppressHydrationWarning
         className="min-h-screen antialiased bg-[var(--color-background)] text-[var(--color-text-primary)] selection:bg-[var(--color-selected)] selection:text-[var(--color-ink-on-pink)]"
       >
-        {children}
+        <AtelierCursor />
+        <TooltipProvider delay={240}>{children}</TooltipProvider>
       </body>
     </html>
   );

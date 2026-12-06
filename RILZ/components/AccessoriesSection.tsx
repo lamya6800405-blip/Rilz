@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Crown, Gem, Sparkles, Watch, X } from 'lucide-react';
 import type {
   AccessoriesFilterState,
@@ -13,6 +14,12 @@ import type {
 import type { Translations } from '@/lib/i18n';
 import { filterAccessoriesProducts } from '@/lib/catalog-logic';
 import { ProductCard } from './ProductCard';
+import type { CapturedProductCardHandle } from '@/lib/capture-card-origin';
+import { AtelierStaggerGrid, AtelierStaggerItem } from './AtelierMotion';
+import { ATELIER_SPRING } from '@/lib/atelier-motion';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 interface AccessoriesSectionProps {
   t: Translations;
@@ -24,7 +31,7 @@ interface AccessoriesSectionProps {
   favorites: string[];
   onToggleFavorite: (productId: string) => void;
   onQuickAdd: (product: Product, flyMeta?: AddToCartFlyMeta) => void;
-  onOpenDetail: (product: Product) => void;
+  onOpenDetail: (product: Product, origin?: CapturedProductCardHandle | null) => void;
 }
 
 export function AccessoriesSection({
@@ -39,6 +46,7 @@ export function AccessoriesSection({
   onQuickAdd,
   onOpenDetail,
 }: AccessoriesSectionProps) {
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const accessories = products.filter((p) => p.department === 'accessories');
   const filtered = filterAccessoriesProducts(products, filters, searchQuery);
   const uniqueColors = Array.from(new Set(accessories.flatMap((p) => p.colors)));
@@ -79,34 +87,30 @@ export function AccessoriesSection({
           </p>
         </div>
 
-        {/* Dedicated Accessories Navigation Pills */}
-        <div
-          role="tablist"
-          data-guide-target="accessories-tabs"
-          aria-label={t.accessoriesNav.accessories}
-          className="flex flex-wrap items-center gap-2 rounded-full bg-[var(--color-background-secondary)] border border-[var(--color-border)] p-1.5"
+        {/* Dedicated Accessories Navigation Pills via shadcn Tabs */}
+        <Tabs
+          value={filters.subTab}
+          onValueChange={(nextSubTab) =>
+            onChangeFilters({ ...filters, subTab: nextSubTab as AccessoriesSubTab })
+          }
         >
-          {subTabs.map((tab) => {
-            const active = filters.subTab === tab.id;
-            return (
-              <button
+          <TabsList
+            data-guide-target="accessories-tabs"
+            aria-label={t.accessoriesNav.accessories}
+            className="flex flex-wrap items-center gap-1.5 rounded-full bg-[var(--color-background-secondary)] border border-[var(--color-border)] p-1.5 h-auto"
+          >
+            {subTabs.map((tab) => (
+              <TabsTrigger
                 key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => onChangeFilters({ ...filters, subTab: tab.id })}
-                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap ${
-                  active
-                    ? 'bg-[var(--color-selected)] text-[var(--color-ink-on-pink)] shadow-xs'
-                    : 'text-[var(--color-text-primary)] hover:bg-[var(--color-hover)]'
-                }`}
+                value={tab.id}
+                className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap"
               >
                 {tab.icon}
                 {tab.label}
-              </button>
-            );
-          })}
-        </div>
+              </TabsTrigger>
+            ))}
+          </TabsList>
+        </Tabs>
       </div>
 
       {/* Details Interface (Evening Wear, Outfit, Crown, Wreath, Color, Specify Details) */}
@@ -115,14 +119,16 @@ export function AccessoriesSection({
           <h2 className="text-sm font-semibold text-[var(--color-text-primary)]">
             {t.accessoriesNav.detailsTitle}
           </h2>
-          <button
+          <Button
             type="button"
+            variant="secondary"
+            size="sm"
             onClick={resetDetails}
-            className="inline-flex items-center gap-1 rounded-full bg-[var(--color-button-secondary)] px-3 py-1 text-xs font-semibold text-[var(--color-button-secondary-text)] hover:bg-[var(--color-selected)] hover:text-[var(--color-ink-on-pink)] transition-colors"
+            className="h-8 rounded-full px-3 text-xs font-semibold"
           >
             <X className="w-3.5 h-3.5" />
             {t.accessoriesNav.resetDetails}
-          </button>
+          </Button>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-end">
@@ -135,9 +141,11 @@ export function AccessoriesSection({
               {detailOptions.map((opt) => {
                 const active = filters.detailOption === opt.id;
                 return (
-                  <button
+                  <motion.button
                     key={opt.id}
                     type="button"
+                    whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+                    transition={ATELIER_SPRING}
                     onClick={() =>
                       onChangeFilters({
                         ...filters,
@@ -145,14 +153,14 @@ export function AccessoriesSection({
                         detailOption: active ? 'all' : opt.id,
                       })
                     }
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                       active
-                        ? 'bg-[var(--color-selected)] text-[var(--color-ink-on-pink)]'
+                        ? 'bg-[var(--color-selected)] text-[var(--color-ink-on-pink)] shadow-xs'
                         : 'bg-[var(--color-surface)] text-[var(--color-text-primary)] border border-[var(--color-border)] hover:bg-[var(--color-hover)]'
                     }`}
                   >
                     {opt.label}
-                  </button>
+                  </motion.button>
                 );
               })}
             </div>
@@ -164,35 +172,39 @@ export function AccessoriesSection({
               {t.accessoriesNav.color}
             </p>
             <div className="flex flex-wrap gap-1.5">
-              <button
+              <motion.button
                 type="button"
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+                transition={ATELIER_SPRING}
                 onClick={() => onChangeFilters({ ...filters, color: 'all' })}
-                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                   filters.color === 'all'
-                    ? 'bg-[var(--color-selected)] text-[var(--color-ink-on-pink)]'
+                    ? 'bg-[var(--color-selected)] text-[var(--color-ink-on-pink)] shadow-xs'
                     : 'bg-[var(--color-surface)] text-[var(--color-text-primary)] border border-[var(--color-border)] hover:bg-[var(--color-hover)]'
                 }`}
               >
                 {t.womensFilters.all}
-              </button>
+              </motion.button>
               {uniqueColors.map((c) => (
-                <button
+                <motion.button
                   key={c}
                   type="button"
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+                  transition={ATELIER_SPRING}
                   onClick={() => onChangeFilters({ ...filters, color: c })}
-                  className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
+                  className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                     filters.color === c
-                      ? 'bg-[var(--color-selected)] text-[var(--color-ink-on-pink)]'
+                      ? 'bg-[var(--color-selected)] text-[var(--color-ink-on-pink)] shadow-xs'
                       : 'bg-[var(--color-surface)] text-[var(--color-text-primary)] border border-[var(--color-border)] hover:bg-[var(--color-hover)]'
                   }`}
                 >
                   {c}
-                </button>
+                </motion.button>
               ))}
             </div>
           </div>
 
-          {/* Specify Details */}
+          {/* Specify Details via shadcn Input */}
           <div>
             <label
               htmlFor="specify-accessory-details"
@@ -200,7 +212,7 @@ export function AccessoriesSection({
             >
               {t.accessoriesNav.specifyDetails}
             </label>
-            <input
+            <Input
               id="specify-accessory-details"
               type="text"
               value={filters.specifyDetails}
@@ -208,7 +220,7 @@ export function AccessoriesSection({
                 onChangeFilters({ ...filters, specifyDetails: e.target.value })
               }
               placeholder={t.accessoriesNav.specifyPlaceholder}
-              className="w-full rounded-full bg-[var(--color-input-bg)] border border-[var(--color-input-border)] px-4 py-2 text-xs sm:text-sm text-[var(--color-text-primary)] placeholder:text-[var(--color-placeholder)] focus:outline-2 focus:outline-[var(--color-focus-ring)]"
+              className="h-10 text-xs sm:text-sm"
             />
           </div>
         </div>
@@ -219,29 +231,32 @@ export function AccessoriesSection({
           <p className="font-display text-2xl font-semibold text-[var(--color-text-primary)]">
             {t.womensFilters.emptyTitle}
           </p>
-          <button
+          <Button
             type="button"
+            variant="default"
             onClick={resetDetails}
-            className="rounded-full bg-[var(--color-button-primary)] hover:bg-[var(--color-button-primary-hover)] text-[var(--color-button-primary-text)] px-5 py-2 text-xs font-semibold transition-colors"
+            className="px-5 py-2 text-xs font-semibold"
           >
             {t.accessoriesNav.resetDetails}
-          </button>
+          </Button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-3">
-          {filtered.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              language={language}
-              t={t}
-              isFavorite={favorites.includes(product.id)}
-              onToggleFavorite={onToggleFavorite}
-              onQuickAdd={onQuickAdd}
-              onOpenDetail={onOpenDetail}
-            />
+        <AtelierStaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-3">
+          {filtered.map((product, index) => (
+            <AtelierStaggerItem key={product.id} index={index}>
+              <ProductCard
+                product={product}
+                language={language}
+                t={t}
+                isFavorite={favorites.includes(product.id)}
+                onToggleFavorite={onToggleFavorite}
+                onQuickAdd={onQuickAdd}
+                onOpenDetail={onOpenDetail}
+                cardScope="accessories"
+              />
+            </AtelierStaggerItem>
           ))}
-        </div>
+        </AtelierStaggerGrid>
       )}
     </section>
   );

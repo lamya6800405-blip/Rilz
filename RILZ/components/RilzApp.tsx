@@ -9,10 +9,13 @@ import type {
   AddToCartFlyMeta,
   AssistantConfig,
   CartItem,
+  CustomerFitProfile,
+  DeliveryMethod,
   Language,
   MainView,
   Order,
   Product,
+  RestockSubscription,
   Store,
   StoreOriginRect,
   ThemeMode,
@@ -27,6 +30,7 @@ import { resolveFlyImageCandidate, type RectBox } from '@/lib/fly-to-cart';
 import {
   canPerformProtectedAction,
   computeCartSummary,
+  computeCheckoutInvoice,
   getDefaultViewForRole,
   getTextDirection,
 } from '@/lib/catalog-logic';
@@ -34,6 +38,19 @@ import {
   DEFAULT_ASSISTANT_CONFIG,
   normalizeAssistantConfig,
 } from '@/lib/assistant-engine';
+import {
+  hasDuplicateRestockSubscription,
+  isVariantAvailable,
+  pickInitialAvailableVariant,
+  resolveVariantRecord,
+  validateRestockEmail,
+} from '@/lib/variant-availability';
+import {
+  canStartProductExpansion,
+  type ExpansionPhase,
+} from '@/lib/product-expansion';
+import type { CapturedProductCardHandle } from '@/lib/capture-card-origin';
+import type { RestockRegisterResult } from './LuxuryAvailabilityNotice';
 import { TopNavBar } from './TopNavBar';
 import { BottomNavBar } from './BottomNavBar';
 import { HeroSection } from './HeroSection';
@@ -54,6 +71,44 @@ import {
 import { AdminControlPanel, StoreOwnerDashboard } from './OwnerAndAdminDashboards';
 import { PersistentAssistantController } from './PersistentAssistantController';
 import { FlyToCartOverlay, type FlyToCartFlight } from './FlyToCartOverlay';
+import { OrderConfirmationModal } from './OrderConfirmationModal';
+import { FloatingOrderTrackButton } from './FloatingOrderTrackButton';
+import { SmartOrderTrackingModal } from './SmartOrderTrackingModal';
+import {
+  buildConfirmedOrder,
+  buildStylingSessionSeed,
+  canSubmitCheckoutOrder,
+  type StylingSessionSeed,
+} from '@/lib/order-confirmation';
+import {
+  applyOwnerOrderAction,
+  canCustomerCompleteOrder,
+  completeCustomerOrder,
+  getEligibleActiveOrders,
+  type OwnerOrderAction,
+  type RectGeometry,
+} from '@/lib/order-tracking';
+import {
+  buildPreCheckoutStylingSeed,
+  saveBagItemToFavorites,
+  updateCartItemQuantityBounded,
+} from '@/lib/purchases-experience';
+import { RilzVideosView } from './RilzVideosView';
+import {
+  canUserAddRilzVideo,
+  toggleIdInList,
+  type RilzComment,
+  type RilzVideoReel,
+} from '@/lib/rilz-videos';
+import { toast } from 'sonner';
+import { Toaster } from '@/components/ui/sonner';
+import { Button } from '@/components/ui/button';
+import {
+  AtelierScrollProgress,
+  AtelierSectionHeader,
+  AtelierStaggerGrid,
+  AtelierStaggerItem,
+} from './AtelierMotion';
 
 const STORAGE_KEY = 'rilz_platform_state_v1';
 
@@ -81,6 +136,11 @@ export function RilzApp() {
   const [favorites, setFavorites] = useState<string[]>([]);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [orders, setOrders] = useState<Order[]>(SEED_ORDERS);
+  const [restockSubscriptions, setRestockSubscriptions] = useState<RestockSubscription[]>([]);
+  const [customerFitProfile, setCustomerFitProfile] = useState<CustomerFitProfile | null>(null);
+  const [sessionFitProfile, setSessionFitProfile] = useState<Partial<CustomerFitProfile> | null>(
+    null
+  );
 
   const [womensFilters, setWomensFilters] = useState<WomensFilterState>({
     subTab: 'all',
@@ -106,6 +166,12 @@ export function RilzApp() {
     fr: null,
     ar: null,
   });
+  const [followedStoreIds, setFollowedStoreIds] = useState<string[]>([]);
+  const [likedReelIds, setLikedReelIds] = useState<string[]>([]);
+  const [savedReelIds, setSavedReelIds] = useState<string[]>([]);
+  const [reelCommentsById, setReelCommentsById] = useState<Record<string, RilzComment[]>>({});
+  const [customReels, setCustomReels] = useState<RilzVideoReel[]>([]);
+  const [addRilzVideoOpen, setAddRilzVideoOpen] = useState(false);
 
   // Modals & Drawers
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -113,6 +179,16 @@ export function RilzApp() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authBlockedNotice, setAuthBlockedNotice] = useState<string | undefined>(undefined);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [selectedProductVariant, setSelectedProductVariant] = useState<{
+    color?: string;
+    size?: string;
+  } | null>(null);
+  const [selectedProductOrigin, setSelectedProductOrigin] =
+    useState<CapturedProductCardHandle | null>(null);
+  const [productCloseSignal, setProductCloseSignal] = useState(0);
+  const expansionPhaseRef = useRef<ExpansionPhase>('closed');
+  const productHistoryActiveRef = useRef(false);
+  const ignoreNextPopStateRef = useRef(false);
   const [selectedStore, setSelectedStore] = useState<Store | null>(null);
   const [selectedStoreOrigin, setSelectedStoreOrigin] = useState<StoreOriginRect | null>(null);
   const storeTriggerElRef = useRef<HTMLElement | null>(null);
@@ -130,6 +206,17 @@ export function RilzApp() {
   // Hero lookbook navigation coordination with persistent AI mascot
   const [heroInteractiveActive, setHeroInteractiveActive] = useState(false);
   const heroCooldownTimerRef = useRef<number | null>(null);
+
+  // Luxury Post-Purchase Order Confirmation & Smart Tracking
+  const [confirmedOrder, setConfirmedOrder] = useState<Order | null>(null);
+  const [trackedOrderId, setTrackedOrderId] = useState<string | null>(null);
+  const [smartTrackingOpen, setSmartTrackingOpen] = useState(false);
+  const [smartTrackingOrderId, setSmartTrackingOrderId] = useState<string | null>(null);
+  const [trackingOriginRect, setTrackingOriginRect] = useState<RectGeometry | null>(null);
+  const bottomNavRef = useRef<HTMLElement | null>(null);
+  const floatingTrackBtnRef = useRef<HTMLButtonElement | null>(null);
+  const [stylingSeed, setStylingSeed] = useState<StylingSessionSeed | null>(null);
+  const isSubmittingOrderRef = useRef(false);
 
   const handleOpenStorefront = useCallback(
     (store: Store, originEl?: HTMLElement | null) => {
@@ -205,11 +292,26 @@ export function RilzApp() {
           if (Array.isArray(parsed.favorites)) setFavorites(parsed.favorites);
           if (Array.isArray(parsed.cart)) setCart(parsed.cart);
           if (Array.isArray(parsed.orders)) setOrders(parsed.orders);
+          if (Array.isArray(parsed.restockSubscriptions)) {
+            setRestockSubscriptions(parsed.restockSubscriptions);
+          }
+          if (parsed.customerFitProfile && parsed.customerFitProfile.consentSaved === true) {
+            setCustomerFitProfile(parsed.customerFitProfile);
+          }
           if (Array.isArray(parsed.customStores) && parsed.customStores.length > 0) {
             setStores([...parsed.customStores, ...SEED_STORES]);
           }
           if (Array.isArray(parsed.customProducts) && parsed.customProducts.length > 0) {
             setProducts([...parsed.customProducts, ...SEED_PRODUCTS]);
+          }
+          if (Array.isArray(parsed.followedStoreIds)) setFollowedStoreIds(parsed.followedStoreIds);
+          if (Array.isArray(parsed.likedReelIds)) setLikedReelIds(parsed.likedReelIds);
+          if (Array.isArray(parsed.savedReelIds)) setSavedReelIds(parsed.savedReelIds);
+          if (parsed.reelCommentsById && typeof parsed.reelCommentsById === 'object') {
+            setReelCommentsById(parsed.reelCommentsById);
+          }
+          if (Array.isArray(parsed.customReels)) {
+            setCustomReels(parsed.customReels);
           }
         } else if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
           setTheme('dark');
@@ -229,6 +331,9 @@ export function RilzApp() {
       const customProducts = products.filter(
         (p) => !SEED_PRODUCTS.some((seed) => seed.id === p.id)
       );
+      const storableCustomReels = customReels.filter(
+        (reel) => !reel.customVideoUrl?.startsWith('blob:')
+      );
       window.localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({
@@ -239,14 +344,39 @@ export function RilzApp() {
           favorites,
           cart,
           orders,
+          restockSubscriptions,
+          ...(customerFitProfile?.consentSaved === true ? { customerFitProfile } : {}),
           customStores,
           customProducts,
+          followedStoreIds,
+          likedReelIds,
+          savedReelIds,
+          reelCommentsById,
+          customReels: storableCustomReels,
         })
       );
     } catch {
       // Ignore quota errors
     }
-  }, [hydrated, language, theme, user, assistantConfig, favorites, cart, orders, stores, products]);
+  }, [
+    hydrated,
+    language,
+    theme,
+    user,
+    assistantConfig,
+    favorites,
+    cart,
+    orders,
+    restockSubscriptions,
+    customerFitProfile,
+    stores,
+    products,
+    followedStoreIds,
+    likedReelIds,
+    savedReelIds,
+    reelCommentsById,
+    customReels,
+  ]);
 
   // Sync HTML dir, lang, and .dark class
   useEffect(() => {
@@ -384,10 +514,185 @@ export function RilzApp() {
       promptAuth(t.auth.guestActionBlocked);
       return;
     }
+    const alreadySaved = favorites.includes(productId);
+    const product = products.find((p) => p.id === productId);
     setFavorites((prev) =>
       prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId]
     );
+    if (product) {
+      toast.success(
+        alreadySaved
+          ? `${t.productModal.saveFavorite} · ${product.name[language]}`
+          : `${t.productModal.savedFavorite} · ${product.name[language]}`
+      );
+    }
   };
+
+  useEffect(() => {
+    const handlePopState = () => {
+      if (ignoreNextPopStateRef.current) {
+        ignoreNextPopStateRef.current = false;
+        return;
+      }
+      if (productHistoryActiveRef.current) {
+        productHistoryActiveRef.current = false;
+        setProductCloseSignal((tick) => tick + 1);
+      }
+    };
+    window.addEventListener('popstate', handlePopState);
+    return () => window.removeEventListener('popstate', handlePopState);
+  }, []);
+
+  const openProductModal = useCallback(
+    (
+      product: Product,
+      color?: string,
+      size?: string,
+      originHandle?: CapturedProductCardHandle | null
+    ) => {
+      if (!canStartProductExpansion(expansionPhaseRef.current)) {
+        return;
+      }
+      expansionPhaseRef.current = 'opening';
+      if (typeof window !== 'undefined') {
+        try {
+          window.history.pushState(
+            { ...(window.history.state ?? {}), rilzProductDetail: product.id },
+            ''
+          );
+          productHistoryActiveRef.current = true;
+        } catch {
+          productHistoryActiveRef.current = false;
+        }
+      }
+      setSelectedProductOrigin(originHandle ?? null);
+      setSelectedProductVariant(color || size ? { color, size } : null);
+      setSelectedProduct(product);
+    },
+    []
+  );
+
+  const switchProductInModal = useCallback(
+    (nextProduct: Product, color?: string, size?: string) => {
+      if (typeof window !== 'undefined' && productHistoryActiveRef.current) {
+        try {
+          window.history.replaceState(
+            { ...(window.history.state ?? {}), rilzProductDetail: nextProduct.id },
+            ''
+          );
+        } catch {
+          // Ignore history replace errors
+        }
+      }
+      setSelectedProductVariant(color || size ? { color, size } : null);
+      setSelectedProduct(nextProduct);
+    },
+    []
+  );
+
+  const handleCloseProductModal = useCallback(
+    (opts?: { immediate?: boolean; fromPopState?: boolean }) => {
+      expansionPhaseRef.current = 'closed';
+      setSelectedProduct(null);
+      setSelectedProductVariant(null);
+      setSelectedProductOrigin(null);
+      if (!opts?.fromPopState && productHistoryActiveRef.current && typeof window !== 'undefined') {
+        productHistoryActiveRef.current = false;
+        ignoreNextPopStateRef.current = true;
+        try {
+          window.history.back();
+        } catch {
+          ignoreNextPopStateRef.current = false;
+        }
+      } else {
+        productHistoryActiveRef.current = false;
+      }
+    },
+    []
+  );
+
+  const handleRegisterRestock = useCallback(
+    (payload: {
+      productId: string;
+      color: string;
+      size: string;
+      email: string;
+    }): RestockRegisterResult => {
+      const cleanEmail = payload.email.trim();
+      if (!validateRestockEmail(cleanEmail)) {
+        return { ok: false, error: t.productModal.availability.notifyInvalidEmail };
+      }
+
+      const activeUserId = user.role !== 'guest' ? user.id : undefined;
+      if (
+        hasDuplicateRestockSubscription(restockSubscriptions, {
+          productId: payload.productId,
+          color: payload.color,
+          size: payload.size,
+          email: cleanEmail,
+          userId: activeUserId,
+        })
+      ) {
+        return { ok: false, duplicate: true };
+      }
+
+      const nextRecord: RestockSubscription = {
+        id: `restock-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        productId: payload.productId,
+        color: payload.color,
+        size: payload.size,
+        email: cleanEmail,
+        userId: activeUserId,
+        createdAt: new Date().toISOString(),
+      };
+      const nextSubscriptions = [nextRecord, ...restockSubscriptions];
+
+      try {
+        const customStores = stores.filter((s) => !SEED_STORES.some((seed) => seed.id === s.id));
+        const customProducts = products.filter(
+          (p) => !SEED_PRODUCTS.some((seed) => seed.id === p.id)
+        );
+        window.localStorage.setItem(
+          STORAGE_KEY,
+          JSON.stringify({
+            language,
+            theme,
+            user,
+            assistantConfig,
+            favorites,
+            cart,
+            orders,
+            restockSubscriptions: nextSubscriptions,
+            customStores,
+            customProducts,
+          })
+        );
+        const verifyRead = window.localStorage.getItem(STORAGE_KEY);
+        if (!verifyRead) {
+          return { ok: false, error: t.productModal.availability.notifyLocalNote };
+        }
+      } catch {
+        return { ok: false, error: t.productModal.availability.notifyLocalNote };
+      }
+
+      setRestockSubscriptions(nextSubscriptions);
+      return { ok: true };
+    },
+    [
+      t.productModal.availability.notifyInvalidEmail,
+      t.productModal.availability.notifyLocalNote,
+      user,
+      restockSubscriptions,
+      stores,
+      products,
+      language,
+      theme,
+      assistantConfig,
+      favorites,
+      cart,
+      orders,
+    ]
+  );
 
   const handleAddToCart = (
     productId: string,
@@ -395,6 +700,14 @@ export function RilzApp() {
     size: string,
     meta?: AddToCartFlyMeta
   ) => {
+    const product = products.find((p) => p.id === productId);
+    if (!product || !isVariantAvailable(product, color, size, cart)) {
+      if (product) {
+        openProductModal(product, color, size);
+      }
+      return;
+    }
+
     if (!canPerformProtectedAction(user.role)) {
       promptAuth(t.auth.guestActionBlocked);
       return;
@@ -416,6 +729,8 @@ export function RilzApp() {
     }
     lastClickAtByKeyRef.current.set(dedupeKey, now);
 
+    const resolvedVariant = resolveVariantRecord(product, color, size, cart);
+
     setCart((prev) => {
       const existing = prev.find(
         (i) => i.productId === productId && i.selectedColor === color && i.selectedSize === size
@@ -434,21 +749,22 @@ export function RilzApp() {
           quantity: 1,
           selectedColor: color,
           selectedSize: size,
-          ...(meta?.price !== undefined ? { price: meta.price } : {}),
+          price: meta?.price ?? resolvedVariant.price,
           ...(meta?.image ? { image: meta.image } : {}),
         },
       ];
     });
+    toast.success(`${product.name[language]} · ${t.productModal.addToBag}`);
     launchFlyToCart(productId, meta);
   };
 
   const handleQuickAdd = (product: Product, flyMeta?: AddToCartFlyMeta) => {
-    handleAddToCart(
-      product.id,
-      product.colors[0] || 'Standard',
-      product.sizes[0] || 'One Size',
-      flyMeta
-    );
+    const bestVariant = pickInitialAvailableVariant(product, undefined, undefined, cart);
+    if (!isVariantAvailable(product, bestVariant.color, bestVariant.size, cart)) {
+      openProductModal(product, bestVariant.color, bestVariant.size);
+      return;
+    }
+    handleAddToCart(product.id, bestVariant.color, bestVariant.size, flyMeta);
   };
 
   const handleStoreQuickAdd = (
@@ -457,12 +773,13 @@ export function RilzApp() {
     size: string,
     flyMeta?: AddToCartFlyMeta
   ) => {
-    handleAddToCart(
-      product.id,
-      color || product.colors[0] || 'Standard',
-      size || product.sizes[0] || 'One Size',
-      flyMeta
-    );
+    const targetColor = color || product.colors[0] || 'Standard';
+    const targetSize = size || product.sizes[0] || 'One Size';
+    if (!isVariantAvailable(product, targetColor, targetSize, cart)) {
+      openProductModal(product, targetColor, targetSize);
+      return;
+    }
+    handleAddToCart(product.id, targetColor, targetSize, flyMeta);
   };
 
   const handleUpdateQty = (
@@ -472,19 +789,22 @@ export function RilzApp() {
     delta: number
   ) => {
     setCart((prev) =>
-      prev
-        .map((item) =>
-          item.productId === productId &&
-          item.selectedColor === color &&
-          item.selectedSize === size
-            ? { ...item, quantity: item.quantity + delta }
-            : item
-        )
-        .filter((item) => item.quantity > 0)
+      updateCartItemQuantityBounded({
+        cart: prev,
+        products,
+        productId,
+        color,
+        size,
+        delta,
+      })
     );
   };
 
-  const handleRemoveCartItem = (productId: string, color: string, size: string) => {
+  const handleRemoveCartItem = (
+    productId: string,
+    color: string,
+    size: string
+  ): boolean => {
     setCart((prev) =>
       prev.filter(
         (item) =>
@@ -495,53 +815,191 @@ export function RilzApp() {
           )
       )
     );
+    return true;
   };
 
-  const handlePlaceOrder = (address: string, paymentMethod: 'card' | 'cod') => {
-    if (cart.length === 0) return;
-    const orderItems = cart
-      .map((item) => {
-        const prod = products.find((p) => p.id === item.productId);
-        if (!prod) return null;
-        return {
-          productId: prod.id,
-          name: prod.name,
-          storeName: prod.storeName,
-          price: prod.price,
-          quantity: item.quantity,
-          color: item.selectedColor,
-          size: item.selectedSize,
-          imageKey: prod.imageKey,
-        };
+  const handleSaveBagItemToFavorites = (item: CartItem): boolean => {
+    const outcome = saveBagItemToFavorites({
+      item,
+      role: user.role,
+      favorites,
+      cart,
+    });
+    if (!outcome.allowed) {
+      promptAuth(t.auth.guestActionBlocked);
+      return false;
+    }
+    setFavorites(outcome.nextFavorites);
+    setCart(outcome.nextCart);
+    return true;
+  };
+
+  const handleAskMasaBeforeCheckout = () => {
+    const seed = buildPreCheckoutStylingSeed({
+      cart,
+      catalogProducts: products,
+      language,
+      assistantName: assistantConfig.name,
+      limit: 3,
+    });
+    if (seed) {
+      setStylingSeed(seed);
+    } else {
+      setAssistantOpen(true);
+    }
+  };
+
+  const handlePlaceOrder = (
+    address: string,
+    paymentMethod: 'card' | 'cod',
+    options?: { giftWrapping?: boolean; giftNote?: string; deliveryMethod?: DeliveryMethod }
+  ): Order | null => {
+    if (
+      !canSubmitCheckoutOrder({
+        isSubmitting: isSubmittingOrderRef.current,
+        cartLength: cart.length,
       })
-      .filter((x): x is NonNullable<typeof x> => x !== null);
+    ) {
+      return null;
+    }
 
-    const newOrder: Order = {
-      id: `ord-${Date.now()}`,
-      orderNumber: `RLZ-${Math.floor(1100 + Math.random() * 8800)}`,
-      createdAt: new Date().toISOString().slice(0, 10),
-      status: 'confirmed',
-      total: cartSummary.total,
-      items: orderItems,
-      shippingAddress: address,
-      paymentMethod,
-    };
+    isSubmittingOrderRef.current = true;
+    try {
+      const deliveryMethod: DeliveryMethod = options?.deliveryMethod ?? 'standard';
+      const invoice = computeCheckoutInvoice({
+        cart,
+        products,
+        address,
+        deliveryMethod,
+      });
 
-    setOrders((prev) => [newOrder, ...prev]);
-    setCart([]);
-    unsettledFlightsRef.current.clear();
-    setPendingArrivalCount(0);
-    setFlights([]);
+      const newOrder = buildConfirmedOrder({
+        cart,
+        products,
+        address,
+        paymentMethod,
+        total: invoice.finalTotal,
+        subtotal: invoice.subtotal,
+        discount: invoice.discount,
+        deliveryFee: invoice.deliveryFee,
+        deliveryMethod: invoice.deliveryMethod,
+        deliveryFeeDetermined: invoice.deliveryFeeDetermined,
+        taxAmount: invoice.taxAmount,
+        giftWrapping: options?.giftWrapping,
+        giftNote: options?.giftNote,
+        customerId: user.id,
+      });
+
+      if (!newOrder) {
+        return null;
+      }
+
+      setOrders((prev) => [newOrder, ...prev]);
+      setCart([]);
+      unsettledFlightsRef.current.clear();
+      setPendingArrivalCount(0);
+      setFlights([]);
+      setTrackedOrderId(newOrder.id);
+      setSmartTrackingOrderId(newOrder.id);
+      setConfirmedOrder(newOrder);
+      return newOrder;
+    } finally {
+      window.setTimeout(() => {
+        isSubmittingOrderRef.current = false;
+      }, 400);
+    }
   };
+
+  const handleOwnerOrderAction = useCallback(
+    (orderId: string, action: OwnerOrderAction) => {
+      setOrders((prev) =>
+        prev.map((ord) => (ord.id === orderId ? applyOwnerOrderAction(ord, action) : ord))
+      );
+      toast.success(t.purchases.tracking.title);
+    },
+    [t.purchases.tracking.title]
+  );
+
+  const handleCustomerCompleteOrder = useCallback(
+    (orderId: string) => {
+      setOrders((prev) =>
+        prev.map((ord) =>
+          ord.id === orderId && canCustomerCompleteOrder(ord)
+            ? completeCustomerOrder(ord)
+            : ord
+        )
+      );
+      toast.success(t.purchases.tracking.completeOrderSuccessToast);
+    },
+    [t.purchases.tracking.completeOrderSuccessToast]
+  );
+
+  const eligibleActiveOrders = useMemo(
+    () => getEligibleActiveOrders(orders, user),
+    [orders, user]
+  );
+  const showFloatingTrackButton = eligibleActiveOrders.length > 0;
+  const anyOrderInTransit = eligibleActiveOrders.some((o) => o.status === 'shipped');
+
+  const modalTrackingOrders = useMemo(() => {
+    if (!smartTrackingOrderId) return eligibleActiveOrders;
+    const existsInActive = eligibleActiveOrders.some((o) => o.id === smartTrackingOrderId);
+    if (existsInActive) return eligibleActiveOrders;
+    const requestedOrder = orders.find((o) => o.id === smartTrackingOrderId);
+    return requestedOrder ? [requestedOrder, ...eligibleActiveOrders] : eligibleActiveOrders;
+  }, [eligibleActiveOrders, orders, smartTrackingOrderId]);
+
+  const handleOpenSmartTracking = useCallback(
+    (orderId?: string, originEl?: HTMLElement | null) => {
+      const targetId = orderId ?? eligibleActiveOrders[0]?.id ?? null;
+      if (!targetId) return;
+      const sourceEl = originEl ?? floatingTrackBtnRef.current;
+      if (sourceEl) {
+        const rect = sourceEl.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          setTrackingOriginRect({
+            left: rect.left,
+            top: rect.top,
+            width: rect.width,
+            height: rect.height,
+          });
+        } else {
+          setTrackingOriginRect(null);
+        }
+      } else {
+        setTrackingOriginRect(null);
+      }
+      setSmartTrackingOrderId(targetId);
+      setSmartTrackingOpen(true);
+    },
+    [eligibleActiveOrders]
+  );
 
   const handleSelectAccount = (nextUser: UserAccount) => {
     setUser(nextUser);
     setAuthBlockedNotice(undefined);
+    if (!canUserAddRilzVideo(nextUser.role)) {
+      setAddRilzVideoOpen(false);
+    }
     if (activeView === 'create-store' && nextUser.role !== 'admin') {
       return;
     }
     setActiveView(getDefaultViewForRole(nextUser.role));
   };
+
+  const handleAddCustomReel = useCallback(
+    (newReel: RilzVideoReel) => {
+      if (!canUserAddRilzVideo(user.role)) return;
+      setCustomReels((prev) => [newReel, ...prev]);
+    },
+    [user.role]
+  );
+
+  const handleOpenAddRilzVideo = useCallback(() => {
+    if (!canUserAddRilzVideo(user.role)) return;
+    setActiveView('rilz');
+    setAddRilzVideoOpen(true);
+  }, [user.role]);
 
   const handlePublishStore = (newStore: Store, newProducts: Product[]) => {
     setStores((prev) => [newStore, ...prev]);
@@ -549,6 +1007,7 @@ export function RilzApp() {
     setUser((prev) =>
       prev.role === 'store_owner' ? { ...prev, ownedStoreId: newStore.id } : prev
     );
+    toast.success(`${newStore.name[language]} · ${t.adminDashboard.publishedBadge}`);
   };
 
   const handleApproveStore = (storeId: string) => {
@@ -588,6 +1047,8 @@ export function RilzApp() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--color-background)] text-[var(--color-text-primary)]">
+      <AtelierScrollProgress />
+      <Toaster theme={theme} position="top-center" />
       {/* Persistent Top Navigation Bar */}
       <TopNavBar
         t={t}
@@ -602,7 +1063,7 @@ export function RilzApp() {
         onOpenSettings={() => setSettingsOpen(true)}
         products={products}
         stores={stores}
-        onSelectProduct={(p) => setSelectedProduct(p)}
+        onSelectProduct={(p) => openProductModal(p)}
         onSelectStore={(s) => handleOpenStorefront(s)}
       />
 
@@ -641,43 +1102,45 @@ export function RilzApp() {
                   canInteract={canPerformProtectedAction(user.role)}
                   onToggleFavorite={handleToggleFavorite}
                   onAddToCart={handleAddToCart}
-                  onOpenProductDetail={setSelectedProduct}
+                  onOpenProductDetail={(p) => openProductModal(p)}
                 />
 
                 {/* Multi-Store Marketplace Product Feed */}
                 <section className="space-y-5">
-                  <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 px-1">
-                    <div>
-                      <h2 className="font-display text-3xl font-semibold text-[var(--color-text-primary)]">
-                        {t.home.marketplaceTitle}
-                      </h2>
-                      <p className="text-sm text-[var(--color-text-secondary)]">
-                        {t.home.marketplaceSubtitle}
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setActiveView('stores')}
-                      className="self-start sm:self-auto rounded-full bg-[var(--color-button-secondary)] hover:bg-[var(--color-selected)] text-[var(--color-button-secondary-text)] hover:text-[var(--color-ink-on-pink)] px-5 py-2 text-xs font-semibold transition-colors"
-                    >
-                      {t.home.viewAllStores}
-                    </button>
-                  </div>
+                  <AtelierSectionHeader
+                    title={t.home.marketplaceTitle}
+                    subtitle={t.home.marketplaceSubtitle}
+                    className="px-1"
+                    action={
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        onClick={() => setActiveView('stores')}
+                        className="h-9 px-5 text-xs font-semibold hover:bg-[var(--color-selected)] hover:text-[var(--color-ink-on-pink)]"
+                      >
+                        {t.home.viewAllStores}
+                      </Button>
+                    }
+                  />
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-3">
-                    {homeFeedProducts.map((product) => (
-                      <ProductCard
-                        key={product.id}
-                        product={product}
-                        language={language}
-                        t={t}
-                        isFavorite={favorites.includes(product.id)}
-                        onToggleFavorite={handleToggleFavorite}
-                        onQuickAdd={handleQuickAdd}
-                        onOpenDetail={setSelectedProduct}
-                      />
+                  <AtelierStaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-1">
+                    {homeFeedProducts.map((product, index) => (
+                      <AtelierStaggerItem key={product.id} index={index}>
+                        <ProductCard
+                          product={product}
+                          language={language}
+                          t={t}
+                          isFavorite={favorites.includes(product.id)}
+                          onToggleFavorite={handleToggleFavorite}
+                          onQuickAdd={handleQuickAdd}
+                          onOpenDetail={(p, origin) =>
+                            openProductModal(p, undefined, undefined, origin)
+                          }
+                          cardScope="home"
+                        />
+                      </AtelierStaggerItem>
                     ))}
-                  </div>
+                  </AtelierStaggerGrid>
                 </section>
               </div>
             )}
@@ -693,7 +1156,9 @@ export function RilzApp() {
                 favorites={favorites}
                 onToggleFavorite={handleToggleFavorite}
                 onQuickAdd={handleQuickAdd}
-                onOpenDetail={setSelectedProduct}
+                onOpenDetail={(p, origin) =>
+                  openProductModal(p, undefined, undefined, origin)
+                }
               />
             )}
 
@@ -708,7 +1173,9 @@ export function RilzApp() {
                 favorites={favorites}
                 onToggleFavorite={handleToggleFavorite}
                 onQuickAdd={handleQuickAdd}
-                onOpenDetail={setSelectedProduct}
+                onOpenDetail={(p, origin) =>
+                  openProductModal(p, undefined, undefined, origin)
+                }
               />
             )}
 
@@ -758,6 +1225,10 @@ export function RilzApp() {
                 orders={orders}
                 onGoToCreateStore={() => setActiveView('create-store')}
                 onOpenStorefront={handleOpenStorefront}
+                onOpenAddRilzVideo={
+                  canUserAddRilzVideo(user.role) ? handleOpenAddRilzVideo : undefined
+                }
+                onOwnerOrderAction={handleOwnerOrderAction}
               />
             )}
 
@@ -780,11 +1251,50 @@ export function RilzApp() {
                 favorites={favorites}
                 onRemoveFavorite={handleToggleFavorite}
                 onAddToCart={handleQuickAdd}
-                onOpenDetail={setSelectedProduct}
+                onOpenDetail={(p, origin) =>
+                  openProductModal(p, undefined, undefined, origin)
+                }
                 onBrowseWomens={() => {
                   handleSelectWomensSubTab('all');
                   setActiveView('womens');
                 }}
+              />
+            )}
+
+            {activeView === 'rilz' && (
+              <RilzVideosView
+                t={t}
+                language={language}
+                stores={stores}
+                products={products}
+                user={user}
+                reducedMotion={prefersReducedMotion}
+                customReels={customReels}
+                ownerStore={ownerStore}
+                followedStoreIds={followedStoreIds}
+                likedReelIds={likedReelIds}
+                savedReelIds={savedReelIds}
+                commentsByReelId={reelCommentsById}
+                addModalOpen={addRilzVideoOpen}
+                onSetAddModalOpen={setAddRilzVideoOpen}
+                onAddCustomReel={handleAddCustomReel}
+                onToggleFollowStore={(storeId) =>
+                  setFollowedStoreIds((prev) => toggleIdInList(prev, storeId))
+                }
+                onToggleLikeReel={(reelId) =>
+                  setLikedReelIds((prev) => toggleIdInList(prev, reelId))
+                }
+                onToggleSaveReel={(reelId) =>
+                  setSavedReelIds((prev) => toggleIdInList(prev, reelId))
+                }
+                onAddReelComment={(reelId, comment) =>
+                  setReelCommentsById((prev) => ({
+                    ...prev,
+                    [reelId]: [comment, ...(prev[reelId] ?? [])],
+                  }))
+                }
+                onOpenProduct={(p) => openProductModal(p)}
+                onOpenStore={(s, originEl) => handleOpenStorefront(s, originEl)}
               />
             )}
 
@@ -793,11 +1303,28 @@ export function RilzApp() {
                 t={t}
                 language={language}
                 products={products}
+                stores={stores}
                 cart={cart}
+                favorites={favorites}
                 orders={orders}
+                user={user}
+                reducedMotion={prefersReducedMotion}
+                trackedOrderId={trackedOrderId}
+                onSelectTrackedOrder={setTrackedOrderId}
                 onUpdateQty={handleUpdateQty}
                 onRemoveItem={handleRemoveCartItem}
+                onSaveToFavorites={handleSaveBagItemToFavorites}
                 onPlaceOrder={handlePlaceOrder}
+                onCompleteOrder={handleCustomerCompleteOrder}
+                onAskMasaBeforeCheckout={handleAskMasaBeforeCheckout}
+                onBrowseCollections={() => {
+                  handleSelectWomensSubTab('all');
+                  setActiveView('womens');
+                }}
+                onOpenProductDetail={(p, c, s) => openProductModal(p, c, s)}
+                onOpenSmartTracking={(orderId) =>
+                  handleOpenSmartTracking(orderId, floatingTrackBtnRef.current)
+                }
               />
             )}
 
@@ -826,6 +1353,22 @@ export function RilzApp() {
         user={user}
         cartIconRef={cartIconRef}
         cartArriveTick={cartArriveTick}
+        hasFloatingTrackButton={showFloatingTrackButton}
+        navRef={bottomNavRef}
+      />
+
+      {/* Signature Floating Order Tracking Location Pin CTA */}
+      <FloatingOrderTrackButton
+        visible={showFloatingTrackButton}
+        activeOrderCount={eligibleActiveOrders.length}
+        inTransit={anyOrderInTransit}
+        isModalOpen={smartTrackingOpen}
+        reducedMotion={prefersReducedMotion}
+        isRtl={getTextDirection(language) === 'rtl'}
+        t={t}
+        navRef={bottomNavRef}
+        buttonRef={floatingTrackBtnRef}
+        onOpen={() => handleOpenSmartTracking(undefined, floatingTrackBtnRef.current)}
       />
 
       {/* Top-Level Portal Overlay for Fly-to-Cart Bezier Animations */}
@@ -839,22 +1382,59 @@ export function RilzApp() {
 
       {/* Interactive Modals & Drawers */}
       <ProductDetailModal
-        key={selectedProduct?.id ?? 'none'}
+        key={selectedProduct ? 'active-product-detail' : 'idle-product-detail'}
         product={selectedProduct}
         store={stores.find((s) => s.id === selectedProduct?.storeId)}
+        catalogProducts={products}
+        cart={cart}
         language={language}
         t={t}
         isFavorite={selectedProduct ? favorites.includes(selectedProduct.id) : false}
-        onClose={() => setSelectedProduct(null)}
+        user={user}
+        restockSubscriptions={restockSubscriptions}
+        reducedMotion={prefersReducedMotion}
+        initialColor={selectedProductVariant?.color}
+        initialSize={selectedProductVariant?.size}
+        originHandle={selectedProductOrigin}
+        externalCloseSignal={productCloseSignal}
+        onPhaseChange={(phase) => {
+          expansionPhaseRef.current = phase;
+        }}
+        onClose={handleCloseProductModal}
         onToggleFavorite={handleToggleFavorite}
         onAddToCart={handleAddToCart}
         onOpenStore={(s) => handleOpenStorefront(s)}
+        onRegisterRestock={handleRegisterRestock}
+        onPromptSignIn={() => promptAuth()}
+        onSwitchProduct={(nextProduct, color, size) =>
+          switchProductInModal(nextProduct, color, size)
+        }
+        customerFitProfile={customerFitProfile}
+        sessionFitProfile={sessionFitProfile}
+        onSaveFitProfile={(nextProfile) => {
+          if (nextProfile.consentSaved) {
+            setCustomerFitProfile(nextProfile);
+            setSessionFitProfile(nextProfile);
+          } else {
+            setCustomerFitProfile(null);
+            setSessionFitProfile(nextProfile);
+          }
+        }}
+        onUpdateSessionFitProfile={(nextProfile) => {
+          setCustomerFitProfile(null);
+          setSessionFitProfile(nextProfile);
+        }}
+        onClearFitProfile={() => {
+          setCustomerFitProfile(null);
+          setSessionFitProfile(null);
+        }}
       />
 
       <StorefrontModal
         store={selectedStore}
         products={products}
         orders={orders}
+        cart={cart}
         language={language}
         t={t}
         favorites={favorites}
@@ -864,7 +1444,9 @@ export function RilzApp() {
         onToggleFavorite={handleToggleFavorite}
         onQuickAdd={handleQuickAdd}
         onQuickAddVariant={handleStoreQuickAdd}
-        onOpenDetail={(p) => setSelectedProduct(p)}
+        onOpenDetail={(p, initialColor, initialSize, origin) =>
+          openProductModal(p, initialColor, initialSize, origin)
+        }
         onProductInteraction={handleHeroLookbookInteract}
       />
 
@@ -873,9 +1455,17 @@ export function RilzApp() {
         onClose={() => setSettingsOpen(false)}
         t={t}
         theme={theme}
-        onChangeTheme={setTheme}
+        onChangeTheme={(nextTheme) => {
+          setTheme(nextTheme);
+          toast.success(
+            nextTheme === 'dark' ? t.settings.nightMode : t.settings.dayMode
+          );
+        }}
         language={language}
-        onChangeLanguage={setLanguage}
+        onChangeLanguage={(nextLang) => {
+          setLanguage(nextLang);
+          toast.success(TRANSLATIONS[nextLang].settings.languageTitle);
+        }}
         assistantConfig={assistantConfig}
         onChangeAssistant={setAssistantConfig}
       />
@@ -892,6 +1482,57 @@ export function RilzApp() {
         onSelectAccount={handleSelectAccount}
       />
 
+      <OrderConfirmationModal
+        order={confirmedOrder}
+        language={language}
+        t={t}
+        reducedMotion={prefersReducedMotion}
+        onTrackOrder={(orderId) => {
+          setConfirmedOrder(null);
+          setTrackedOrderId(orderId);
+          handleOpenSmartTracking(orderId, floatingTrackBtnRef.current);
+        }}
+        onStylePiece={(order, item) => {
+          const seed = buildStylingSessionSeed({
+            orderId: order.id,
+            purchasedItem: item,
+            catalogProducts: products,
+            language,
+            assistantName: assistantConfig.name,
+            limit: 3,
+          });
+          setConfirmedOrder(null);
+          setStylingSeed(seed);
+        }}
+        onReturnToAtelier={() => {
+          setConfirmedOrder(null);
+          setActiveView('home');
+          if (typeof window !== 'undefined') {
+            window.scrollTo({
+              top: 0,
+              behavior: prefersReducedMotion ? 'auto' : 'smooth',
+            });
+          }
+        }}
+        onDismiss={() => setConfirmedOrder(null)}
+      />
+
+      <SmartOrderTrackingModal
+        open={smartTrackingOpen}
+        orders={modalTrackingOrders}
+        selectedOrderId={smartTrackingOrderId}
+        onSelectOrderId={setSmartTrackingOrderId}
+        stores={stores}
+        user={user}
+        language={language}
+        t={t}
+        reducedMotion={prefersReducedMotion}
+        anchorButtonRef={floatingTrackBtnRef}
+        originRect={trackingOriginRect}
+        onCompleteOrder={handleCustomerCompleteOrder}
+        onClose={() => setSmartTrackingOpen(false)}
+      />
+
       <PersistentAssistantController
         config={assistantConfig}
         onChangeConfig={setAssistantConfig}
@@ -904,9 +1545,20 @@ export function RilzApp() {
         onSetChatOpen={setAssistantOpen}
         reducedMotion={prefersReducedMotion}
         hasExternalModalOpen={
-          settingsOpen || authModalOpen || Boolean(selectedProduct) || Boolean(selectedStore)
+          settingsOpen ||
+          authModalOpen ||
+          Boolean(selectedProduct) ||
+          Boolean(selectedStore) ||
+          Boolean(confirmedOrder) ||
+          Boolean(smartTrackingOpen)
         }
         heroInteractiveActive={heroInteractiveActive}
+        stylingSeed={stylingSeed}
+        onConsumeStylingSeed={() => setStylingSeed(null)}
+        onSelectProduct={(p) => {
+          setAssistantOpen(false);
+          openProductModal(p);
+        }}
       />
     </div>
   );

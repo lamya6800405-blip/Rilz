@@ -2,7 +2,7 @@
 
 import React, { useEffect } from 'react';
 import { AnimatePresence, motion, useAnimationControls, useReducedMotion } from 'motion/react';
-import { Heart, ShoppingBag, User } from 'lucide-react';
+import { Heart, PlayCircle, ShoppingBag, User } from 'lucide-react';
 import type { MainView, UserAccount } from '@/lib/types';
 import type { Translations } from '@/lib/i18n';
 
@@ -15,6 +15,8 @@ interface BottomNavBarProps {
   user: UserAccount | null;
   cartIconRef?: React.RefObject<HTMLSpanElement | null>;
   cartArriveTick?: number;
+  hasFloatingTrackButton?: boolean;
+  navRef?: React.RefObject<HTMLElement | null>;
 }
 
 export function BottomNavBar({
@@ -26,6 +28,8 @@ export function BottomNavBar({
   user,
   cartIconRef,
   cartArriveTick = 0,
+  hasFloatingTrackButton = false,
+  navRef,
 }: BottomNavBarProps) {
   const prefersReducedMotion = Boolean(useReducedMotion());
   const cartIconControls = useAnimationControls();
@@ -87,6 +91,17 @@ export function BottomNavBar({
       badge: favoritesCount > 0 ? favoritesCount : undefined,
     },
     {
+      id: 'rilz',
+      label: t.bottomBar.rilz,
+      icon: (
+        <PlayCircle
+          className="w-[19px] h-[19px] shrink-0 text-[var(--color-brand-accent)]"
+          fill="none"
+          strokeWidth={2}
+        />
+      ),
+    },
+    {
       id: 'purchases',
       label: t.bottomBar.purchases,
       icon: (
@@ -129,8 +144,13 @@ export function BottomNavBar({
 
   return (
     <nav
+      ref={navRef}
       aria-label="Persistent Bottom Navigation"
-      className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 inline-flex items-center gap-2.5 sm:gap-3 max-w-[calc(100vw-24px)] rounded-full bg-[var(--color-nav)] backdrop-blur-md border border-[var(--color-border)] px-2.5 py-2 shadow-[var(--shadow-lg)]"
+      className={`fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-40 inline-flex items-center gap-1.5 sm:gap-3 rounded-full bg-[var(--color-nav)] backdrop-blur-md border border-[var(--color-border)] px-2 sm:px-2.5 py-1.5 sm:py-2 shadow-[var(--shadow-lg)] transition-[left,max-width] duration-300 ${
+        hasFloatingTrackButton
+          ? 'left-[calc(50%-34px)] rtl:left-[calc(50%+34px)] sm:left-1/2 sm:rtl:left-1/2 -translate-x-1/2 max-w-[calc(100vw-88px)] sm:max-w-[calc(100vw-168px)]'
+          : 'left-1/2 -translate-x-1/2 max-w-[calc(100vw-24px)]'
+      }`}
     >
       {items.map((item) => {
         const active = activeView === item.id;
@@ -143,15 +163,15 @@ export function BottomNavBar({
             className={`inline-flex items-center overflow-hidden whitespace-nowrap ${labelTransitionClass} ${
               active
                 ? isAccountItem
-                  ? 'max-w-[124px] sm:max-w-[144px] opacity-100'
-                  : 'max-w-[176px] opacity-100'
+                  ? 'max-w-[116px] sm:max-w-[144px] opacity-100'
+                  : 'max-w-[136px] sm:max-w-[176px] opacity-100'
                 : 'max-w-0 opacity-0 pointer-events-none'
             }`}
           >
             <span
               className={
                 isAccountItem
-                  ? 'block max-w-[124px] sm:max-w-[144px] whitespace-nowrap overflow-hidden text-ellipsis text-[13px] font-semibold leading-none text-[var(--color-text-primary)]'
+                  ? 'block max-w-[116px] sm:max-w-[144px] whitespace-nowrap overflow-hidden text-ellipsis text-[13px] font-semibold leading-none text-[var(--color-text-primary)]'
                   : 'whitespace-nowrap text-[13px] font-semibold leading-none text-[var(--color-text-primary)]'
               }
             >
@@ -160,7 +180,7 @@ export function BottomNavBar({
             {active && typeof item.badge === 'number' && (
               <span
                 data-testid={isCartItem ? 'bottom-cart-badge' : undefined}
-                className="ml-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--color-button-primary)] text-[var(--color-button-primary-text)] text-[10px] font-bold tabular-nums leading-none shrink-0"
+                className="ms-1.5 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--color-button-primary)] text-[var(--color-button-primary-text)] text-[10px] font-bold tabular-nums leading-none shrink-0"
               >
                 {item.badge}
               </span>
@@ -178,8 +198,8 @@ export function BottomNavBar({
             aria-current={active ? 'page' : undefined}
             className={`relative inline-flex items-center justify-center h-11 min-w-[44px] rounded-full shrink-0 focus-visible:outline-2 focus-visible:outline-[var(--color-focus-ring)] ${buttonTransitionClass} ${
               active
-                ? 'px-4 gap-2 bg-[var(--color-brand-secondary-soft)] ring-1 ring-[var(--color-brand-secondary)] shadow-xs'
-                : 'px-[12.5px] gap-0 bg-[var(--color-surface-muted)] hover:bg-[var(--color-hover)]'
+                ? 'px-3.5 sm:px-4 gap-2 bg-[var(--color-brand-secondary-soft)] ring-1 ring-[var(--color-brand-secondary)] shadow-xs'
+                : 'px-[12px] sm:px-[12.5px] gap-0 bg-[var(--color-surface-muted)] hover:bg-[var(--color-hover)]'
             }`}
           >
             {item.labelFirst ? (
@@ -208,7 +228,7 @@ export function BottomNavBar({
                     exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.4 }}
                     transition={{ type: 'spring', stiffness: 420, damping: 24 }}
                     data-testid="bottom-cart-badge"
-                    className="pointer-events-none absolute -top-1 -right-1 inline-flex items-center justify-center"
+                    className="pointer-events-none absolute -top-1 -end-1 inline-flex items-center justify-center"
                   >
                     <motion.span
                       animate={badgeControls}
@@ -222,7 +242,7 @@ export function BottomNavBar({
             )}
 
             {!active && !isCartItem && typeof item.badge === 'number' && (
-              <span className="pointer-events-none absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--color-button-primary)] text-[var(--color-button-primary-text)] text-[10px] font-bold tabular-nums leading-none shadow-xs">
+              <span className="pointer-events-none absolute -top-1 -end-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--color-button-primary)] text-[var(--color-button-primary-text)] text-[10px] font-bold tabular-nums leading-none shadow-xs">
                 {item.badge}
               </span>
             )}

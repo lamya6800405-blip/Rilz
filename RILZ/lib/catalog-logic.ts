@@ -211,7 +211,7 @@ export function computeCartSummary(
   for (const item of cart) {
     const product = products.find((p) => p.id === item.productId);
     if (!product) continue;
-    subtotal += product.price * item.quantity;
+    subtotal += (item.price ?? product.price) * item.quantity;
     totalCount += item.quantity;
   }
 
@@ -220,6 +220,74 @@ export function computeCartSummary(
     subtotal,
     shipping,
     total: subtotal + shipping,
+    totalCount,
+  };
+}
+
+export interface CheckoutInvoiceBreakdown {
+  subtotal: number;
+  discount: number;
+  deliveryFee: number;
+  deliveryFeeDetermined: boolean;
+  deliveryMethod: 'standard' | 'express';
+  taxAmount: number;
+  finalTotal: number;
+  totalCount: number;
+}
+
+export const EXPRESS_DELIVERY_FEE = 28;
+export const STANDARD_DELIVERY_FEE = 18;
+export const COMPLIMENTARY_SHIPPING_THRESHOLD = 250;
+
+export function computeCheckoutInvoice(params: {
+  cart: readonly CartItem[];
+  products: readonly Product[];
+  address?: string;
+  deliveryMethod?: 'standard' | 'express';
+  discount?: number;
+}): CheckoutInvoiceBreakdown {
+  const {
+    cart,
+    products,
+    address = '',
+    deliveryMethod = 'standard',
+    discount = 0,
+  } = params;
+
+  let subtotal = 0;
+  let totalCount = 0;
+
+  for (const item of cart) {
+    const product = products.find((p) => p.id === item.productId);
+    if (!product) continue;
+    subtotal += (item.price ?? product.price) * item.quantity;
+    totalCount += item.quantity;
+  }
+
+  const safeDiscount = Math.max(0, Math.min(subtotal, Math.round(discount * 100) / 100));
+  const netMerchandise = Math.max(0, subtotal - safeDiscount);
+  const deliveryFeeDetermined = address.trim().length >= 5;
+
+  let deliveryFee = 0;
+  if (deliveryFeeDetermined && subtotal > 0) {
+    if (deliveryMethod === 'express') {
+      deliveryFee = EXPRESS_DELIVERY_FEE;
+    } else {
+      deliveryFee = netMerchandise >= COMPLIMENTARY_SHIPPING_THRESHOLD ? 0 : STANDARD_DELIVERY_FEE;
+    }
+  }
+
+  const taxAmount = 0;
+  const finalTotal = Math.round((netMerchandise + deliveryFee + taxAmount) * 100) / 100;
+
+  return {
+    subtotal,
+    discount: safeDiscount,
+    deliveryFee,
+    deliveryFeeDetermined,
+    deliveryMethod,
+    taxAmount,
+    finalTotal,
     totalCount,
   };
 }

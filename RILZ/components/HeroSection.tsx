@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Image, { type StaticImageData } from 'next/image';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -19,7 +20,9 @@ import {
   stepHeroLookIndex,
   type HeroLookId,
 } from '@/lib/hero-editorial';
+import { ATELIER_EASE, ATELIER_SPRING } from '@/lib/atelier-motion';
 import type { Translations } from '@/lib/i18n';
+import { Button } from '@/components/ui/button';
 
 interface HeroLookSlide {
   id: HeroLookId;
@@ -70,6 +73,15 @@ export function HeroSection({
     [onLookbookInteract]
   );
 
+  const handleSelectSlide = useCallback(
+    (index: number) => {
+      lastStepTsRef.current = performance.now();
+      setActiveIndex(index);
+      onLookbookInteract?.();
+    },
+    [onLookbookInteract]
+  );
+
   // Preload adjacent look images proactively on navigation changes
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -91,84 +103,144 @@ export function HeroSection({
   };
 
   return (
-    <section
+    <motion.section
       data-testid="hero-editorial-section"
       data-hero-look={activeLook.id}
       data-hero-index={activeIndex}
+      initial={reducedMotion ? false : { opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: reducedMotion ? 0 : 0.45, ease: ATELIER_EASE }}
       className="relative overflow-hidden rounded-[32px] bg-[var(--color-surface)] border border-[var(--color-border)] shadow-[var(--shadow-sm)]"
     >
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,560px)] xl:grid-cols-[minmax(0,1fr)_minmax(0,616px)] items-stretch">
         {/* Left Editorial Typography & Quiet Luxury Actions */}
         <div className="flex flex-col justify-between gap-7 px-6 py-7 sm:px-9 sm:py-9 lg:px-11 lg:py-10">
           <div className="space-y-4 max-w-xl">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--color-text-muted)]">
+            <motion.p
+              initial={reducedMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: reducedMotion ? 0 : 0.36, ease: ATELIER_EASE }}
+              className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--color-text-muted)]"
+            >
               {t.home.heroEyebrow}
-            </p>
+            </motion.p>
 
-            <h1 className="font-display text-3xl sm:text-4xl lg:text-[44px] font-semibold leading-[1.08] tracking-[-0.015em] text-[var(--color-text-primary)] text-balance">
+            <motion.h1
+              initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: reducedMotion ? 0 : 0.44, delay: reducedMotion ? 0 : 0.05, ease: ATELIER_EASE }}
+              className="font-display text-3xl sm:text-4xl lg:text-[44px] font-semibold leading-[1.08] tracking-[-0.015em] text-[var(--color-text-primary)] text-balance"
+            >
               {t.home.heroTitle}
-            </h1>
+            </motion.h1>
 
-            <p className="text-sm sm:text-[15px] text-[var(--color-text-secondary)] leading-relaxed max-w-md">
+            <motion.p
+              initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: reducedMotion ? 0 : 0.44, delay: reducedMotion ? 0 : 0.1, ease: ATELIER_EASE }}
+              className="text-sm sm:text-[15px] text-[var(--color-text-secondary)] leading-relaxed max-w-md"
+            >
               {t.home.heroSubtitle}
-            </p>
+            </motion.p>
 
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <button
+            <motion.div
+              initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: reducedMotion ? 0 : 0.44, delay: reducedMotion ? 0 : 0.15, ease: ATELIER_EASE }}
+              className="flex flex-wrap items-center gap-3 pt-2"
+            >
+              <Button
                 type="button"
+                variant="default"
                 onClick={onExploreWomens}
-                className="inline-flex items-center gap-2 rounded-full bg-[var(--color-button-primary)] hover:bg-[var(--color-button-primary-hover)] active:bg-[var(--color-button-primary-active)] text-[var(--color-button-primary-text)] px-6 py-2.5 text-sm font-bold shadow-[var(--shadow-sm)] transition-colors cursor-pointer"
+                className="h-11 px-6 text-sm font-bold shadow-[var(--shadow-sm)] hover:-translate-y-0.5 transition-all"
               >
                 <span>{t.home.exploreWomens}</span>
                 <ArrowRight className="w-4 h-4 rtl:rotate-180" />
-              </button>
+              </Button>
 
-              <button
+              <Button
                 type="button"
+                variant="secondary"
                 onClick={onCreateStore}
-                className="inline-flex items-center gap-2 rounded-full bg-[var(--color-button-secondary)] hover:bg-[var(--color-button-secondary-hover)] text-[var(--color-button-secondary-text)] hover:text-[var(--color-ink-on-pink)] px-5 py-2.5 text-sm font-semibold transition-colors cursor-pointer"
+                className="h-11 px-5 text-sm font-semibold hover:-translate-y-0.5 transition-all"
               >
                 <StoreIcon className="w-4 h-4" />
                 <span>{t.home.openBoutique}</span>
-              </button>
+              </Button>
 
-              <button
+              <Button
                 type="button"
+                variant="ghost"
                 onClick={onOpenAssistant}
-                className="inline-flex items-center gap-1.5 px-2 py-2 text-xs font-semibold text-[var(--color-text-accent)] hover:text-[var(--color-text-primary)] transition-colors cursor-pointer"
+                data-cursor="ai"
+                className="h-10 px-3 text-xs font-semibold text-[var(--color-text-accent)] hover:text-[var(--color-text-primary)]"
               >
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>
                   {t.home.heroAskLina} {assistantName}
                 </span>
-              </button>
-            </div>
+              </Button>
+            </motion.div>
           </div>
 
-          {/* Discreet Unboxed Editorial Look Label (Zero Pills, Zero Photo Clutter) */}
-          <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t border-[var(--color-border-subtle)] pt-4 text-xs">
-            <div className="flex items-center gap-2.5" aria-live="polite">
-              <span className="font-semibold tabular-nums text-[var(--color-text-primary)]">
+          {/* Discreet Unboxed Editorial Look Label + Interactive Animated Slide Track */}
+          <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-t border-[var(--color-border-subtle)] pt-4 text-xs">
+            <div className="flex items-center gap-2.5 min-w-0" aria-live="polite">
+              <span className="font-semibold tabular-nums text-[var(--color-text-primary)] shrink-0">
                 {formatHeroLookCounter(activeIndex, HERO_LOOK_SLIDES.length)}
               </span>
-              <span aria-hidden="true" className="text-[var(--color-text-muted)]">
+              <span aria-hidden="true" className="text-[var(--color-text-muted)] shrink-0">
                 ·
               </span>
-              <span
-                data-testid="hero-look-label"
-                className="font-medium text-[var(--color-text-secondary)]"
-              >
-                {t.home.heroLooks[activeLook.id]}
-              </span>
+              <AnimatePresence mode="wait">
+                <motion.span
+                  key={activeLook.id}
+                  data-testid="hero-look-label"
+                  initial={reducedMotion ? false : { opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reducedMotion ? undefined : { opacity: 0, y: -4 }}
+                  transition={{ duration: reducedMotion ? 0 : 0.22, ease: ATELIER_EASE }}
+                  className="font-medium text-[var(--color-text-secondary)] truncate"
+                >
+                  {t.home.heroLooks[activeLook.id]}
+                </motion.span>
+              </AnimatePresence>
             </div>
 
-            <span className="text-[11px] text-[var(--color-text-muted)]">
-              {t.home.heroLookbookLabel}
-            </span>
+            <div className="flex items-center gap-3">
+              <div className="flex items-center gap-1.5" role="tablist" aria-label={t.home.heroLookbookLabel}>
+                {HERO_LOOK_SLIDES.map((slide, idx) => {
+                  const isActive = idx === activeIndex;
+                  return (
+                    <button
+                      key={slide.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      aria-label={t.home.heroLooks[slide.id]}
+                      onClick={() => handleSelectSlide(idx)}
+                      className="relative flex h-5 items-center px-0.5 cursor-pointer"
+                    >
+                      <span
+                        className={`relative block h-1.5 rounded-full transition-all duration-300 ${
+                          isActive
+                            ? 'w-7 bg-[var(--color-brand-accent)]'
+                            : 'w-2 bg-[var(--color-border)] hover:bg-[var(--color-brand-secondary)]'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+              <span className="hidden sm:inline text-[11px] text-[var(--color-text-muted)]">
+                {t.home.heroLookbookLabel}
+              </span>
+            </div>
           </div>
         </div>
 
-        {/* Right Editorial Lookbook Frame — Fixed Proportions, Original Colors, Subtle Fade */}
+        {/* Right Editorial Lookbook Frame — Fixed Proportions, Original Colors, Subtle Fade + Depth */}
         <div
           role="region"
           aria-roledescription="carousel"
@@ -178,6 +250,7 @@ export function HeroSection({
         >
           <div
             data-testid="hero-lookbook-frame"
+            data-cursor="ai"
             className="relative w-full aspect-[4/3] overflow-hidden select-none"
           >
             {HERO_LOOK_SLIDES.map((slide, idx) => {
@@ -192,11 +265,16 @@ export function HeroSection({
                   className="absolute inset-0 pointer-events-none"
                   style={{
                     opacity: isActive ? 1 : 0,
+                    transform: reducedMotion
+                      ? 'none'
+                      : isActive
+                      ? 'scale(1)'
+                      : 'scale(1.035)',
                     zIndex: isActive ? 1 : 0,
-                    transitionProperty: 'opacity',
-                    transitionDuration: `${transitionMs}ms`,
+                    transitionProperty: 'opacity, transform',
+                    transitionDuration: `${transitionMs}ms, ${Math.max(transitionMs, 750)}ms`,
                     transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
-                    willChange: 'opacity',
+                    willChange: 'opacity, transform',
                   }}
                 >
                   <Image
@@ -219,28 +297,34 @@ export function HeroSection({
               dir="ltr"
               className="absolute bottom-3.5 right-3.5 z-10 flex items-center gap-1.5"
             >
-              <button
+              <motion.button
                 type="button"
                 data-testid="hero-lookbook-prev"
                 onClick={() => handleStep(-1)}
                 aria-label={t.home.heroPrevLook}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#70263D]/22 bg-[#FAF4EC]/90 text-[#70263D] transition-all duration-200 hover:bg-[#EFE0CE] hover:border-[#70263D]/40 active:scale-95 dark:bg-[#E8D5C0]/90 dark:hover:bg-[#E8B9C8]/92 dark:border-[#E8D5C0]/45 dark:text-[#70263D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#70263D] cursor-pointer"
+                whileHover={reducedMotion ? undefined : { scale: 1.07 }}
+                whileTap={reducedMotion ? undefined : { scale: 0.94 }}
+                transition={ATELIER_SPRING}
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#70263D]/22 bg-[#FAF4EC]/90 text-[#70263D] transition-colors duration-200 hover:bg-[#EFE0CE] hover:border-[#70263D]/40 dark:bg-[#E8D5C0]/90 dark:hover:bg-[#E8B9C8]/92 dark:border-[#E8D5C0]/45 dark:text-[#70263D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#70263D] cursor-pointer"
               >
                 <ArrowLeft className="h-4 w-4" strokeWidth={1.9} />
-              </button>
-              <button
+              </motion.button>
+              <motion.button
                 type="button"
                 data-testid="hero-lookbook-next"
                 onClick={() => handleStep(1)}
                 aria-label={t.home.heroNextLook}
-                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#70263D]/22 bg-[#FAF4EC]/90 text-[#70263D] transition-all duration-200 hover:bg-[#EFE0CE] hover:border-[#70263D]/40 active:scale-95 dark:bg-[#E8D5C0]/90 dark:hover:bg-[#E8B9C8]/92 dark:border-[#E8D5C0]/45 dark:text-[#70263D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#70263D] cursor-pointer"
+                whileHover={reducedMotion ? undefined : { scale: 1.07 }}
+                whileTap={reducedMotion ? undefined : { scale: 0.94 }}
+                transition={ATELIER_SPRING}
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-[#70263D]/22 bg-[#FAF4EC]/90 text-[#70263D] transition-colors duration-200 hover:bg-[#EFE0CE] hover:border-[#70263D]/40 dark:bg-[#E8D5C0]/90 dark:hover:bg-[#E8B9C8]/92 dark:border-[#E8D5C0]/45 dark:text-[#70263D] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#70263D] cursor-pointer"
               >
                 <ArrowRight className="h-4 w-4" strokeWidth={1.9} />
-              </button>
+              </motion.button>
             </div>
           </div>
         </div>
       </div>
-    </section>
+    </motion.section>
   );
 }

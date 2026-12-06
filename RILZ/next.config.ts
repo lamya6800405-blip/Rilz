@@ -20,14 +20,19 @@ const nextConfig: NextConfig = {
     ],
   },
   output: 'standalone',
-  transpilePackages: ['motion'],
-  webpack: (config, {dev}) => {
+  experimental: {
+    optimizePackageImports: ['lucide-react', 'motion'],
+  },
+  webpack: (config, { dev }) => {
     // HMR is disabled in AI Studio via DISABLE_HMR env var.
     // Do not modify—file watching is disabled to prevent flickering during agent edits.
     if (dev && process.env.DISABLE_HMR === 'true') {
       config.watchOptions = {
         ignored: /.*/,
       };
+    }
+    if (dev && config.output) {
+      config.output.chunkLoadTimeout = 180000;
     }
     return config;
   },

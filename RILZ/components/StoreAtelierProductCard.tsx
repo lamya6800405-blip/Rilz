@@ -14,8 +14,21 @@ import {
   resolveFashionColorHex,
 } from '@/lib/store-atelier';
 
+import {
+  analyzeProductAvailability,
+  getColorOptionStatus,
+  getSizeOptionStatus,
+  pickInitialAvailableVariant,
+} from '@/lib/variant-availability';
+import {
+  captureProductCardOrigin,
+  type CapturedProductCardHandle,
+} from '@/lib/capture-card-origin';
+import type { CartItem } from '@/lib/types';
+
 interface StoreAtelierProductCardProps {
   product: Product;
+  cart?: readonly CartItem[];
   language: Language;
   t: Translations;
   isFavorite: boolean;
@@ -29,7 +42,12 @@ interface StoreAtelierProductCardProps {
     size: string,
     flyMeta?: AddToCartFlyMeta
   ) => void;
-  onOpenDetail: (product: Product) => void;
+  onOpenDetail: (
+    product: Product,
+    initialColor?: string,
+    initialSize?: string,
+    origin?: CapturedProductCardHandle | null
+  ) => void;
   onProductInteraction?: () => void;
 }
 
@@ -42,6 +60,7 @@ const SPARKLE_OFFSETS: ReadonlyArray<{ x: number; y: number; color: string; dela
 
 export function StoreAtelierProductCard({
   product,
+  cart,
   language,
   t,
   isFavorite,
@@ -65,13 +84,18 @@ export function StoreAtelierProductCard({
     : null;
 
   const sizeOptions = useMemo(() => getQuickSizeOptions(product.sizes), [product.sizes]);
-  const [selectedColor, setSelectedColor] = useState<string>(() => product.colors[0] ?? 'Standard');
-  const [selectedSize, setSelectedSize] = useState<string>(() => sizeOptions[0] ?? 'One Size');
+  const initialVariant = useMemo(
+    () => pickInitialAvailableVariant(product, undefined, undefined, cart),
+    [product, cart]
+  );
+  const [selectedColor, setSelectedColor] = useState<string>(() => initialVariant.color);
+  const [selectedSize, setSelectedSize] = useState<string>(() => initialVariant.size);
   const [isImageHovered, setIsImageHovered] = useState(false);
   const [inspectMode, setInspectMode] = useState(false);
   const [zoomOrigin, setZoomOrigin] = useState<{ x: number; y: number }>({ x: 50, y: 50 });
   const [justAdded, setJustAdded] = useState(false);
 
+  const cardShellRef = useRef<HTMLElement | null>(null);
   const imageFrameRef = useRef<HTMLDivElement | null>(null);
   const heartControls = useAnimationControls();
   const prevFavoriteRef = useRef<boolean>(isFavorite);
@@ -85,6 +109,7 @@ export function StoreAtelierProductCard({
   const activeSize = sizeOptions.includes(selectedSize)
     ? selectedSize
     : (sizeOptions[0] ?? 'One Size');
+  const availability = analyzeProductAvailability(product, activeColor, activeSize, cart);
 
   useEffect(() => {
     const wasFavorite = prevFavoriteRef.current;
@@ -133,9 +158,27 @@ export function StoreAtelierProductCard({
     });
   };
 
+  const openDetailWithOrigin = (triggerEl?: HTMLElement | null) => {
+    const captured = captureProductCardOrigin({
+      productId: product.id,
+      scope: 'storefront',
+      cardEl: cardShellRef.current,
+      imageBoxEl: imageFrameRef.current,
+      triggerEl: triggerEl ?? null,
+      fallbackImageSrc: product.customImageUrl || primaryImage.src,
+    });
+    onOpenDetail(product, activeColor, activeSize, captured);
+  };
+
   const handleAddClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();
     onProductInteraction?.();
+
+    if (!availability.isSelectedAvailable) {
+      openDetailWithOrigin(e.currentTarget);
+      return;
+    }
+
     const container = imageFrameRef.current;
     const imgEl = container?.querySelector(
       `img[data-fly-product-id="${product.id}"]`
@@ -154,6 +197,8 @@ export function StoreAtelierProductCard({
       fallbackSrc,
       imageFit: 'cover',
       alt: product.name[language],
+      price: availability.effectivePrice,
+      image: fallbackSrc,
       userTriggered: true,
       eventTimeStamp: e.timeStamp,
     });
@@ -178,6 +223,9 @@ export function StoreAtelierProductCard({
 
   return (
     <motion.article
+      ref={cardShellRef}
+      data-product-card={product.id}
+      data-product-card-scope="storefront"
       initial={
         shouldAnimateEntrance && !reducedMotion
           ? { opacity: 0, y: 10 }
@@ -199,6 +247,7 @@ export function StoreAtelierProductCard({
       {/* Bounded Photographic Viewport (Untinted, clean overflow boundary for zoom/crossfade) */}
       <div
         ref={imageFrameRef}
+        data-product-card-image={product.id}
         onPointerEnter={(e) => {
           if (e.pointerType === 'mouse') {
             setIsImageHovered(true);
@@ -215,9 +264,9 @@ export function StoreAtelierProductCard({
       >
         <button
           type="button"
-          onClick={() => {
+          onClick={(e) => {
             onProductInteraction?.();
-            onOpenDetail(product);
+            openDetailWithOrigin(e.currentTarget);
           }}
           aria-label={product.name[language]}
           className="relative block w-full h-full text-start focus-visible:outline-2 focus-visible:outline-[var(--color-focus-ring)]"
@@ -408,9 +457,9 @@ export function StoreAtelierProductCard({
 
           <button
             type="button"
-            onClick={() => {
+            onClick={(e) => {
               onProductInteraction?.();
-              onOpenDetail(product);
+              openDetailWithOrigin(e.currentTarget);
             }}
             className="text-start font-display text-lg font-semibold leading-snug text-[var(--color-text-primary)] hover:underline line-clamp-2"
           >
@@ -426,6 +475,8 @@ export function StoreAtelierProductCard({
               <div className="flex items-center gap-1.5" role="group" aria-label={t.stores.availableColorsLabel}>
                 {product.colors.map((colorName) => {
                   const selected = activeColor === colorName;
+                  const colorStatus = getColorOptionStatus(product, colorName, activeSize, cart);
+                  const globallyOut = !colorStatus.hasAnyInStock;
                   return (
                     <button
                       key={colorName}
@@ -436,15 +487,26 @@ export function StoreAtelierProductCard({
                         setSelectedColor(colorName);
                       }}
                       aria-pressed={selected}
-                      aria-label={`${t.stores.availableColorsLabel}: ${colorName}`}
+                      aria-label={
+                        globallyOut
+                          ? `${t.stores.availableColorsLabel}: ${colorName} — ${t.productModal.availability.unavailableOptionHint}`
+                          : `${t.stores.availableColorsLabel}: ${colorName}`
+                      }
                       title={colorName}
-                      className={`w-5 h-5 rounded-full border transition-transform focus-visible:outline-2 focus-visible:outline-[var(--color-focus-ring)] ${
+                      className={`relative w-5 h-5 rounded-full border transition-transform focus-visible:outline-2 focus-visible:outline-[var(--color-focus-ring)] ${
                         selected
                           ? 'scale-105 ring-2 ring-[var(--color-text-accent)] ring-offset-2 ring-offset-[var(--color-surface)] border-[var(--color-text-primary)]/35'
                           : 'border-[var(--color-border)] hover:scale-105'
-                      }`}
+                      } ${globallyOut ? 'opacity-55' : ''}`}
                       style={{ backgroundColor: resolveFashionColorHex(colorName) }}
-                    />
+                    >
+                      {globallyOut && (
+                        <span
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 rounded-full bg-[linear-gradient(to_top_right,transparent_calc(50%-0.75px),rgba(107,45,60,0.85)_50%,transparent_calc(50%+0.75px))]"
+                        />
+                      )}
+                    </button>
                   );
                 })}
               </div>
@@ -462,6 +524,8 @@ export function StoreAtelierProductCard({
               </span>
               {sizeOptions.map((size) => {
                 const selected = activeSize === size;
+                const sizeStatus = getSizeOptionStatus(product, size, activeColor, cart);
+                const unavailableInShade = !sizeStatus.isAvailableForSelectedColor;
                 return (
                   <button
                     key={size}
@@ -472,10 +536,18 @@ export function StoreAtelierProductCard({
                       setSelectedSize(size);
                     }}
                     aria-pressed={selected}
-                    aria-label={`${t.stores.availableSizesLabel} ${size}`}
+                    aria-label={`${t.stores.availableSizesLabel} ${size}${
+                      unavailableInShade
+                        ? ` — ${t.productModal.availability.unavailableOptionShadeOnlyHint}`
+                        : ''
+                    }`}
                     className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[var(--color-focus-ring)] ${
-                      selected
+                      selected && unavailableInShade
+                        ? 'bg-[#FBF6F5] dark:bg-[#332329] text-[#6B2D3C] dark:text-[#DF9EB1] border border-[rgba(107,45,60,0.45)] dark:border-[rgba(223,158,177,0.5)] bg-[linear-gradient(to_top_right,transparent_calc(50%-0.5px),rgba(107,45,60,0.32)_50%,transparent_calc(50%+0.5px))] dark:bg-[linear-gradient(to_top_right,transparent_calc(50%-0.5px),rgba(223,158,177,0.38)_50%,transparent_calc(50%+0.5px))]'
+                        : selected
                         ? 'bg-[var(--color-selected)] text-[var(--color-ink-on-pink)] border border-transparent'
+                        : unavailableInShade
+                        ? 'bg-[var(--color-background-secondary)]/65 text-[var(--color-text-muted)] border border-[var(--color-border-subtle)] opacity-75 bg-[linear-gradient(to_top_right,transparent_calc(50%-0.5px),rgba(107,45,60,0.28)_50%,transparent_calc(50%+0.5px))] dark:bg-[linear-gradient(to_top_right,transparent_calc(50%-0.5px),rgba(223,158,177,0.34)_50%,transparent_calc(50%+0.5px))]'
                         : 'bg-[var(--color-background-secondary)] text-[var(--color-text-primary)] border border-[var(--color-border)] hover:bg-[var(--color-hover)]'
                     }`}
                   >
@@ -492,7 +564,7 @@ export function StoreAtelierProductCard({
           <div className="flex items-baseline gap-2 tabular-nums">
             <span className="text-base font-bold text-[var(--color-text-primary)]">
               {t.common.currency}
-              {product.price}
+              {availability.effectivePrice}
             </span>
             {product.originalPrice && (
               <span className="text-xs line-through text-[var(--color-text-muted)]">
@@ -505,19 +577,31 @@ export function StoreAtelierProductCard({
           <button
             type="button"
             onClick={handleAddClick}
-            aria-label={`${t.productModal.addToBag}: ${product.name[language]} (${activeColor}, ${activeSize})`}
+            aria-label={
+              availability.isSelectedAvailable
+                ? `${t.productModal.addToBag}: ${product.name[language]} (${activeColor}, ${activeSize})`
+                : `${t.productModal.availability.unavailableCtaLabel}: ${product.name[language]} (${activeColor}, ${activeSize})`
+            }
             className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[var(--color-focus-ring)] ${
-              justAdded
+              !availability.isSelectedAvailable
+                ? 'bg-[#FBF6F5] dark:bg-[#332329] text-[#6B2D3C] dark:text-[#DF9EB1] border border-[rgba(107,45,60,0.25)] dark:border-[rgba(223,158,177,0.28)] hover:border-[rgba(107,45,60,0.45)]'
+                : justAdded
                 ? 'bg-[var(--color-button-primary)] text-[var(--color-button-primary-text)]'
                 : 'bg-[var(--color-button-secondary)] hover:bg-[var(--color-button-primary)] text-[var(--color-button-secondary-text)] hover:text-[var(--color-button-primary-text)]'
             }`}
           >
-            {justAdded ? (
+            {justAdded && availability.isSelectedAvailable ? (
               <Check className="w-3.5 h-3.5" />
             ) : (
               <ShoppingBag className="w-3.5 h-3.5" />
             )}
-            <span>{justAdded ? t.productModal.addedToBag : t.productModal.addToBag}</span>
+            <span>
+              {!availability.isSelectedAvailable
+                ? t.productModal.availability.unavailableCtaLabel
+                : justAdded
+                ? t.productModal.addedToBag
+                : t.productModal.addToBag}
+            </span>
           </button>
         </div>
       </div>

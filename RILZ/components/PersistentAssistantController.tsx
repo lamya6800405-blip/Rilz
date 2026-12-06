@@ -8,8 +8,10 @@ import type {
   JumpPhase,
   Language,
   MainView,
+  Product,
 } from '@/lib/types';
 import type { Translations } from '@/lib/i18n';
+import type { StylingSessionSeed } from '@/lib/order-confirmation';
 import {
   classifyCardZone,
   computeCardLandingPosition,
@@ -48,6 +50,9 @@ interface PersistentAssistantControllerProps {
   reducedMotion: boolean;
   hasExternalModalOpen: boolean;
   heroInteractiveActive?: boolean;
+  stylingSeed?: StylingSessionSeed | null;
+  onConsumeStylingSeed?: () => void;
+  onSelectProduct?: (product: Product) => void;
 }
 
 function toViewportRect(el: Element | null): ViewportRect | null {
@@ -77,6 +82,9 @@ export function PersistentAssistantController({
   reducedMotion,
   hasExternalModalOpen,
   heroInteractiveActive = false,
+  stylingSeed = null,
+  onConsumeStylingSeed,
+  onSelectProduct,
 }: PersistentAssistantControllerProps) {
   const COMPANION_BASE_SIZE = 86;
 
@@ -1303,6 +1311,32 @@ export function PersistentAssistantController({
     return `${prefix}-${msgCounterRef.current}`;
   };
 
+  // Explicit post-purchase "Style This Piece" trigger from OrderConfirmationModal
+  const lastConsumedSeedIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!stylingSeed || lastConsumedSeedIdRef.current === stylingSeed.id) return;
+    lastConsumedSeedIdRef.current = stylingSeed.id;
+
+    if (config.minimized || config.hidden) {
+      onChangeConfig({ ...config, minimized: false, hidden: false });
+    }
+    setWhisperText(null);
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: nextId('a'),
+        sender: 'assistant',
+        text: stylingSeed.introMessage,
+        recommendations: stylingSeed.recommendations,
+      },
+    ]);
+    onSetChatOpen(true);
+    setIsSpeaking(true);
+    const speakTimer = window.setTimeout(() => setIsSpeaking(false), 1600);
+    onConsumeStylingSeed?.();
+    return () => window.clearTimeout(speakTimer);
+  }, [stylingSeed, config, onChangeConfig, onSetChatOpen, onConsumeStylingSeed]);
+
   const handleSendMessage = async (textToSend: string) => {
     const trimmed = textToSend.trim();
     if (!trimmed || chatLoading) return;
@@ -1537,6 +1571,7 @@ export function PersistentAssistantController({
         reducedMotion={reducedMotion}
         onSendMessage={handleSendMessage}
         onStartGuidance={startGuidanceFlow}
+        onSelectProduct={onSelectProduct}
         onTypingChange={setIsTyping}
         onMinimize={() => {
           onSetChatOpen(false);

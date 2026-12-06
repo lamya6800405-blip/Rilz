@@ -1,0 +1,477 @@
+## Error Type
+Console Error
+
+## Error Message
+A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:
+
+- A server/client branch `if (typeof window !== 'undefined')`.
+- Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+- Date formatting in a user's locale which doesn't match the server.
+- External changing data without sending a snapshot of it along with the HTML.
+- Invalid HTML tag nesting.
+
+It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+
+https://react.dev/link/hydration-mismatch
+
+  ...
+    <div className="grid grid-...">
+      ...
+        <MeasureLayout>
+        <div className={undefined} style={{opacity:0, ...}} ref={function useMotionRef.useCallback}>
+          <ProductCard product={{id:"prod-1", ...}} language="en" t={{...}} isFavorite={false} ...>
+            <article className="group rela...">
+              <Card ref={{current:null}} data-product-card="prod-1" data-product-card-scope="home" ...>
+                <div data-slot="card" data-size="default" className={"group/ca..."} ref={{current:null}} ...>
+                  <motion.div>
+                  <div ref={{current:null}} data-product-card-image="prod-1" data-assistant-peek-target="product-card" ...>
+                    <button>
+                    <AnimatePresence>
+                    <Tooltip>
+                      <TooltipRoot data-slot="tooltip">
+                        <TooltipTrigger render={<button>}>
+                          <TooltipTrigger data-slot="tooltip-tr..." render={<button>}>
+                            <button
+                              type="button"
+                              onClick={function}
+                              aria-pressed={false}
+                              aria-label="Save to Favorites: Aurore Draped Silk Evening Gown"
+                              className="absolute z-30 top-3 end-3 bg-transparent border-0 shadow-none p-1.5 transitio..."
+                              onPointerDown={function}
+                              onPointerEnter={function}
+                              onMouseMove={function}
+                              onMouseLeave={function}
+                              onFocus={function}
+                              onBlur={function}
+                              onMouseOver={function}
++                             id="base-ui-_R_1vk6orkatqlb_"
+-                             id="base-ui-_R_7ugr3eiatqlb_"
+                              data-trigger-disabled={undefined}
+                              data-base-ui-tooltip-trigger=""
+                              data-slot="tooltip-trigger"
+                              ref={function}
+                            >
+                        ...
+                  ...
+      ...
+        <MeasureLayout>
+        <div className={undefined} style={{opacity:0, ...}} ref={function useMotionRef.useCallback}>
+          <ProductCard product={{id:"prod-2", ...}} language="en" t={{...}} isFavorite={false} ...>
+            <article className="group rela...">
+              <Card ref={{current:null}} data-product-card="prod-2" data-product-card-scope="home" ...>
+                <div data-slot="card" data-size="default" className={"group/ca..."} ref={{current:null}} ...>
+                  <motion.div>
+                  <div ref={{current:null}} data-product-card-image="prod-2" data-assistant-peek-target="product-card" ...>
+                    <button>
+                    <AnimatePresence>
+                    <Tooltip>
+                      <TooltipRoot data-slot="tooltip">
+                        <TooltipTrigger render={<button>}>
+                          <TooltipTrigger data-slot="tooltip-tr..." render={<button>}>
+                            <button
+                              type="button"
+                              onClick={function}
+                              aria-pressed={false}
+                              aria-label="Save to Favorites: Safiya Pearl-Cuff Champagne Abaya"
+                              className="absolute z-30 top-3 end-3 bg-transparent border-0 shadow-none p-1.5 transitio..."
+                              onPointerDown={function}
+                              onPointerEnter={function}
+                              onMouseMove={function}
+                              onMouseLeave={function}
+                              onFocus={function}
+                              onBlur={function}
+                              onMouseOver={function}
++                             id="base-ui-_R_1vkaorkatqlb_"
+-                             id="base-ui-_R_7uhb3eiatqlb_"
+                              data-trigger-disabled={undefined}
+                              data-base-ui-tooltip-trigger=""
+                              data-slot="tooltip-trigger"
+                              ref={function}
+                            >
+                        ...
+                  ...
+      ...
+        <MeasureLayout>
+        <div className={undefined} style={{opacity:0, ...}} ref={function useMotionRef.useCallback}>
+          <ProductCard product={{id:"prod-3", ...}} language="en" t={{...}} isFavorite={false} ...>
+            <article className="group rela...">
+              <Card ref={{current:null}} data-product-card="prod-3" data-product-card-scope="home" ...>
+                <div data-slot="card" data-size="default" className={"group/ca..."} ref={{current:null}} ...>
+                  <motion.div>
+                  <div ref={{current:null}} data-product-card-image="prod-3" data-assistant-peek-target="product-card" ...>
+                    <button>
+                    <AnimatePresence>
+                    <Tooltip>
+                      <TooltipRoot data-slot="tooltip">
+                        <TooltipTrigger render={<button>}>
+                          <TooltipTrigger data-slot="tooltip-tr..." render={<button>}>
+                            <button
+                              type="button"
+                              onClick={function}
+                              aria-pressed={false}
+                              aria-label="Save to Favorites: Rive Gauche Ivory Tailored Casual Set"
+                              className="absolute z-30 top-3 end-3 bg-transparent border-0 shadow-none p-1.5 transitio..."
+                              onPointerDown={function}
+                              onPointerEnter={function}
+                              onMouseMove={function}
+                              onMouseLeave={function}
+                              onFocus={function}
+                              onBlur={function}
+                              onMouseOver={function}
++                             id="base-ui-_R_1vkeorkatqlb_"
+-                             id="base-ui-_R_7uhr3eiatqlb_"
+                              data-trigger-disabled={undefined}
+                              data-base-ui-tooltip-trigger=""
+                              data-slot="tooltip-trigger"
+                              ref={function}
+                            >
+                        ...
+                  ...
+      ...
+        <MeasureLayout>
+        <div className={undefined} style={{opacity:0, ...}} ref={function useMotionRef.useCallback}>
+          <ProductCard product={{id:"prod-4", ...}} language="en" t={{...}} isFavorite={false} ...>
+            <article className="group rela...">
+              <Card ref={{current:null}} data-product-card="prod-4" data-product-card-scope="home" ...>
+                <div data-slot="card" data-size="default" className={"group/ca..."} ref={{current:null}} ...>
+                  <motion.div>
+                  <div ref={{current:null}} data-product-card-image="prod-4" data-assistant-peek-target="product-card" ...>
+                    <button>
+                    <AnimatePresence>
+                    <Tooltip>
+                      <TooltipRoot data-slot="tooltip">
+                        <TooltipTrigger render={<button>}>
+                          <TooltipTrigger data-slot="tooltip-tr..." render={<button>}>
+                            <button
+                              type="button"
+                              onClick={function}
+                              aria-pressed={false}
+                              aria-label="Save to Favorites: Riviera Cerulean Smocked Midi Dress"
+                              className="absolute z-30 top-3 end-3 bg-transparent border-0 shadow-none p-1.5 transitio..."
+                              onPointerDown={function}
+                              onPointerEnter={function}
+                              onMouseMove={function}
+                              onMouseLeave={function}
+                              onFocus={function}
+                              onBlur={function}
+                              onMouseOver={function}
++                             id="base-ui-_R_1vkiorkatqlb_"
+-                             id="base-ui-_R_7uib3eiatqlb_"
+                              data-trigger-disabled={undefined}
+                              data-base-ui-tooltip-trigger=""
+                              data-slot="tooltip-trigger"
+                              ref={function}
+                            >
+                        ...
+                  ...
+      ...
+        <MeasureLayout>
+        <div className={undefined} style={{opacity:0, ...}} ref={function useMotionRef.useCallback}>
+          <ProductCard product={{id:"prod-5", ...}} language="en" t={{...}} isFavorite={false} ...>
+            <article className="group rela...">
+              <Card ref={{current:null}} data-product-card="prod-5" data-product-card-scope="home" ...>
+                <div data-slot="card" data-size="default" className={"group/ca..."} ref={{current:null}} ...>
+                  <motion.div>
+                  <div ref={{current:null}} data-product-card-image="prod-5" data-assistant-peek-target="product-card" ...>
+                    <button>
+                    <AnimatePresence>
+                    <Tooltip>
+                      <TooltipRoot data-slot="tooltip">
+                        <TooltipTrigger render={<button>}>
+                          <TooltipTrigger data-slot="tooltip-tr..." render={<button>}>
+                            <button
+                              type="button"
+                              onClick={function}
+                              aria-pressed={false}
+                              aria-label={"Save to Favorites: Val d'Isère Burgundy Cashmere Winter Coat"}
+                              className="absolute z-30 top-3 end-3 bg-transparent border-0 shadow-none p-1.5 transitio..."
+                              onPointerDown={function}
+                              onPointerEnter={function}
+                              onMouseMove={function}
+                              onMouseLeave={function}
+                              onFocus={function}
+                              onBlur={function}
+                              onMouseOver={function}
++                             id="base-ui-_R_1vkmorkatqlb_"
+-                             id="base-ui-_R_7uir3eiatqlb_"
+                              data-trigger-disabled={undefined}
+                              data-base-ui-tooltip-trigger=""
+                              data-slot="tooltip-trigger"
+                              ref={function}
+                            >
+                        ...
+                  ...
+      ...
+        <MeasureLayout>
+        <div className={undefined} style={{opacity:0, ...}} ref={function useMotionRef.useCallback}>
+          <ProductCard product={{id:"prod-6", ...}} language="en" t={{...}} isFavorite={false} ...>
+            <article className="group rela...">
+              <Card ref={{current:null}} data-product-card="prod-6" data-product-card-scope="home" ...>
+                <div data-slot="card" data-size="default" className={"group/ca..."} ref={{current:null}} ...>
+                  <motion.div>
+                  <div ref={{current:null}} data-product-card-image="prod-6" data-assistant-peek-target="product-card" ...>
+                    <button>
+                    <AnimatePresence>
+                    <Tooltip>
+                      <TooltipRoot data-slot="tooltip">
+                        <TooltipTrigger render={<button>}>
+                          <TooltipTrigger data-slot="tooltip-tr..." render={<button>}>
+                            <button
+                              type="button"
+                              onClick={function}
+                              aria-pressed={false}
+                              aria-label="Save to Favorites: Céleste Blush Velvet Evening Dress"
+                              className="absolute z-30 top-3 end-3 bg-transparent border-0 shadow-none p-1.5 transitio..."
+                              onPointerDown={function}
+                              onPointerEnter={function}
+                              onMouseMove={function}
+                              onMouseLeave={function}
+                              onFocus={function}
+                              onBlur={function}
+                              onMouseOver={function}
++                             id="base-ui-_R_1vkqorkatqlb_"
+-                             id="base-ui-_R_7ujb3eiatqlb_"
+                              data-trigger-disabled={undefined}
+                              data-base-ui-tooltip-trigger=""
+                              data-slot="tooltip-trigger"
+                              ref={function}
+                            >
+                        ...
+                  ...
+      ...
+        <MeasureLayout>
+        <div className={undefined} style={{opacity:0, ...}} ref={function useMotionRef.useCallback}>
+          <ProductCard product={{id:"prod-7", ...}} language="en" t={{...}} isFavorite={false} ...>
+            <article className="group rela...">
+              <Card ref={{current:null}} data-product-card="prod-7" data-product-card-scope="home" ...>
+                <div data-slot="card" data-size="default" className={"group/ca..."} ref={{current:null}} ...>
+                  <motion.div>
+                  <div ref={{current:null}} data-product-card-image="prod-7" data-assistant-peek-target="product-card" ...>
+                    <button>
+                    <AnimatePresence>
+                    <Tooltip>
+                      <TooltipRoot data-slot="tooltip">
+                        <TooltipTrigger render={<button>}>
+                          <TooltipTrigger data-slot="tooltip-tr..." render={<button>}>
+                            <button
+                              type="button"
+                              onClick={function}
+                              aria-pressed={false}
+                              aria-label="Save to Favorites: Étoile Rose-Gold Oval Watch"
+                              className="absolute z-30 top-3 end-3 bg-transparent border-0 shadow-none p-1.5 transitio..."
+                              onPointerDown={function}
+                              onPointerEnter={function}
+                              onMouseMove={function}
+                              onMouseLeave={function}
+                              onFocus={function}
+                              onBlur={function}
+                              onMouseOver={function}
++                             id="base-ui-_R_1vkuorkatqlb_"
+-                             id="base-ui-_R_7ujr3eiatqlb_"
+                              data-trigger-disabled={undefined}
+                              data-base-ui-tooltip-trigger=""
+                              data-slot="tooltip-trigger"
+                              ref={function}
+                            >
+                        ...
+                  ...
+      ...
+        <MeasureLayout>
+        <div className={undefined} style={{opacity:0, ...}} ref={function useMotionRef.useCallback}>
+          <ProductCard product={{id:"prod-8", ...}} language="en" t={{...}} isFavorite={false} ...>
+            <article className="group rela...">
+              <Card ref={{current:null}} data-product-card="prod-8" data-product-card-scope="home" ...>
+                <div data-slot="card" data-size="default" className={"group/ca..."} ref={{current:null}} ...>
+                  <motion.div>
+                  <div ref={{current:null}} data-product-card-image="prod-8" data-assistant-peek-target="product-card" ...>
+                    <button>
+                    <AnimatePresence>
+                    <Tooltip>
+                      <TooltipRoot data-slot="tooltip">
+                        <TooltipTrigger render={<button>}>
+                          <TooltipTrigger data-slot="tooltip-tr..." render={<button>}>
+                            <button
+                              type="button"
+                              onClick={function}
+                              aria-pressed={false}
+                              aria-label="Save to Favorites: Perle Solitaire Pendant Necklace"
+                              className="absolute z-30 top-3 end-3 bg-transparent border-0 shadow-none p-1.5 transitio..."
+                              onPointerDown={function}
+                              onPointerEnter={function}
+                              onMouseMove={function}
+                              onMouseLeave={function}
+                              onFocus={function}
+                              onBlur={function}
+                              onMouseOver={function}
++                             id="base-ui-_R_1vl2orkatqlb_"
+-                             id="base-ui-_R_7ukb3eiatqlb_"
+                              data-trigger-disabled={undefined}
+                              data-base-ui-tooltip-trigger=""
+                              data-slot="tooltip-trigger"
+                              ref={function}
+                            >
+                        ...
+                  ...
+      ...
+        <MeasureLayout>
+        <div className={undefined} style={{opacity:0, ...}} ref={function useMotionRef.useCallback}>
+          <ProductCard product={{id:"prod-9", ...}} language="en" t={{...}} isFavorite={false} ...>
+            <article className="group rela...">
+              <Card ref={{current:null}} data-product-card="prod-9" data-product-card-scope="home" ...>
+                <div data-slot="card" data-size="default" className={"group/ca..."} ref={{current:null}} ...>
+                  <motion.div>
+                  <div ref={{current:null}} data-product-card-image="prod-9" data-assistant-peek-target="product-card" ...>
+                    <button>
+                    <AnimatePresence>
+                    <Tooltip>
+                      <TooltipRoot data-slot="tooltip">
+                        <TooltipTrigger render={<button>}>
+                          <TooltipTrigger data-slot="tooltip-tr..." render={<button>}>
+                            <button
+                              type="button"
+                              onClick={function}
+                              aria-pressed={false}
+                              aria-label="Save to Favorites: Sculpted Organic Gold Drop Earrings"
+                              className="absolute z-30 top-3 end-3 bg-transparent border-0 shadow-none p-1.5 transitio..."
+                              onPointerDown={function}
+                              onPointerEnter={function}
+                              onMouseMove={function}
+                              onMouseLeave={function}
+                              onFocus={function}
+                              onBlur={function}
+                              onMouseOver={function}
++                             id="base-ui-_R_1vl6orkatqlb_"
+-                             id="base-ui-_R_7ukr3eiatqlb_"
+                              data-trigger-disabled={undefined}
+                              data-base-ui-tooltip-trigger=""
+                              data-slot="tooltip-trigger"
+                              ref={function}
+                            >
+                        ...
+                  ...
+      ...
+        <MeasureLayout>
+        <div className={undefined} style={{opacity:0, ...}} ref={function useMotionRef.useCallback}>
+          <ProductCard product={{id:"prod-10", ...}} language="en" t={{...}} isFavorite={false} ...>
+            <article className="group rela...">
+              <Card ref={{current:null}} data-product-card="prod-10" data-product-card-scope="home" ...>
+                <div data-slot="card" data-size="default" className={"group/ca..."} ref={{current:null}} ...>
+                  <motion.div>
+                  <div ref={{current:null}} data-product-card-image="prod-10" data-assistant-peek-target="product-card" ...>
+                    <button>
+                    <AnimatePresence>
+                    <Tooltip>
+                      <TooltipRoot data-slot="tooltip">
+                        <TooltipTrigger render={<button>}>
+                          <TooltipTrigger data-slot="tooltip-tr..." render={<button>}>
+                            <button
+                              type="button"
+                              onClick={function}
+                              aria-pressed={false}
+                              aria-label={"Save to Favorites: Botanical Pearl Hair Crown & Wreath"}
+                              className="absolute z-30 top-3 end-3 bg-transparent border-0 shadow-none p-1.5 transitio..."
+                              onPointerDown={function}
+                              onPointerEnter={function}
+                              onMouseMove={function}
+                              onMouseLeave={function}
+                              onFocus={function}
+                              onBlur={function}
+                              onMouseOver={function}
++                             id="base-ui-_R_1vlaorkatqlb_"
+-                             id="base-ui-_R_7ulb3eiatqlb_"
+                              data-trigger-disabled={undefined}
+                              data-base-ui-tooltip-trigger=""
+                              data-slot="tooltip-trigger"
+                              ref={function}
+                            >
+                        ...
+                  ...
+      ...
+        <MeasureLayout>
+        <div className={undefined} style={{opacity:0, ...}} ref={function useMotionRef.useCallback}>
+          <ProductCard product={{id:"prod-11", ...}} language="en" t={{...}} isFavorite={false} ...>
+            <article className="group rela...">
+              <Card ref={{current:null}} data-product-card="prod-11" data-product-card-scope="home" ...>
+                <div data-slot="card" data-size="default" className={"group/ca..."} ref={{current:null}} ...>
+                  <motion.div>
+                  <div ref={{current:null}} data-product-card-image="prod-11" data-assistant-peek-target="product-card" ...>
+                    <button>
+                    <AnimatePresence>
+                    <Tooltip>
+                      <TooltipRoot data-slot="tooltip">
+                        <TooltipTrigger render={<button>}>
+                          <TooltipTrigger data-slot="tooltip-tr..." render={<button>}>
+                            <button
+                              type="button"
+                              onClick={function}
+                              aria-pressed={false}
+                              aria-label="Save to Favorites: Layla Summer Mist Silk-Organza Abaya"
+                              className="absolute z-30 top-3 end-3 bg-transparent border-0 shadow-none p-1.5 transitio..."
+                              onPointerDown={function}
+                              onPointerEnter={function}
+                              onMouseMove={function}
+                              onMouseLeave={function}
+                              onFocus={function}
+                              onBlur={function}
+                              onMouseOver={function}
++                             id="base-ui-_R_1vleorkatqlb_"
+-                             id="base-ui-_R_7ulr3eiatqlb_"
+                              data-trigger-disabled={undefined}
+                              data-base-ui-tooltip-trigger=""
+                              data-slot="tooltip-trigger"
+                              ref={function}
+                            >
+                        ...
+                  ...
+      ...
+        <MeasureLayout>
+        <div className={undefined} style={{opacity:0, ...}} ref={function useMotionRef.useCallback}>
+          <ProductCard product={{id:"prod-12", ...}} language="en" t={{...}} isFavorite={false} ...>
+            <article className="group rela...">
+              <Card ref={{current:null}} data-product-card="prod-12" data-product-card-scope="home" ...>
+                <div data-slot="card" data-size="default" className={"group/ca..."} ref={{current:null}} ...>
+                  <motion.div>
+                  <div ref={{current:null}} data-product-card-image="prod-12" data-assistant-peek-target="product-card" ...>
+                    <button>
+                    <AnimatePresence>
+                    <Tooltip>
+                      <TooltipRoot data-slot="tooltip">
+                        <TooltipTrigger render={<button>}>
+                          <TooltipTrigger data-slot="tooltip-tr..." render={<button>}>
+                            <button
+                              type="button"
+                              onClick={function}
+                              aria-pressed={false}
+                              aria-label="Save to Favorites: Jardin Pearl Floral Wreath Halo"
+                              className="absolute z-30 top-3 end-3 bg-transparent border-0 shadow-none p-1.5 transitio..."
+                              onPointerDown={function}
+                              onPointerEnter={function}
+                              onMouseMove={function}
+                              onMouseLeave={function}
+                              onFocus={function}
+                              onBlur={function}
+                              onMouseOver={function}
++                             id="base-ui-_R_1vliorkatqlb_"
+-                             id="base-ui-_R_7umb3eiatqlb_"
+                              data-trigger-disabled={undefined}
+                              data-base-ui-tooltip-trigger=""
+                              data-slot="tooltip-trigger"
+                              ref={function}
+                            >
+                        ...
+                  ...
+
+
+
+    at button (<anonymous>:null:null)
+    at HomePage (app/page.tsx:4:10)
+
+## Code Frame
+  2 |
+  3 | export default function HomePage() {
+> 4 |   return <RilzApp />;
+    |          ^
+  5 | }
+  6 |
+
+Next.js version: 15.5.29 (Webpack)

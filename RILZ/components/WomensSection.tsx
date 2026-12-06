@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { SlidersHorizontal, Snowflake, Sun, X } from 'lucide-react';
 import type {
   AddToCartFlyMeta,
@@ -12,6 +13,12 @@ import type {
 import type { Translations } from '@/lib/i18n';
 import { filterWomensProducts } from '@/lib/catalog-logic';
 import { ProductCard } from './ProductCard';
+import type { CapturedProductCardHandle } from '@/lib/capture-card-origin';
+import { AtelierStaggerGrid, AtelierStaggerItem } from './AtelierMotion';
+import { ATELIER_SPRING } from '@/lib/atelier-motion';
+import { Button } from '@/components/ui/button';
+import { Slider } from '@/components/ui/slider';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 interface WomensSectionProps {
   t: Translations;
@@ -23,7 +30,7 @@ interface WomensSectionProps {
   favorites: string[];
   onToggleFavorite: (productId: string) => void;
   onQuickAdd: (product: Product, flyMeta?: AddToCartFlyMeta) => void;
-  onOpenDetail: (product: Product) => void;
+  onOpenDetail: (product: Product, origin?: CapturedProductCardHandle | null) => void;
 }
 
 export function WomensSection({
@@ -38,6 +45,7 @@ export function WomensSection({
   onQuickAdd,
   onOpenDetail,
 }: WomensSectionProps) {
+  const prefersReducedMotion = Boolean(useReducedMotion());
   const womensProducts = products.filter((p) => p.department === 'womens');
   const filtered = filterWomensProducts(products, filters, searchQuery);
 
@@ -50,9 +58,6 @@ export function WomensSection({
   const isSummer = filters.season === 'summer';
   const isWinter = filters.season === 'winter';
 
-  // Internal seasonal palette styling strictly for Summer & Winter tabs!
-  // Summer: Primary #619DC6 (60%), Secondary #A6C8E2 (30%), Secondary 2 #F4F0E2 (10%)
-  // Winter: Primary #4B1426 (60%), Secondary #558467 (30%), Secondary 2 #EFEABB (10%)
   const containerClass = isSummer
     ? 'theme-summer bg-[#619DC6] text-[#F4F0E2] border-[#A6C8E2]'
     : isWinter
@@ -72,10 +77,10 @@ export function WomensSection({
     : undefined;
 
   const chipActiveClass = isSummer
-    ? 'bg-[#F4F0E2] text-[#0F2333] font-semibold'
+    ? 'bg-[#F4F0E2] text-[#0F2333] font-semibold shadow-xs'
     : isWinter
-    ? 'bg-[#EFEABB] text-[#4B1426] font-semibold'
-    : 'bg-[var(--color-selected)] text-[var(--color-ink-on-pink)] font-semibold';
+    ? 'bg-[#EFEABB] text-[#4B1426] font-semibold shadow-xs'
+    : 'bg-[var(--color-selected)] text-[var(--color-ink-on-pink)] font-semibold shadow-xs';
 
   const chipIdleClass = isSummer
     ? 'bg-[#619DC6]/30 text-[#0F2333] hover:bg-[#F4F0E2]/70'
@@ -130,33 +135,38 @@ export function WomensSection({
           </p>
         </div>
 
-        {/* Summer & Winter Seasonal Palette Selector */}
-        <div
-          role="group"
-          data-guide-target="womens-season-tabs"
-          aria-label={t.womensFilters.season}
-          className={`inline-flex flex-wrap items-center gap-1.5 rounded-full p-1.5 border ${panelClass}`}
+        {/* Summer & Winter Seasonal Palette Selector via shadcn Tabs */}
+        <Tabs
+          value={filters.season}
+          onValueChange={(nextSeason) =>
+            onChangeFilters({ ...filters, season: nextSeason as SeasonTheme })
+          }
         >
-          {seasonTabs.map((s) => {
-            const active = filters.season === s.id;
-            return (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => onChangeFilters({ ...filters, season: s.id })}
-                className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs sm:text-sm transition-all whitespace-nowrap ${
-                  active ? chipActiveClass : chipIdleClass
-                }`}
-              >
-                {s.icon}
-                {s.label}
-              </button>
-            );
-          })}
-        </div>
+          <TabsList
+            data-guide-target="womens-season-tabs"
+            aria-label={t.womensFilters.season}
+            className={`inline-flex flex-wrap items-center gap-1 rounded-full p-1.5 border ${panelClass}`}
+          >
+            {seasonTabs.map((s) => {
+              const active = filters.season === s.id;
+              return (
+                <TabsTrigger
+                  key={s.id}
+                  value={s.id}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs sm:text-sm transition-all whitespace-nowrap ${
+                    active ? chipActiveClass : chipIdleClass
+                  }`}
+                >
+                  {s.icon}
+                  {s.label}
+                </TabsTrigger>
+              );
+            })}
+          </TabsList>
+        </Tabs>
       </div>
 
-      {/* Comprehensive Categories Filter Panel (Colors, Sizes, Materials, Styles, Lengths, Price Range) */}
+      {/* Comprehensive Categories Filter Panel */}
       <div
         data-guide-target="womens-filters-panel"
         className={`rounded-[28px] border p-5 space-y-4 ${panelClass}`}
@@ -166,14 +176,16 @@ export function WomensSection({
             <SlidersHorizontal className="w-4 h-4" />
             <span>{t.womensFilters.title}</span>
           </div>
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="sm"
             onClick={clearFilters}
-            className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold underline-offset-2 hover:underline"
+            className="h-8 rounded-full px-3 text-xs font-semibold text-current hover:bg-white/15"
           >
             <X className="w-3.5 h-3.5" />
             {t.womensFilters.clearAll}
-          </button>
+          </Button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -181,26 +193,30 @@ export function WomensSection({
           <div>
             <p className="text-xs font-semibold mb-2">{t.womensFilters.color}</p>
             <div className="flex flex-wrap gap-1.5">
-              <button
+              <motion.button
                 type="button"
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+                transition={ATELIER_SPRING}
                 onClick={() => onChangeFilters({ ...filters, color: 'all' })}
-                className={`rounded-full px-3 py-1 text-xs ${
+                className={`rounded-full px-3 py-1 text-xs transition-colors cursor-pointer ${
                   filters.color === 'all' ? chipActiveClass : chipIdleClass
                 }`}
               >
                 {t.womensFilters.all}
-              </button>
+              </motion.button>
               {uniqueColors.map((c) => (
-                <button
+                <motion.button
                   key={c}
                   type="button"
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+                  transition={ATELIER_SPRING}
                   onClick={() => onChangeFilters({ ...filters, color: c })}
-                  className={`rounded-full px-3 py-1 text-xs ${
+                  className={`rounded-full px-3 py-1 text-xs transition-colors cursor-pointer ${
                     filters.color === c ? chipActiveClass : chipIdleClass
                   }`}
                 >
                   {c}
-                </button>
+                </motion.button>
               ))}
             </div>
           </div>
@@ -209,26 +225,30 @@ export function WomensSection({
           <div>
             <p className="text-xs font-semibold mb-2">{t.womensFilters.size}</p>
             <div className="flex flex-wrap gap-1.5">
-              <button
+              <motion.button
                 type="button"
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+                transition={ATELIER_SPRING}
                 onClick={() => onChangeFilters({ ...filters, size: 'all' })}
-                className={`rounded-full px-3 py-1 text-xs ${
+                className={`rounded-full px-3 py-1 text-xs transition-colors cursor-pointer ${
                   filters.size === 'all' ? chipActiveClass : chipIdleClass
                 }`}
               >
                 {t.womensFilters.all}
-              </button>
+              </motion.button>
               {uniqueSizes.map((s) => (
-                <button
+                <motion.button
                   key={s}
                   type="button"
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+                  transition={ATELIER_SPRING}
                   onClick={() => onChangeFilters({ ...filters, size: s })}
-                  className={`rounded-full px-3 py-1 text-xs ${
+                  className={`rounded-full px-3 py-1 text-xs transition-colors cursor-pointer ${
                     filters.size === s ? chipActiveClass : chipIdleClass
                   }`}
                 >
                   {s}
-                </button>
+                </motion.button>
               ))}
             </div>
           </div>
@@ -237,26 +257,30 @@ export function WomensSection({
           <div>
             <p className="text-xs font-semibold mb-2">{t.womensFilters.material}</p>
             <div className="flex flex-wrap gap-1.5">
-              <button
+              <motion.button
                 type="button"
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+                transition={ATELIER_SPRING}
                 onClick={() => onChangeFilters({ ...filters, material: 'all' })}
-                className={`rounded-full px-3 py-1 text-xs ${
+                className={`rounded-full px-3 py-1 text-xs transition-colors cursor-pointer ${
                   filters.material === 'all' ? chipActiveClass : chipIdleClass
                 }`}
               >
                 {t.womensFilters.all}
-              </button>
+              </motion.button>
               {uniqueMaterials.map((m) => (
-                <button
+                <motion.button
                   key={m}
                   type="button"
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+                  transition={ATELIER_SPRING}
                   onClick={() => onChangeFilters({ ...filters, material: m })}
-                  className={`rounded-full px-3 py-1 text-xs ${
+                  className={`rounded-full px-3 py-1 text-xs transition-colors cursor-pointer ${
                     filters.material === m ? chipActiveClass : chipIdleClass
                   }`}
                 >
                   {m}
-                </button>
+                </motion.button>
               ))}
             </div>
           </div>
@@ -265,26 +289,30 @@ export function WomensSection({
           <div>
             <p className="text-xs font-semibold mb-2">{t.womensFilters.style}</p>
             <div className="flex flex-wrap gap-1.5">
-              <button
+              <motion.button
                 type="button"
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+                transition={ATELIER_SPRING}
                 onClick={() => onChangeFilters({ ...filters, style: 'all' })}
-                className={`rounded-full px-3 py-1 text-xs ${
+                className={`rounded-full px-3 py-1 text-xs transition-colors cursor-pointer ${
                   filters.style === 'all' ? chipActiveClass : chipIdleClass
                 }`}
               >
                 {t.womensFilters.all}
-              </button>
+              </motion.button>
               {uniqueStyles.map((st) => (
-                <button
+                <motion.button
                   key={st}
                   type="button"
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+                  transition={ATELIER_SPRING}
                   onClick={() => onChangeFilters({ ...filters, style: st })}
-                  className={`rounded-full px-3 py-1 text-xs ${
+                  className={`rounded-full px-3 py-1 text-xs transition-colors cursor-pointer ${
                     filters.style === st ? chipActiveClass : chipIdleClass
                   }`}
                 >
                   {st}
-                </button>
+                </motion.button>
               ))}
             </div>
           </div>
@@ -293,56 +321,55 @@ export function WomensSection({
           <div>
             <p className="text-xs font-semibold mb-2">{t.womensFilters.length}</p>
             <div className="flex flex-wrap gap-1.5">
-              <button
+              <motion.button
                 type="button"
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+                transition={ATELIER_SPRING}
                 onClick={() => onChangeFilters({ ...filters, length: 'all' })}
-                className={`rounded-full px-3 py-1 text-xs ${
+                className={`rounded-full px-3 py-1 text-xs transition-colors cursor-pointer ${
                   filters.length === 'all' ? chipActiveClass : chipIdleClass
                 }`}
               >
                 {t.womensFilters.all}
-              </button>
+              </motion.button>
               {uniqueLengths.map((len) => (
-                <button
+                <motion.button
                   key={len}
                   type="button"
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+                  transition={ATELIER_SPRING}
                   onClick={() => onChangeFilters({ ...filters, length: len })}
-                  className={`rounded-full px-3 py-1 text-xs capitalize ${
+                  className={`rounded-full px-3 py-1 text-xs capitalize transition-colors cursor-pointer ${
                     filters.length === len ? chipActiveClass : chipIdleClass
                   }`}
                 >
                   {len}
-                </button>
+                </motion.button>
               ))}
             </div>
           </div>
 
-          {/* Price Range */}
+          {/* Price Range via shadcn Slider */}
           <div>
             <div className="flex items-center justify-between text-xs font-semibold mb-2">
-              <label htmlFor="womens-price-range">{t.womensFilters.priceRange}</label>
+              <span id="womens-price-range-label">{t.womensFilters.priceRange}</span>
               <span className="tabular-nums">
                 {t.womensFilters.upTo} {t.common.currency}
                 {filters.maxPrice}
               </span>
             </div>
-            <input
-              id="womens-price-range"
-              type="range"
+            <Slider
+              aria-labelledby="womens-price-range-label"
               min={100}
               max={600}
               step={10}
-              value={filters.maxPrice}
-              onChange={(e) =>
-                onChangeFilters({ ...filters, maxPrice: Number(e.target.value) })
-              }
-              className={`w-full ${
-                isSummer
-                  ? 'accent-[#619DC6]'
-                  : isWinter
-                  ? 'accent-[#EFEABB]'
-                  : 'accent-[var(--color-brand-accent)]'
-              }`}
+              value={[filters.maxPrice]}
+              onValueChange={(nextVal) => {
+                const numeric = Array.isArray(nextVal) ? nextVal[0] : nextVal;
+                if (typeof numeric === 'number' && Number.isFinite(numeric)) {
+                  onChangeFilters({ ...filters, maxPrice: numeric });
+                }
+              }}
             />
           </div>
         </div>
@@ -353,30 +380,33 @@ export function WomensSection({
         <div className={`rounded-[28px] border p-10 text-center space-y-3 ${panelClass}`}>
           <p className="font-display text-2xl font-semibold">{t.womensFilters.emptyTitle}</p>
           <p className="text-sm opacity-85">{t.womensFilters.emptyDesc}</p>
-          <button
+          <Button
             type="button"
+            variant="secondary"
             onClick={clearFilters}
             className={`rounded-full px-5 py-2 text-xs font-semibold ${chipActiveClass}`}
           >
             {t.womensFilters.clearAll}
-          </button>
+          </Button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-4">
-          {filtered.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              language={language}
-              t={t}
-              isFavorite={favorites.includes(product.id)}
-              onToggleFavorite={onToggleFavorite}
-              onQuickAdd={onQuickAdd}
-              onOpenDetail={onOpenDetail}
-              cardBgClass={cardSurfaceClass}
-            />
+        <AtelierStaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-4">
+          {filtered.map((product, index) => (
+            <AtelierStaggerItem key={product.id} index={index}>
+              <ProductCard
+                product={product}
+                language={language}
+                t={t}
+                isFavorite={favorites.includes(product.id)}
+                onToggleFavorite={onToggleFavorite}
+                onQuickAdd={onQuickAdd}
+                onOpenDetail={onOpenDetail}
+                cardBgClass={cardSurfaceClass}
+                cardScope="womens"
+              />
+            </AtelierStaggerItem>
           ))}
-        </div>
+        </AtelierStaggerGrid>
       )}
     </section>
   );

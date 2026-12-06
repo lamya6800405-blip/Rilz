@@ -8,6 +8,14 @@ import {
   Star,
   Store as StoreIcon,
 } from 'lucide-react';
+import {
+  AtelierInteractiveCard,
+  AtelierReveal,
+  AtelierStaggerGrid,
+  AtelierStaggerItem,
+} from './AtelierMotion';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import type {
   Language,
   Product,
@@ -53,96 +61,100 @@ export function StoresSection({
 
   return (
     <section className="space-y-6">
-      <div className="rounded-[32px] bg-[var(--color-surface)] border border-[var(--color-border)] p-6 sm:p-8 shadow-[var(--shadow-sm)]">
-        <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[var(--color-text-primary)]">
-          {t.stores.title}
-        </h1>
-        <p className="text-sm text-[var(--color-text-secondary)] mt-1 max-w-2xl">
-          {t.stores.subtitle}
-        </p>
-      </div>
+      <AtelierReveal>
+        <div className="rounded-[32px] bg-[var(--color-surface)] border border-[var(--color-border)] p-6 sm:p-8 shadow-[var(--shadow-sm)]">
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[var(--color-text-primary)]">
+            {t.stores.title}
+          </h1>
+          <p className="text-sm text-[var(--color-text-secondary)] mt-1 max-w-2xl">
+            {t.stores.subtitle}
+          </p>
+        </div>
+      </AtelierReveal>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {publishedStores.map((store) => {
+      <AtelierStaggerGrid className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {publishedStores.map((store, index) => {
           const storeProducts = products.filter((p) => p.storeId === store.id);
           return (
-            <article
-              key={store.id}
-              className="group rounded-[32px] bg-[var(--color-surface)] border border-[var(--color-border)] overflow-hidden shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-md)] transition-all"
-            >
-              <div className="relative h-52 w-full overflow-hidden">
-                <Image
-                  src={PRODUCT_IMAGES[store.coverImageKey]}
-                  alt={store.name[language]}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  className="object-cover transition-transform duration-500 group-hover:scale-105"
-                  referrerPolicy="no-referrer"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
-                <div className="absolute bottom-4 inset-x-5 flex items-end justify-between gap-3 text-[#FAF4EC]">
-                  <div>
-                    <div className="flex items-center gap-2.5">
-                      {store.logoUrl ? (
-                        <span className="w-8 h-8 rounded-full overflow-hidden border border-white/75 shrink-0 bg-black/20">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={store.logoUrl}
-                            alt={store.name[language]}
-                            className="w-full h-full object-cover"
-                            referrerPolicy="no-referrer"
-                          />
-                        </span>
-                      ) : (
-                        <span
-                          className="w-3.5 h-3.5 rounded-full border border-white/60 shrink-0"
-                          style={{ backgroundColor: store.accentColor }}
-                          aria-hidden="true"
-                        />
-                      )}
-                      <h2 className="font-display text-2xl font-semibold">
-                        {store.name[language]}
-                      </h2>
+            <AtelierStaggerItem key={store.id} index={index}>
+              <AtelierInteractiveCard className="rounded-[32px]">
+                <Card className="group gap-0 py-0 rounded-[32px] bg-[var(--color-surface)] border border-[var(--color-border)] overflow-hidden shadow-[var(--shadow-sm)] hover:shadow-[var(--shadow-md)] transition-all">
+                  <div className="relative h-52 w-full overflow-hidden">
+                    <Image
+                      src={PRODUCT_IMAGES[store.coverImageKey]}
+                      alt={store.name[language]}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      referrerPolicy="no-referrer"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+                    <div className="absolute bottom-4 inset-x-5 flex items-end justify-between gap-3 text-[#FAF4EC]">
+                      <div>
+                        <div className="flex items-center gap-2.5">
+                          {store.logoUrl ? (
+                            <span className="w-8 h-8 rounded-full overflow-hidden border border-white/75 shrink-0 bg-black/20">
+                              {/* eslint-disable-next-line @next/next/no-img-element */}
+                              <img
+                                src={store.logoUrl}
+                                alt={store.name[language]}
+                                className="w-full h-full object-cover"
+                                referrerPolicy="no-referrer"
+                              />
+                            </span>
+                          ) : (
+                            <span
+                              className="w-3.5 h-3.5 rounded-full border border-white/60 shrink-0"
+                              style={{ backgroundColor: store.accentColor }}
+                              aria-hidden="true"
+                            />
+                          )}
+                          <h2 className="font-display text-2xl font-semibold">
+                            {store.name[language]}
+                          </h2>
+                        </div>
+                        <p className="text-xs text-[#FAF4EC]/85 mt-0.5">{store.tagline[language]}</p>
+                      </div>
+                      <span className="inline-flex items-center gap-1 rounded-full bg-white/20 backdrop-blur-sm px-3 py-1 text-xs font-semibold tabular-nums">
+                        <Star className="w-3.5 h-3.5 fill-[#E8B9C8] text-[#E8B9C8]" />
+                        {store.rating.toFixed(1)}
+                      </span>
                     </div>
-                    <p className="text-xs text-[#FAF4EC]/85 mt-0.5">{store.tagline[language]}</p>
-                  </div>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-white/20 backdrop-blur-sm px-3 py-1 text-xs font-semibold tabular-nums">
-                    <Star className="w-3.5 h-3.5 fill-[#E8B9C8] text-[#E8B9C8]" />
-                    {store.rating.toFixed(1)}
-                  </span>
-                </div>
-              </div>
-
-              <div className="p-5 sm:p-6 space-y-4">
-                <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
-                  {store.description[language]}
-                </p>
-
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--color-border)]">
-                  <div className="flex items-center gap-3 text-xs text-[var(--color-text-muted)] tabular-nums">
-                    <span>
-                      {storeProducts.length} {t.stores.productsCount}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span>
-                      {store.followers.toLocaleString()} {t.stores.followersCount}
-                    </span>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={(e) => onOpenStorefront(store, e.currentTarget)}
-                    className="inline-flex items-center gap-2 rounded-full bg-[var(--color-button-primary)] hover:bg-[var(--color-button-primary-hover)] text-[var(--color-button-primary-text)] px-5 py-2 text-xs font-semibold transition-colors shadow-[var(--shadow-sm)]"
-                  >
-                    <StoreIcon className="w-3.5 h-3.5" />
-                    {t.stores.visitStore}
-                  </button>
-                </div>
-              </div>
-            </article>
+                  <div className="p-5 sm:p-6 space-y-4">
+                    <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
+                      {store.description[language]}
+                    </p>
+
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[var(--color-border)]">
+                      <div className="flex items-center gap-3 text-xs text-[var(--color-text-muted)] tabular-nums">
+                        <span>
+                          {storeProducts.length} {t.stores.productsCount}
+                        </span>
+                        <span aria-hidden="true">·</span>
+                        <span>
+                          {store.followers.toLocaleString()} {t.stores.followersCount}
+                        </span>
+                      </div>
+
+                      <Button
+                        type="button"
+                        variant="default"
+                        onClick={(e) => onOpenStorefront(store, e.currentTarget)}
+                        className="h-9 px-5 text-xs font-semibold shadow-[var(--shadow-sm)]"
+                      >
+                        <StoreIcon className="w-3.5 h-3.5" />
+                        {t.stores.visitStore}
+                      </Button>
+                    </div>
+                  </div>
+                </Card>
+              </AtelierInteractiveCard>
+            </AtelierStaggerItem>
           );
         })}
-      </div>
+      </AtelierStaggerGrid>
     </section>
   );
 }

@@ -1,0 +1,721 @@
+<!-- RILZ Videos — Desktop Editorial Video Feed -->
+<!DOCTYPE html>
+
+<html class="light" dir="ltr" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>RILZ — Rilz Videos</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..800;1,400..800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary": "#685d47",
+            "winter-primary": "#4B1426",
+            "text-sand-dark": "#E8DFCB",
+            "surface-warm-alabaster": "#FFFDF9",
+            "surface-bright": "#fff8f8",
+            "winter-accent": "#EFEABB",
+            "inverse-surface": "#362f31",
+            "text-deep-noir": "#1C1618",
+            "surface-tint": "#685d47",
+            "secondary": "#924469",
+            "primary-fixed-dim": "#d4c5aa",
+            "tertiary-container": "#f9f0da",
+            "tertiary-fixed": "#eae2cd",
+            "on-tertiary-fixed-variant": "#4b4737",
+            "surface-container": "#f8ebed",
+            "on-error": "#ffffff",
+            "outline-variant": "#cec5ba",
+            "surface-dim": "#e3d7da",
+            "on-surface": "#201a1c",
+            "inverse-on-surface": "#fbeef0",
+            "error": "#ba1a1a",
+            "on-secondary-fixed": "#3d0023",
+            "primary-fixed": "#f0e1c4",
+            "on-surface-variant": "#4b463d",
+            "surface-container-highest": "#ecdfe2",
+            "outline": "#7d766c",
+            "background": "#fff8f8",
+            "on-primary-fixed-variant": "#4f4631",
+            "on-primary-fixed": "#221b09",
+            "winter-secondary": "#558467",
+            "on-secondary-fixed-variant": "#762c50",
+            "on-error-container": "#93000a",
+            "secondary-container": "#fe9ec7",
+            "inverse-primary": "#d4c5aa",
+            "error-container": "#ffdad6",
+            "on-tertiary": "#ffffff",
+            "text-espresso": "#2B1E22",
+            "on-primary-container": "#776c55",
+            "tertiary": "#635e4d",
+            "on-background": "#201a1c",
+            "surface-container-high": "#f2e5e8",
+            "surface": "#fff8f8",
+            "on-secondary": "#ffffff",
+            "surface-container-low": "#fef0f3",
+            "on-secondary-container": "#7b3155",
+            "on-primary": "#ffffff",
+            "secondary-fixed-dim": "#ffb0d0",
+            "surface-card-dark": "#261D20",
+            "summer-primary": "#619DC6",
+            "tertiary-fixed-dim": "#cec6b2",
+            "on-tertiary-container": "#726d5b",
+            "surface-muted-blush": "#FCE4EC",
+            "surface-variant": "#ecdfe2",
+            "on-tertiary-fixed": "#1f1b0e",
+            "secondary-fixed": "#ffd8e6",
+            "primary-container": "#ffefd2",
+            "summer-secondary": "#A6C8E2",
+            "surface-dark": "#1A1416",
+            "surface-container-lowest": "#ffffff",
+            "summer-accent": "#F4F0E2"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin-mobile": "1rem",
+            "space-2xs": "0.25rem",
+            "space-md": "1rem",
+            "space-3xl": "4.5rem",
+            "gutter-lg": "2rem",
+            "gutter": "1.5rem",
+            "space-lg": "1.5rem",
+            "space-2xl": "3rem",
+            "margin": "1.5rem",
+            "margin-desktop": "3rem",
+            "gutter-sm": "1rem",
+            "space-xs": "0.5rem",
+            "space-xl": "2rem",
+            "space-sm": "0.75rem"
+          },
+          "fontFamily": {
+            "body-md": ["Plus Jakarta Sans"],
+            "headline-lg": ["Playfair Display"],
+            "display-xl-mobile": ["Playfair Display"],
+            "headline-md": ["Playfair Display"],
+            "display-2xl-mobile": ["Playfair Display"],
+            "label-capsule": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "display-2xl": ["Playfair Display"],
+            "headline-sm": ["Playfair Display"],
+            "body-xl": ["Plus Jakarta Sans"],
+            "caption": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "display-xl": ["Playfair Display"]
+          },
+          "fontSize": {
+            "body-md": ["15px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+            "display-xl-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-md": ["26px", { "lineHeight": "34px", "fontWeight": "500" }],
+            "display-2xl-mobile": ["38px", { "lineHeight": "46px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "label-capsule": ["11px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+            "display-2xl": ["56px", { "lineHeight": "64px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "500" }],
+            "body-xl": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "caption": ["11px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "display-xl": ["44px", { "lineHeight": "52px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .theater-shadow {
+      box-shadow: 0 24px 60px rgba(43, 30, 34, 0.14), 0 8px 24px rgba(43, 30, 34, 0.06);
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-primary-container via-surface to-primary-container text-text-deep-noir min-h-screen flex flex-col overflow-x-hidden">
+<!-- TopNavBar -->
+<header class="sticky top-0 z-20 w-full bg-surface-warm-alabaster/90 dark:bg-surface-card-dark/90 backdrop-blur-md shadow-sm dark:shadow-none">
+<div class="flex justify-between items-center w-full px-margin-desktop max-w-7xl mx-auto h-16 gap-space-md">
+<!-- Brand Logo -->
+<a class="flex items-center gap-space-sm shrink-0 active:scale-95 transition-all duration-200" href="#">
+<img alt="RILZ" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAmlQmqm3xu4Vws1kuzLf50PPhW38CW7M8wn7z3C0XXHToLJJXPbQEUQFQOqlYhyDIOm68-QT479i_ABeKLx5d5cQx4tl-296lBiU-0xaLo3jxCmzSqLyWYhK1MVojuBGCtM7kvBBx8LnUE738tZa1lmFKogIvOZnA0GXMp2Zba3WTzxpgofrJPWrY3zNZ9Ty773z5C0cibURvIH46gP0oUFFaZ8GtxzBI4fS37ZZ4_DfoaaiqubHFD"/>
+</a>
+<!-- Navigation Links -->
+<nav class="hidden md:flex items-center gap-space-xs">
+<a class="font-label-lg text-label-lg text-on-surface-variant dark:text-text-sand-dark hover:bg-secondary-container/20 dark:hover:bg-secondary/20 hover:text-text-deep-noir dark:hover:text-text-sand-dark px-3 py-1.5 rounded-full active:scale-95 transition-all duration-200" href="#">Home</a>
+<a class="font-label-lg text-label-lg text-on-surface-variant dark:text-text-sand-dark hover:bg-secondary-container/20 dark:hover:bg-secondary/20 hover:text-text-deep-noir dark:hover:text-text-sand-dark px-3 py-1.5 rounded-full active:scale-95 transition-all duration-200" href="#">Stores</a>
+<a class="font-label-lg text-label-lg text-on-surface-variant dark:text-text-sand-dark hover:bg-secondary-container/20 dark:hover:bg-secondary/20 hover:text-text-deep-noir dark:hover:text-text-sand-dark px-3 py-1.5 rounded-full active:scale-95 transition-all duration-200" href="#">Create a Store</a>
+<a class="font-label-lg text-label-lg text-on-surface-variant dark:text-text-sand-dark hover:bg-secondary-container/20 dark:hover:bg-secondary/20 hover:text-text-deep-noir dark:hover:text-text-sand-dark px-3 py-1.5 rounded-full active:scale-95 transition-all duration-200" href="#">Women</a>
+<a class="font-label-lg text-label-lg text-on-surface-variant dark:text-text-sand-dark hover:bg-secondary-container/20 dark:hover:bg-secondary/20 hover:text-text-deep-noir dark:hover:text-text-sand-dark px-3 py-1.5 rounded-full active:scale-95 transition-all duration-200" href="#">Accessories</a>
+<a class="font-label-lg text-label-lg text-on-surface-variant dark:text-text-sand-dark hover:bg-secondary-container/20 dark:hover:bg-secondary/20 hover:text-text-deep-noir dark:hover:text-text-sand-dark px-3 py-1.5 rounded-full active:scale-95 transition-all duration-200" href="#">About</a>
+</nav>
+<!-- Right Actions: Search Bar, EN/AR RTL Language Selector, Settings -->
+<div class="flex items-center gap-space-sm shrink-0">
+<!-- Search Bar -->
+<div class="relative hidden lg:flex items-center">
+<span class="material-symbols-outlined text-on-surface-variant text-lg absolute left-3.5 pointer-events-none">search</span>
+<input class="w-56 h-10 pl-10 pr-4 rounded-full bg-surface-warm-alabaster border border-outline-variant/60 font-body-sm text-body-sm text-text-deep-noir placeholder:text-outline focus:outline-none focus:border-secondary-container focus:ring-2 focus:ring-secondary-container/30 transition-all" placeholder="Search ateliers, silk gowns..." type="text"/>
+</div>
+<!-- EN/AR RTL Language Selector -->
+<button aria-label="Toggle language" class="h-10 px-3.5 rounded-full bg-primary-container/60 hover:bg-secondary-container/30 text-text-espresso font-label-md text-label-md flex items-center gap-1.5 active:scale-95 transition-all duration-200" id="lang-toggle" type="button">
+<span class="material-symbols-outlined text-base">language</span>
+<span id="lang-label">EN</span>
+</button>
+<!-- Settings Action -->
+<button aria-label="Settings" class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant dark:text-text-sand-dark hover:bg-secondary-container/20 dark:hover:bg-secondary/20 hover:text-text-deep-noir active:scale-95 transition-all duration-200" type="button">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Editorial Video Theater Canvas -->
+<main class="flex-1 flex items-center justify-center px-margin-desktop pt-space-lg pb-28 relative">
+<div class="relative flex items-center justify-center gap-space-lg">
+<!-- 9:16 Vertical Fashion Video Theater Player -->
+<div class="relative w-[380px] sm:w-[410px] aspect-[9/16] max-h-[calc(100vh-11.5rem)] rounded-lg overflow-hidden theater-shadow bg-surface-dark group">
+<!-- Full-bleed 9:16 Video Frame -->
+<img alt="Maison Lumière L'Aura Pleated Champagne Silk Gown" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC60NRwUiYbFOKW_Sgpz4UcJ6xzoKLkESGCG8-tKb5yxtZyhiIpklc9D0QilaubJzlhGKfd8VCxGhHle1PZGRvq6CES7QuxcqdBz2N_5d6Ee5i5Y6OD3py6xgccbFdlJDeeLEMzh4Xh0dLX20g_GbMfAujn9funZyjp7fBr5HIqO5jnJAnDVqwjso5mrsZM-AePxCV6H8BoomHsW-rDM_aIihAV4Yv6ZtsIDhWAy_o"/>
+<!-- Top Readability Gradient -->
+<div class="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-text-deep-noir/55 via-text-deep-noir/20 to-transparent pointer-events-none"></div>
+<!-- Top of Video Frame: Feed Navigation Capsule Tabs + Mute/Unmute -->
+<div class="absolute top-4 inset-x-4 flex items-center justify-between z-10">
+<div class="flex items-center gap-1 p-1 rounded-full bg-surface-warm-alabaster/20 backdrop-blur-md">
+<button class="feed-tab px-3.5 py-1.5 rounded-full bg-secondary-container text-text-deep-noir font-label-md text-label-md transition-all duration-200" data-feed-tab="For You" type="button">For You</button>
+<button class="feed-tab px-3.5 py-1.5 rounded-full text-surface-warm-alabaster hover:bg-surface-warm-alabaster/15 font-label-md text-label-md transition-all duration-200" data-feed-tab="Following" type="button">Following</button>
+<button class="feed-tab px-3.5 py-1.5 rounded-full text-surface-warm-alabaster hover:bg-surface-warm-alabaster/15 font-label-md text-label-md transition-all duration-200" data-feed-tab="Latest" type="button">Latest</button>
+</div>
+<!-- Mute / Unmute Control -->
+<button aria-label="Toggle sound" class="w-9 h-9 rounded-full bg-surface-warm-alabaster/20 backdrop-blur-md text-surface-warm-alabaster hover:bg-surface-warm-alabaster/30 flex items-center justify-center active:scale-95 transition-all duration-200" id="mute-toggle" type="button">
+<span class="material-symbols-outlined text-lg" id="mute-icon">volume_off</span>
+</button>
+</div>
+<!-- Bottom Readability Gradient -->
+<div class="absolute inset-x-0 bottom-0 h-64 bg-gradient-to-t from-text-deep-noir/85 via-text-deep-noir/45 to-transparent pointer-events-none"></div>
+<!-- Bottom of Video Frame: Store Info, Caption, Shop This Look, Progress -->
+<div class="absolute inset-x-4 bottom-4 z-10 flex flex-col gap-space-sm">
+<!-- Store Profile Avatar + Name + Follow Pill -->
+<div class="flex items-center justify-between gap-space-sm">
+<div class="flex items-center gap-2.5">
+<img class="w-10 h-10 rounded-full object-cover ring-2 ring-surface-warm-alabaster/80" data-alt="A refined luxury fashion boutique emblem portrait featuring a soft-focus Parisian atelier aesthetic with warm champagne beige and blush ivory tones, delicate golden light, and haute couture elegance." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB9uhNMxv7mVVow1KJ6pk-BPmKBFD8QqkiUjKZBBNevGPm7aNnyeDvvKiaprFm2_U6UvHvqh0F7VrGkyKGS9uPR4HlUj-aeqWSrX8itWBYsQJ53GJbpNF3fv5u2MeIAFpys4OgeLpGiCZOPX8fHU4BdYM5K9keBvkm6_O2qrSUL2M2_OxQzfQqVgiK-EOfzmUZhnLzb9UN8-0PSsO3ZkJrSE8gXsoudJhsc09HxcEk"/>
+<div class="flex flex-col">
+<div class="flex items-center gap-1">
+<span class="font-headline-sm text-headline-sm text-surface-warm-alabaster leading-tight">Maison Lumière</span>
+<span class="material-symbols-outlined text-secondary-container text-sm" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<span class="font-caption text-caption text-surface-warm-alabaster/75">Parisian Atelier</span>
+</div>
+</div>
+<button class="px-4 py-1.5 rounded-full bg-surface-warm-alabaster/20 hover:bg-secondary-container hover:text-text-deep-noir backdrop-blur-md text-surface-warm-alabaster font-label-md text-label-md border border-surface-warm-alabaster/40 active:scale-95 transition-all duration-200" id="follow-btn" type="button">
+              Follow
+            </button>
+</div>
+<!-- Video Caption -->
+<p class="font-body-sm text-body-sm text-surface-warm-alabaster/95 leading-relaxed">
+            L'Aura Pleated Champagne Silk Gown — Hand-draped in our Parisian atelier. <span class="text-secondary-container font-medium">#HauteCouture #SilkGown</span>
+</p>
+<!-- Prominent "Shop This Look" Luxury Capsule Button -->
+<button class="w-full h-11 rounded-full bg-primary-fixed hover:bg-secondary-container text-text-deep-noir font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-md active:scale-95 transition-all duration-200" type="button">
+<span class="material-symbols-outlined text-lg">shopping_bag</span>
+<span>Shop This Look</span>
+</button>
+<!-- Sleek Video Progress Indicator -->
+<div class="w-full h-1 rounded-full bg-surface-warm-alabaster/25 overflow-hidden mt-1">
+<div class="w-2/5 h-full rounded-full bg-secondary-container"></div>
+</div>
+</div>
+</div>
+<!-- Right Edge Controls: Vertical Swipe Arrows + Interaction Stack -->
+<div class="hidden sm:flex flex-col items-center justify-between h-[480px] py-2">
+<!-- Vertical Swipe Up/Down Navigation Arrows -->
+<div class="flex flex-col items-center gap-2">
+<button aria-label="Previous video" class="w-11 h-11 rounded-full bg-surface-warm-alabaster/90 hover:bg-secondary-container text-text-deep-noir shadow-sm flex items-center justify-center active:scale-95 transition-all duration-200" type="button">
+<span class="material-symbols-outlined">keyboard_arrow_up</span>
+</button>
+<button aria-label="Next video" class="w-11 h-11 rounded-full bg-surface-warm-alabaster/90 hover:bg-secondary-container text-text-deep-noir shadow-sm flex items-center justify-center active:scale-95 transition-all duration-200" type="button">
+<span class="material-symbols-outlined">keyboard_arrow_down</span>
+</button>
+</div>
+<!-- Unobtrusive Stack of Refined Interaction Buttons -->
+<div class="flex flex-col items-center gap-space-md">
+<!-- Like -->
+<button class="flex flex-col items-center gap-1 group active:scale-95 transition-all duration-200" id="like-btn" type="button">
+<div class="w-11 h-11 rounded-full bg-surface-warm-alabaster/90 group-hover:bg-secondary-container/40 text-text-deep-noir shadow-sm flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined" id="like-icon">favorite</span>
+</div>
+<span class="font-label-md text-label-md text-text-espresso" id="like-count">14.2K</span>
+</button>
+<!-- Comment -->
+<button class="flex flex-col items-center gap-1 group active:scale-95 transition-all duration-200" type="button">
+<div class="w-11 h-11 rounded-full bg-surface-warm-alabaster/90 group-hover:bg-secondary-container/40 text-text-deep-noir shadow-sm flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined">chat_bubble_outline</span>
+</div>
+<span class="font-label-md text-label-md text-text-espresso">384</span>
+</button>
+<!-- Save -->
+<button class="flex flex-col items-center gap-1 group active:scale-95 transition-all duration-200" id="save-btn" type="button">
+<div class="w-11 h-11 rounded-full bg-surface-warm-alabaster/90 group-hover:bg-secondary-container/40 text-text-deep-noir shadow-sm flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined" id="save-icon">bookmark_border</span>
+</div>
+<span class="font-label-md text-label-md text-text-espresso">Save</span>
+</button>
+<!-- Share -->
+<button class="flex flex-col items-center gap-1 group active:scale-95 transition-all duration-200" type="button">
+<div class="w-11 h-11 rounded-full bg-surface-warm-alabaster/90 group-hover:bg-secondary-container/40 text-text-deep-noir shadow-sm flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined">share</span>
+</div>
+<span class="font-label-md text-label-md text-text-espresso">Share</span>
+</button>
+</div>
+</div>
+</div>
+</main>
+<!-- Persistent Floating Capsule Bottom Navigation Bar -->
+<nav aria-label="Bottom Navigation" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex justify-around items-center px-6 py-2 w-auto max-w-md rounded-full bg-surface-warm-alabaster/90 dark:bg-surface-card-dark/90 backdrop-blur-md shadow-lg dark:shadow-none gap-2">
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-text-sand-dark px-4 py-2 rounded-full hover:bg-secondary-container/20 dark:hover:bg-secondary/20 hover:text-text-deep-noir dark:hover:text-text-sand-dark active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-xl">favorite</span>
+<span class="font-label-md text-label-md mt-0.5">Favorites</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-secondary-container dark:bg-secondary text-text-deep-noir dark:text-on-secondary rounded-full px-4 py-2 active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-xl" style="font-variation-settings: 'FILL' 1;">play_circle</span>
+<span class="font-label-md text-label-md mt-0.5">Rilz</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-text-sand-dark px-4 py-2 rounded-full hover:bg-secondary-container/20 dark:hover:bg-secondary/20 hover:text-text-deep-noir dark:hover:text-text-sand-dark active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-xl">shopping_bag</span>
+<span class="font-label-md text-label-md mt-0.5">Purchases</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-text-sand-dark px-4 py-2 rounded-full hover:bg-secondary-container/20 dark:hover:bg-secondary/20 hover:text-text-deep-noir dark:hover:text-text-sand-dark active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-xl">person</span>
+<span class="font-label-md text-label-md mt-0.5">Account</span>
+</a>
+</nav>
+<script>
+    // Feed tab switching
+    const feedTabs = document.querySelectorAll('.feed-tab');
+    feedTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        feedTabs.forEach(t => {
+          t.classList.remove('bg-secondary-container', 'text-text-deep-noir');
+          t.classList.add('text-surface-warm-alabaster', 'hover:bg-surface-warm-alabaster/15');
+        });
+        tab.classList.add('bg-secondary-container', 'text-text-deep-noir');
+        tab.classList.remove('text-surface-warm-alabaster', 'hover:bg-surface-warm-alabaster/15');
+      });
+    });
+
+    // Mute / Unmute toggle
+    const muteBtn = document.getElementById('mute-toggle');
+    const muteIcon = document.getElementById('mute-icon');
+    let isMuted = true;
+    muteBtn.addEventListener('click', () => {
+      isMuted = !isMuted;
+      muteIcon.textContent = isMuted ? 'volume_off' : 'volume_up';
+    });
+
+    // Follow button toggle
+    const followBtn = document.getElementById('follow-btn');
+    let isFollowing = false;
+    followBtn.addEventListener('click', () => {
+      isFollowing = !isFollowing;
+      followBtn.textContent = isFollowing ? 'Following' : 'Follow';
+      followBtn.classList.toggle('bg-secondary-container', isFollowing);
+      followBtn.classList.toggle('text-text-deep-noir', isFollowing);
+      followBtn.classList.toggle('bg-surface-warm-alabaster/20', !isFollowing);
+      followBtn.classList.toggle('text-surface-warm-alabaster', !isFollowing);
+    });
+
+    // Like button toggle
+    const likeBtn = document.getElementById('like-btn');
+    const likeIcon = document.getElementById('like-icon');
+    const likeCount = document.getElementById('like-count');
+    let isLiked = false;
+    likeBtn.addEventListener('click', () => {
+      isLiked = !isLiked;
+      likeIcon.style.fontVariationSettings = isLiked ? "'FILL' 1" : "'FILL' 0";
+      likeIcon.classList.toggle('text-secondary', isLiked);
+      likeCount.textContent = isLiked ? '14.3K' : '14.2K';
+    });
+
+    // Save button toggle
+    const saveBtn = document.getElementById('save-btn');
+    const saveIcon = document.getElementById('save-icon');
+    let isSaved = false;
+    saveBtn.addEventListener('click', () => {
+      isSaved = !isSaved;
+      saveIcon.textContent = isSaved ? 'bookmark' : 'bookmark_border';
+      saveIcon.style.fontVariationSettings = isSaved ? "'FILL' 1" : "'FILL' 0";
+    });
+
+    // EN / AR RTL toggle
+    const langToggle = document.getElementById('lang-toggle');
+    const langLabel = document.getElementById('lang-label');
+    langToggle.addEventListener('click', () => {
+      const isRtl = document.documentElement.dir === 'rtl';
+      document.documentElement.dir = isRtl ? 'ltr' : 'rtl';
+      document.documentElement.lang = isRtl ? 'en' : 'ar';
+      langLabel.textContent = isRtl ? 'EN' : 'AR';
+    });
+  </script>
+</body></html>
+
+<!-- RILZ Videos — Mobile Short-Form Fashion Feed -->
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<title>RILZ — Rilz Videos</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..800;1,400..800&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "primary": "#685d47",
+            "winter-primary": "#4B1426",
+            "text-sand-dark": "#E8DFCB",
+            "surface-warm-alabaster": "#FFFDF9",
+            "surface-bright": "#fff8f8",
+            "winter-accent": "#EFEABB",
+            "inverse-surface": "#362f31",
+            "text-deep-noir": "#1C1618",
+            "surface-tint": "#685d47",
+            "secondary": "#924469",
+            "primary-fixed-dim": "#d4c5aa",
+            "tertiary-container": "#f9f0da",
+            "tertiary-fixed": "#eae2cd",
+            "on-tertiary-fixed-variant": "#4b4737",
+            "surface-container": "#f8ebed",
+            "on-error": "#ffffff",
+            "outline-variant": "#cec5ba",
+            "surface-dim": "#e3d7da",
+            "on-surface": "#201a1c",
+            "inverse-on-surface": "#fbeef0",
+            "error": "#ba1a1a",
+            "on-secondary-fixed": "#3d0023",
+            "primary-fixed": "#f0e1c4",
+            "on-surface-variant": "#4b463d",
+            "surface-container-highest": "#ecdfe2",
+            "outline": "#7d766c",
+            "background": "#fff8f8",
+            "on-primary-fixed-variant": "#4f4631",
+            "on-primary-fixed": "#221b09",
+            "winter-secondary": "#558467",
+            "on-secondary-fixed-variant": "#762c50",
+            "on-error-container": "#93000a",
+            "secondary-container": "#fe9ec7",
+            "inverse-primary": "#d4c5aa",
+            "error-container": "#ffdad6",
+            "on-tertiary": "#ffffff",
+            "text-espresso": "#2B1E22",
+            "on-primary-container": "#776c55",
+            "tertiary": "#635e4d",
+            "on-background": "#201a1c",
+            "surface-container-high": "#f2e5e8",
+            "surface": "#fff8f8",
+            "on-secondary": "#ffffff",
+            "surface-container-low": "#fef0f3",
+            "on-secondary-container": "#7b3155",
+            "on-primary": "#ffffff",
+            "secondary-fixed-dim": "#ffb0d0",
+            "surface-card-dark": "#261D20",
+            "summer-primary": "#619DC6",
+            "tertiary-fixed-dim": "#cec6b2",
+            "on-tertiary-container": "#726d5b",
+            "surface-muted-blush": "#FCE4EC",
+            "surface-variant": "#ecdfe2",
+            "on-tertiary-fixed": "#1f1b0e",
+            "secondary-fixed": "#ffd8e6",
+            "primary-container": "#ffefd2",
+            "summer-secondary": "#A6C8E2",
+            "surface-dark": "#1A1416",
+            "surface-container-lowest": "#ffffff",
+            "summer-accent": "#F4F0E2"
+          },
+          "borderRadius": {
+            "DEFAULT": "1rem",
+            "lg": "2rem",
+            "xl": "3rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin-mobile": "1rem",
+            "space-2xs": "0.25rem",
+            "space-md": "1rem",
+            "space-3xl": "4.5rem",
+            "gutter-lg": "2rem",
+            "gutter": "1.5rem",
+            "space-lg": "1.5rem",
+            "space-2xl": "3rem",
+            "margin": "1.5rem",
+            "margin-desktop": "3rem",
+            "gutter-sm": "1rem",
+            "space-xs": "0.5rem",
+            "space-xl": "2rem",
+            "space-sm": "0.75rem"
+          },
+          "fontFamily": {
+            "body-md": ["Plus Jakarta Sans"],
+            "headline-lg": ["Playfair Display"],
+            "display-xl-mobile": ["Playfair Display"],
+            "headline-md": ["Playfair Display"],
+            "display-2xl-mobile": ["Playfair Display"],
+            "label-capsule": ["Plus Jakarta Sans"],
+            "label-lg": ["Plus Jakarta Sans"],
+            "label-md": ["Plus Jakarta Sans"],
+            "display-2xl": ["Playfair Display"],
+            "headline-sm": ["Playfair Display"],
+            "body-xl": ["Plus Jakarta Sans"],
+            "caption": ["Plus Jakarta Sans"],
+            "body-sm": ["Plus Jakarta Sans"],
+            "display-xl": ["Playfair Display"]
+          },
+          "fontSize": {
+            "body-md": ["15px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-lg": ["32px", { "lineHeight": "40px", "fontWeight": "600" }],
+            "display-xl-mobile": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-md": ["26px", { "lineHeight": "34px", "fontWeight": "500" }],
+            "display-2xl-mobile": ["38px", { "lineHeight": "46px", "letterSpacing": "-0.01em", "fontWeight": "700" }],
+            "label-capsule": ["11px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "700" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+            "display-2xl": ["56px", { "lineHeight": "64px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+            "headline-sm": ["20px", { "lineHeight": "28px", "fontWeight": "500" }],
+            "body-xl": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+            "caption": ["11px", { "lineHeight": "16px", "fontWeight": "400" }],
+            "body-sm": ["13px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "display-xl": ["44px", { "lineHeight": "52px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+          }
+        },
+      },
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-text-deep-noir text-surface-warm-alabaster antialiased selection:bg-secondary-container selection:text-on-secondary-container overflow-hidden">
+<!-- Mobile 390px 9:16 Full-Screen Container -->
+<div class="relative w-full max-w-[390px] h-[100dvh] mx-auto overflow-hidden bg-text-deep-noir shadow-2xl" id="rilz-app">
+<!-- Full-Screen 9:16 Fashion Video Background -->
+<img class="absolute inset-0 w-full h-full object-cover z-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC60NRwUiYbFOKW_Sgpz4UcJ6xzoKLkESGCG8-tKb5yxtZyhiIpklc9D0QilaubJzlhGKfd8VCxGhHle1PZGRvq6CES7QuxcqdBz2N_5d6Ee5i5Y6OD3py6xgccbFdlJDeeLEMzh4Xh0dLX20g_GbMfAujn9funZyjp7fBr5HIqO5jnJAnDVqwjso5mrsZM-AePxCV6H8BoomHsW-rDM_aIihAV4Yv6ZtsIDhWAy_o"/>
+<!-- Top Dark-to-Transparent Gradient Overlay -->
+<div class="absolute top-0 inset-x-0 h-36 bg-gradient-to-b from-text-deep-noir/70 via-text-deep-noir/25 to-transparent pointer-events-none z-10"></div>
+<!-- Top Feed Navigation & Utility Controls -->
+<header class="relative z-20 flex items-center justify-between px-4 pt-4 pb-2">
+<!-- EN/AR RTL Toggle -->
+<button aria-label="Toggle Language" class="flex items-center justify-center h-9 px-3 rounded-full bg-surface-warm-alabaster/15 backdrop-blur-md text-surface-warm-alabaster font-label-capsule text-label-capsule tracking-wider transition-all duration-200 active:scale-95 hover:bg-surface-warm-alabaster/25" id="lang-toggle" onclick="toggleLanguage()">
+<span id="lang-label">EN</span>
+</button>
+<!-- Feed Navigation Tabs -->
+<nav class="flex items-center gap-1 bg-text-deep-noir/25 backdrop-blur-md p-1 rounded-full">
+<button class="feed-tab px-3.5 py-1.5 rounded-full bg-secondary-container text-on-secondary-container font-label-md text-label-md transition-all duration-200" onclick="switchFeedTab(this)">
+          For You
+        </button>
+<button class="feed-tab px-3.5 py-1.5 rounded-full text-surface-warm-alabaster/85 hover:text-surface-warm-alabaster font-label-md text-label-md transition-all duration-200" onclick="switchFeedTab(this)">
+          Following
+        </button>
+<button class="feed-tab px-3.5 py-1.5 rounded-full text-surface-warm-alabaster/85 hover:text-surface-warm-alabaster font-label-md text-label-md transition-all duration-200" onclick="switchFeedTab(this)">
+          Latest
+        </button>
+</nav>
+<!-- Mute / Unmute Button -->
+<button aria-label="Mute or Unmute" class="flex items-center justify-center w-9 h-9 rounded-full bg-surface-warm-alabaster/15 backdrop-blur-md text-surface-warm-alabaster transition-all duration-200 active:scale-95 hover:bg-surface-warm-alabaster/25" id="mute-btn" onclick="toggleMute()">
+<span class="material-symbols-outlined text-[20px]" id="mute-icon">volume_up</span>
+</button>
+</header>
+<!-- Right-Side Glassmorphic Interaction Stack -->
+<aside class="absolute right-3 bottom-56 z-20 flex flex-col items-center gap-4">
+<!-- Like -->
+<button class="group flex flex-col items-center gap-1 active:scale-90 transition-transform duration-200" onclick="toggleLike()">
+<div class="w-11 h-11 rounded-full bg-surface-warm-alabaster/20 backdrop-blur-md flex items-center justify-center text-surface-warm-alabaster group-hover:bg-secondary-container/30 transition-colors">
+<span class="material-symbols-outlined text-[22px]" id="like-icon">favorite</span>
+</div>
+<span class="font-label-capsule text-label-capsule text-surface-warm-alabaster drop-shadow-sm" id="like-count">14.2K</span>
+</button>
+<!-- Comment -->
+<button class="group flex flex-col items-center gap-1 active:scale-90 transition-transform duration-200">
+<div class="w-11 h-11 rounded-full bg-surface-warm-alabaster/20 backdrop-blur-md flex items-center justify-center text-surface-warm-alabaster group-hover:bg-surface-warm-alabaster/30 transition-colors">
+<span class="material-symbols-outlined text-[22px]">chat_bubble</span>
+</div>
+<span class="font-label-capsule text-label-capsule text-surface-warm-alabaster drop-shadow-sm">384</span>
+</button>
+<!-- Save -->
+<button class="group flex flex-col items-center gap-1 active:scale-90 transition-transform duration-200" onclick="toggleSave()">
+<div class="w-11 h-11 rounded-full bg-surface-warm-alabaster/20 backdrop-blur-md flex items-center justify-center text-surface-warm-alabaster group-hover:bg-surface-warm-alabaster/30 transition-colors">
+<span class="material-symbols-outlined text-[22px]" id="save-icon">bookmark</span>
+</div>
+</button>
+<!-- Share -->
+<button class="group flex flex-col items-center gap-1 active:scale-90 transition-transform duration-200">
+<div class="w-11 h-11 rounded-full bg-surface-warm-alabaster/20 backdrop-blur-md flex items-center justify-center text-surface-warm-alabaster group-hover:bg-surface-warm-alabaster/30 transition-colors">
+<span class="material-symbols-outlined text-[22px]">ios_share</span>
+</div>
+</button>
+</aside>
+<!-- Bottom Gradient Overlay for Readability -->
+<div class="absolute bottom-0 inset-x-0 h-80 bg-gradient-to-t from-text-deep-noir/90 via-text-deep-noir/50 to-transparent pointer-events-none z-10"></div>
+<!-- Bottom Content Area (Above Persistent BottomNavBar) -->
+<section class="absolute bottom-24 inset-x-0 z-20 px-4 flex flex-col gap-3">
+<!-- Store Profile Row -->
+<div class="flex items-center gap-2.5">
+<div class="relative w-10 h-10 rounded-full overflow-hidden ring-2 ring-secondary-container/80 shrink-0">
+<img class="w-full h-full object-cover" data-alt="Close-up editorial portrait of a luxury Parisian fashion atelier emblem and silk fabric texture in warm alabaster, champagne beige, and soft dusty rose tones, illuminated by soft natural studio lighting with a refined haute couture aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZ5UzoLtSm2VOwTcRHd1gRLjXvDRv5AzIg8TSCUdq4Moz340VvGjbMLjkJR_Xsjt0MbBUIzbUMJc87l7j8JXfRsjV6CQnMBuRBrG8GvDclRuaoxDHGu9oGQinA9UkKEVn9auqEjHkoVv5mGFgEOekZ-omyrPL_cwUp4yKdEHX_4mnflZ9ztjvo2vsQpItXUeRyqtPVU-pTnxPkRxNu_KwfiER903DBg_44-WCMk-4"/>
+</div>
+<div class="flex items-center gap-1.5 min-w-0">
+<span class="font-headline-sm text-headline-sm text-surface-warm-alabaster truncate">Maison Lumière</span>
+<span class="material-symbols-outlined text-secondary-container text-[16px]" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+<button class="ml-1 px-4 py-1.5 rounded-full bg-surface-warm-alabaster/20 backdrop-blur-md text-surface-warm-alabaster font-label-md text-label-md hover:bg-secondary-container hover:text-on-secondary-container transition-all duration-200 active:scale-95" id="follow-btn" onclick="toggleFollow()">
+          Follow
+        </button>
+</div>
+<!-- 2-Line Fashion Caption & Hashtags -->
+<div class="pr-14">
+<p class="font-body-sm text-body-sm text-surface-warm-alabaster/95 line-clamp-2">
+          L'Aura Pleated Champagne Silk Gown — Hand-draped in our Parisian atelier.
+        </p>
+<p class="font-label-capsule text-label-capsule text-secondary-container mt-1">
+          #HauteCouture #SilkGown #RILZ
+        </p>
+</div>
+<!-- Luxury Capsule CTA Button -->
+<div class="pt-0.5">
+<button class="w-full h-12 rounded-full bg-primary-fixed text-text-deep-noir font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-lg hover:bg-secondary-container hover:text-on-secondary-container transition-all duration-200 active:scale-[0.98]">
+<span class="material-symbols-outlined text-[20px]">shopping_bag</span>
+<span>Shop This Look</span>
+</button>
+</div>
+<!-- Sleek Thin Video Progress Indicator Bar -->
+<div class="w-full h-1 rounded-full bg-surface-warm-alabaster/25 overflow-hidden mt-1">
+<div class="h-full w-2/5 rounded-full bg-secondary-container"></div>
+</div>
+</section>
+<!-- Persistent RILZ Capsule Bottom Navigation Bar -->
+<nav aria-label="Bottom Navigation" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[358px] z-50 flex justify-around items-center px-3 py-2 rounded-full mx-auto mb-4 bg-surface-warm-alabaster/90 dark:bg-surface-card-dark/90 backdrop-blur-md shadow-lg dark:shadow-none">
+<!-- Favorites -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-text-sand-dark px-4 py-2 hover:bg-secondary-container/30 dark:hover:bg-secondary/30 hover:text-text-deep-noir dark:hover:text-text-sand-dark rounded-full active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]">favorite</span>
+<span class="font-label-capsule text-label-capsule mt-0.5">Favorites</span>
+</a>
+<!-- Rilz (Active) -->
+<a class="flex flex-col items-center justify-center bg-secondary-container dark:bg-secondary text-on-secondary-container dark:text-on-secondary rounded-full px-4 py-2 active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]" style="font-variation-settings: 'FILL' 1;">play_circle</span>
+<span class="font-label-capsule text-label-capsule mt-0.5">Rilz</span>
+</a>
+<!-- Purchases -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-text-sand-dark px-4 py-2 hover:bg-secondary-container/30 dark:hover:bg-secondary/30 hover:text-text-deep-noir dark:hover:text-text-sand-dark rounded-full active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]">shopping_bag</span>
+<span class="font-label-capsule text-label-capsule mt-0.5">Purchases</span>
+</a>
+<!-- Account -->
+<a class="flex flex-col items-center justify-center text-on-surface-variant dark:text-text-sand-dark px-4 py-2 hover:bg-secondary-container/30 dark:hover:bg-secondary/30 hover:text-text-deep-noir dark:hover:text-text-sand-dark rounded-full active:scale-95 transition-all duration-200" href="#">
+<span class="material-symbols-outlined text-[22px]">person</span>
+<span class="font-label-capsule text-label-capsule mt-0.5">Account</span>
+</a>
+</nav>
+</div>
+<script>
+    function switchFeedTab(selectedBtn) {
+      const tabs = document.querySelectorAll('.feed-tab');
+      tabs.forEach(tab => {
+        tab.classList.remove('bg-secondary-container', 'text-on-secondary-container');
+        tab.classList.add('text-surface-warm-alabaster/85');
+      });
+      selectedBtn.classList.add('bg-secondary-container', 'text-on-secondary-container');
+      selectedBtn.classList.remove('text-surface-warm-alabaster/85');
+    }
+
+    let isMuted = false;
+    function toggleMute() {
+      isMuted = !isMuted;
+      const icon = document.getElementById('mute-icon');
+      icon.textContent = isMuted ? 'volume_off' : 'volume_up';
+    }
+
+    let isLiked = false;
+    function toggleLike() {
+      isLiked = !isLiked;
+      const icon = document.getElementById('like-icon');
+      const count = document.getElementById('like-count');
+      if (isLiked) {
+        icon.style.fontVariationSettings = "'FILL' 1";
+        icon.classList.add('text-secondary-container');
+        count.textContent = '14.3K';
+      } else {
+        icon.style.fontVariationSettings = "'FILL' 0";
+        icon.classList.remove('text-secondary-container');
+        count.textContent = '14.2K';
+      }
+    }
+
+    let isSaved = false;
+    function toggleSave() {
+      isSaved = !isSaved;
+      const icon = document.getElementById('save-icon');
+      if (isSaved) {
+        icon.style.fontVariationSettings = "'FILL' 1";
+        icon.classList.add('text-secondary-container');
+      } else {
+        icon.style.fontVariationSettings = "'FILL' 0";
+        icon.classList.remove('text-secondary-container');
+      }
+    }
+
+    let isFollowing = false;
+    function toggleFollow() {
+      isFollowing = !isFollowing;
+      const btn = document.getElementById('follow-btn');
+      if (isFollowing) {
+        btn.textContent = 'Following';
+        btn.classList.add('bg-secondary-container', 'text-on-secondary-container');
+        btn.classList.remove('bg-surface-warm-alabaster/20', 'text-surface-warm-alabaster');
+      } else {
+        btn.textContent = 'Follow';
+        btn.classList.remove('bg-secondary-container', 'text-on-secondary-container');
+        btn.classList.add('bg-surface-warm-alabaster/20', 'text-surface-warm-alabaster');
+      }
+    }
+
+    let isArabic = false;
+    function toggleLanguage() {
+      isArabic = !isArabic;
+      const app = document.getElementById('rilz-app');
+      const label = document.getElementById('lang-label');
+      if (isArabic) {
+        app.setAttribute('dir', 'rtl');
+        label.textContent = 'AR';
+      } else {
+        app.setAttribute('dir', 'ltr');
+        label.textContent = 'EN';
+      }
+    }
+  </script>
+</body></html>

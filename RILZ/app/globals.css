@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
@@ -82,6 +84,10 @@
   --color-bag-outline: #70263D;
   --color-user-outline: #9E6240;
 
+  /* Smart Order Tracking Independent Border Tokens */
+  --color-tracking-button-border: #619DC6;
+  --color-tracking-map-border: #619DC6;
+
   /* Overlays & Luxury Soft Shadows */
   --color-overlay: rgba(33, 23, 27, 0.48);
   --shadow-sm: 0 2px 10px rgba(38, 26, 30, 0.05);
@@ -107,6 +113,47 @@
   --font-display: "Cormorant Garamond", "Playfair Display", Georgia, serif;
   --font-body: "Plus Jakarta Sans", "DM Sans", system-ui, -apple-system, sans-serif;
   --font-arabic: "Cairo", "Noto Sans Arabic", Tahoma, system-ui, sans-serif;
+
+  /* Atelier Needle Custom Cursor */
+  --cursor-size: 46px;
+  --cursor-needle-color: #2A1A1F;
+  --cursor-needle-highlight: #F4E9ED;
+  --cursor-needle-rim: rgba(250, 244, 236, 0.34);
+  --cursor-thread-color: #6D2238;
+  --cursor-sparkle-pink: #E8B4C0;
+  --cursor-sparkle-gold: #C9A27A;
+  --background: var(--color-background);
+  --foreground: var(--color-text-primary);
+  --card: var(--color-surface);
+  --card-foreground: var(--color-text-primary);
+  --popover: var(--color-modal);
+  --popover-foreground: var(--color-text-primary);
+  --primary: var(--color-button-primary);
+  --primary-foreground: var(--color-button-primary-text);
+  --secondary: var(--color-button-secondary);
+  --secondary-foreground: var(--color-button-secondary-text);
+  --muted: var(--color-background-secondary);
+  --muted-foreground: var(--color-text-muted);
+  --accent: var(--color-selected);
+  --accent-foreground: var(--color-ink-on-pink);
+  --destructive: var(--color-error);
+  --border: var(--color-border);
+  --input: var(--color-input-border);
+  --ring: var(--color-focus-ring);
+  --chart-1: #70263D;
+  --chart-2: #E8B9C8;
+  --chart-3: #E8D5C0;
+  --chart-4: #9E6240;
+  --chart-5: #3F6F56;
+  --radius: 1.25rem;
+  --sidebar: var(--color-surface);
+  --sidebar-foreground: var(--color-text-primary);
+  --sidebar-primary: var(--color-button-primary);
+  --sidebar-primary-foreground: var(--color-button-primary-text);
+  --sidebar-accent: var(--color-selected);
+  --sidebar-accent-foreground: var(--color-ink-on-pink);
+  --sidebar-border: var(--color-border);
+  --sidebar-ring: var(--color-focus-ring);
 }
 
 .dark {
@@ -181,10 +228,45 @@
   --color-bag-outline: #D99CAD;
   --color-user-outline: #D49A74;
 
+  /* Smart Order Tracking Independent Border Tokens */
+  --color-tracking-button-border: #74B0D8;
+  --color-tracking-map-border: #74B0D8;
+
   --color-overlay: rgba(14, 9, 11, 0.68);
   --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.24);
   --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.34);
   --shadow-lg: 0 22px 48px rgba(0, 0, 0, 0.48);
+  --background: var(--color-background);
+  --foreground: var(--color-text-primary);
+  --card: var(--color-surface);
+  --card-foreground: var(--color-text-primary);
+  --popover: var(--color-modal);
+  --popover-foreground: var(--color-text-primary);
+  --primary: var(--color-button-primary);
+  --primary-foreground: var(--color-button-primary-text);
+  --secondary: var(--color-button-secondary);
+  --secondary-foreground: var(--color-button-secondary-text);
+  --muted: var(--color-surface-muted);
+  --muted-foreground: var(--color-text-muted);
+  --accent: var(--color-selected);
+  --accent-foreground: var(--color-ink-on-pink);
+  --destructive: var(--color-error);
+  --border: var(--color-border);
+  --input: var(--color-input-border);
+  --ring: var(--color-focus-ring);
+  --chart-1: #C4758E;
+  --chart-2: #D99CAD;
+  --chart-3: #E8D5C0;
+  --chart-4: #D49A74;
+  --chart-5: #639A7C;
+  --sidebar: var(--color-surface);
+  --sidebar-foreground: var(--color-text-primary);
+  --sidebar-primary: var(--color-button-primary);
+  --sidebar-primary-foreground: var(--color-button-primary-text);
+  --sidebar-accent: var(--color-selected);
+  --sidebar-accent-foreground: var(--color-ink-on-pink);
+  --sidebar-border: var(--color-border);
+  --sidebar-ring: var(--color-focus-ring);
 }
 
 /* Internal Women's Summer Theme (60% / 30% / 10%) */
@@ -324,13 +406,205 @@ body {
   will-change: transform;
 }
 
+@keyframes thread-sway {
+  0%, 100% {
+    transform: rotate(0deg) translateY(0px);
+  }
+  35% {
+    transform: rotate(6deg) translateY(0.6px);
+  }
+  70% {
+    transform: rotate(-4.5deg) translateY(-0.4px);
+  }
+}
+
+@keyframes sparkle-twinkle {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(0.78);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.14);
+  }
+}
+
+.atelier-cursor {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html:not(.atelier-cursor-active) body {
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46' viewBox='0 0 46 46' fill='none'%3E%3Cpath d='M32.8 13.5C30.1 11.4 26.6 11.5 23.8 13.8' stroke='%236D2238' stroke-width='1.45' stroke-linecap='round'/%3E%3Cpath d='M32.6 13.3C35.7 14.3 36.8 18.7 36.1 23.4C35.4 27.6 38.4 31.3 42.9 31.8' stroke='%236D2238' stroke-width='1.45' stroke-linecap='round'/%3E%3Cpath d='M36.0 21.8C34.2 26.8 34.9 32.8 38.8 37.3' stroke='%236D2238' stroke-width='1.35' stroke-linecap='round'/%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M2 44L29.6 13.7C32.3 10.8 35.1 9.0 36.5 10.3C37.8 11.6 35.9 14.5 33.1 17.2L2 44ZM30.6 15.6C32.0 13.7 33.7 12.0 34.9 11.6C34.5 12.8 32.8 14.5 31.0 15.9L30.6 15.6Z' fill='%232A1A1F'/%3E%3Cpath d='M6.4 39.2L29.1 14.9' stroke='%23F4E9ED' stroke-width='0.72' stroke-linecap='round' opacity='0.72'/%3E%3C/svg%3E") 2 44, auto;
+  }
+
+  html.atelier-cursor-active,
+  html.atelier-cursor-active * {
+    cursor: none !important;
+  }
+
+  html.atelier-cursor-active input:not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([type="image"]):not([type="hidden"]),
+  html.atelier-cursor-active textarea,
+  html.atelier-cursor-active [contenteditable="true"],
+  html.atelier-cursor-active [contenteditable=""],
+  html.atelier-cursor-active [contenteditable="plaintext-only"] {
+    cursor: text !important;
+  }
+
+  html.atelier-cursor-active select {
+    cursor: auto !important;
+  }
+
+  .atelier-cursor {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: var(--cursor-size);
+    height: var(--cursor-size);
+    pointer-events: none;
+    z-index: 9999;
+    will-change: transform;
+    opacity: 0;
+    transition: opacity 140ms ease;
+    filter: drop-shadow(0 1px 2px rgba(33, 23, 27, 0.14));
+  }
+
+  .atelier-cursor[data-visible="true"] {
+    opacity: 1;
+  }
+
+  .atelier-cursor-inner {
+    width: 100%;
+    height: 100%;
+    transform-origin: 2px 44px;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  .atelier-cursor[data-state="hover"] .atelier-cursor-inner {
+    transform: rotate(10deg) scale(1.1);
+  }
+
+  .atelier-cursor[data-state="ai"] .atelier-cursor-inner {
+    transform: rotate(3deg) scale(1.06);
+  }
+
+  .atelier-cursor[data-pressed="true"] .atelier-cursor-inner {
+    transform: rotate(-3deg) scale(0.9);
+    transition-duration: 90ms;
+  }
+
+  .atelier-cursor-thread {
+    transform-origin: 32.6px 13.5px;
+    transition: transform 120ms ease;
+  }
+
+  .atelier-cursor[data-state="hover"] .atelier-cursor-thread {
+    animation: thread-sway 2.2s ease-in-out infinite;
+  }
+
+  .atelier-cursor[data-pressed="true"] .atelier-cursor-thread {
+    animation: none;
+    transform: scale(0.84, 0.92) rotate(-6deg);
+  }
+
+  .atelier-cursor-sparkles {
+    opacity: 0;
+    transform-origin: 29.5px 6px;
+    transform: scale(0.65);
+    transition: opacity 180ms ease, transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .atelier-cursor[data-state="ai"] .atelier-cursor-sparkles {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .atelier-cursor[data-state="ai"] .atelier-cursor-sparkle-1 {
+    transform-origin: 28.5px 4.8px;
+    animation: sparkle-twinkle 1.6s ease-in-out infinite;
+  }
+
+  .atelier-cursor[data-state="ai"] .atelier-cursor-sparkle-2 {
+    transform-origin: 23.6px 8.2px;
+    animation: sparkle-twinkle 1.6s ease-in-out 0.45s infinite;
+  }
+
+  .atelier-cursor[data-state="ai"] .atelier-cursor-sparkle-3 {
+    transform-origin: 33.8px 5.8px;
+    animation: sparkle-twinkle 1.6s ease-in-out 0.9s infinite;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-assistant-bob,
   .animate-leg-swing,
   .animate-companion-breathe,
   .animate-companion-wave,
   .rilz-ai-wave-active,
-  .animate-atelier-calm-drift {
+  .animate-atelier-calm-drift,
+  .atelier-cursor-thread,
+  .atelier-cursor-sparkle,
+  .atelier-cursor[data-state="hover"] .atelier-cursor-thread,
+  .atelier-cursor[data-state="ai"] .atelier-cursor-sparkle-1,
+  .atelier-cursor[data-state="ai"] .atelier-cursor-sparkle-2,
+  .atelier-cursor[data-state="ai"] .atelier-cursor-sparkle-3 {
     animation: none !important;
+  }
+
+  .atelier-cursor-inner,
+  .atelier-cursor-thread,
+  .atelier-cursor-sparkles {
+    transition: none !important;
+  }
+}
+
+@theme inline {
+  --font-heading: var(--font-display);
+  --font-sans: var(--font-body);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
   }
 }

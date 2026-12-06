@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import type {
   AddToCartFlyMeta,
+  CartItem,
   Language,
   Order,
   Product,
@@ -30,11 +31,13 @@ import {
   type StoreAtelierProfile,
 } from '@/lib/store-atelier';
 import { StoreAtelierProductCard } from './StoreAtelierProductCard';
+import type { CapturedProductCardHandle } from '@/lib/capture-card-origin';
 
 interface StorefrontModalProps {
   store: Store | null;
   products: Product[];
   orders?: Order[];
+  cart?: readonly CartItem[];
   language: Language;
   t: Translations;
   favorites: string[];
@@ -49,7 +52,12 @@ interface StorefrontModalProps {
     size: string,
     flyMeta?: AddToCartFlyMeta
   ) => void;
-  onOpenDetail: (product: Product) => void;
+  onOpenDetail: (
+    product: Product,
+    initialColor?: string,
+    initialSize?: string,
+    origin?: CapturedProductCardHandle | null
+  ) => void;
   onProductInteraction?: () => void;
 }
 
@@ -62,6 +70,7 @@ interface InnerStorefrontDialogProps {
   store: Store;
   products: Product[];
   orders: Order[];
+  cart?: readonly CartItem[];
   language: Language;
   t: Translations;
   favorites: string[];
@@ -76,7 +85,7 @@ interface InnerStorefrontDialogProps {
     size: string,
     flyMeta?: AddToCartFlyMeta
   ) => void;
-  onOpenDetail: (product: Product) => void;
+  onOpenDetail: (product: Product, initialColor?: string, initialSize?: string) => void;
   onProductInteraction?: () => void;
 }
 
@@ -84,6 +93,7 @@ function InnerStorefrontDialog({
   store,
   products,
   orders,
+  cart,
   language,
   t,
   favorites,
@@ -574,6 +584,7 @@ function InnerStorefrontDialog({
                 <StoreAtelierProductCard
                   key={product.id}
                   product={product}
+                  cart={cart}
                   language={language}
                   t={t}
                   isFavorite={favorites.includes(product.id)}
@@ -667,6 +678,7 @@ export function StorefrontModal({
   store,
   products,
   orders = [],
+  cart,
   language,
   t,
   favorites,
@@ -687,6 +699,7 @@ export function StorefrontModal({
           store={store}
           products={products}
           orders={orders}
+          cart={cart}
           language={language}
           t={t}
           favorites={favorites}

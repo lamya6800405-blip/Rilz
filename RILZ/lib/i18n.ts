@@ -64,6 +64,7 @@ export interface Translations {
   };
   bottomBar: {
     favorites: string;
+    rilz: string;
     purchases: string;
     account: string;
   };
@@ -402,6 +403,97 @@ export interface Translations {
     statusPreparing: string;
     statusShipped: string;
     statusCompleted: string;
+    confirmation: {
+      eyebrow: string;
+      closeLabel: string;
+      orderDateLabel: string;
+      orderStatusLabel: string;
+      paymentStatusLabel: string;
+      colorLabel: string;
+      sizeLabel: string;
+      qtyLabel: string;
+      unitPriceLabel: string;
+      itemSubtotalLabel: string;
+      prevPieceAria: string;
+      nextPieceAria: string;
+      detailsToggleShow: string;
+      detailsToggleHide: string;
+      trackOrderBtn: string;
+      stylePieceBtn: string;
+      returnAtelierBtn: string;
+      swipeHint: string;
+    };
+    tracking: {
+      title: string;
+      viewDetailsBtn: string;
+      hideDetailsBtn: string;
+      trackingNumberLabel: string;
+      estimatedDeliveryLabel: string;
+      pendingDispatchNote: string;
+      itemsHeading: string;
+      floatingButtonAria: string;
+      floatingButtonTitle: string;
+      activeOrdersLabel: string;
+      selectOrderLabel: string;
+      openInteractiveMapBtn: string;
+      closeTrackingAria: string;
+      stage1Title: string;
+      stage2Title: string;
+      stage3Title: string;
+      awaitingAcceptanceLabel: string;
+      needleAriaLabel: string;
+      mapTitle: string;
+      storeMarkerLabel: string;
+      homeMarkerLabel: string;
+      courierMarkerLabel: string;
+      zoomInAria: string;
+      zoomOutAria: string;
+      resetViewAria: string;
+      liveLocationUnavailable: string;
+      deliveredBanner: string;
+      timelineHeading: string;
+      timestampPending: string;
+      activeDeliveryBadge: string;
+      invoiceSummaryTitle: string;
+      completeOrderBtn: string;
+      completeOrderConfirmTitle: string;
+      completeOrderConfirmDesc: string;
+      completeOrderConfirmAction: string;
+      completeOrderCancelAction: string;
+      completeOrderSuccessToast: string;
+    };
+    discounts: string;
+    deliveryFee: string;
+    taxesAndFees: string;
+    deliveryMethodLabel: string;
+    standardDeliveryOption: string;
+    expressDeliveryOption: string;
+    deliveryFeePendingAddress: string;
+    editorialSubtitle: string;
+    orderSummaryTitle: string;
+    unitPriceLabel: string;
+    quantityLabel: string;
+    lineSubtotalLabel: string;
+    decreaseQtyAria: string;
+    increaseQtyAria: string;
+    removeItemAria: string;
+    maxStockReached: string;
+    saveToFavorites: string;
+    atelierCareNote: string;
+    shippingThresholdHint: string;
+    editAddressAria: string;
+    saveAddressBtn: string;
+    cancelAddressBtn: string;
+    giftWrappingLabel: string;
+    giftNoteLabel: string;
+    giftNotePlaceholder: string;
+    giftWrappingIncludedTag: string;
+    confirmingPurchase: string;
+    masaCheckoutSuggestion: string;
+    deleteBinAria: string;
+    deleteBinIdleHint: string;
+    deleteFailedNotice: string;
+    browseCollectionsBtn: string;
   };
   productModal: {
     selectColor: string;
@@ -420,6 +512,93 @@ export interface Translations {
     tryOnBtn: string;
     tryOnActive: string;
     smartSizeLabel: string;
+    availability: {
+      noticeTitle: string;
+      combinationUnavailableMsg: string;
+      colorUnavailableMsg: string;
+      sizeUnavailableMsg: string;
+      productOutOfStockMsg: string;
+      masaPromptLine: string;
+      masaPromptProductOutLine: string;
+      masaHelperLine: string;
+      notifyBtn: string;
+      notifySavedBtn: string;
+      notifySuccessMsg: string;
+      notifyDuplicateMsg: string;
+      notifyLocalNote: string;
+      notifyEmailPlaceholder: string;
+      notifyEmailLabel: string;
+      notifySubmitEmailBtn: string;
+      notifyInvalidEmail: string;
+      notifySignInPrompt: string;
+      exploreOptionsBtn: string;
+      availableSizesForShade: string;
+      availableShadesForSize: string;
+      availableCombinationsLabel: string;
+      noAlternativeVariants: string;
+      suggestSimilarBtn: string;
+      masaHeader: string;
+      similarIntro: string;
+      similarEmpty: string;
+      similarSizeTag: string;
+      viewPieceBtn: string;
+      unavailableOptionHint: string;
+      unavailableOptionShadeOnlyHint: string;
+      unavailableCtaLabel: string;
+      outOfStockBadge: string;
+    };
+    smartFit: {
+      triggerBtn: string;
+      triggerSubtitle: string;
+      panelTitle: string;
+      closePanelAria: string;
+      savedRecognitionTitle: string;
+      savedRecognitionSubtitle: string;
+      privacyBannerTitle: string;
+      privacyBannerDesc: string;
+      privacyNoteLine: string;
+      consentCheckboxLabel: string;
+      editMeasurementsBtn: string;
+      deleteMeasurementsBtn: string;
+      deletedNotice: string;
+      calculateBtn: string;
+      updateRecBtn: string;
+      cancelEditBtn: string;
+      heightLabel: string;
+      feetLabel: string;
+      inchesLabel: string;
+      weightLabel: string;
+      usualSizeLabel: string;
+      preferredFitLabel: string;
+      fitFitted: string;
+      fitRegular: string;
+      fitLoose: string;
+      optionalDetailsToggle: string;
+      bustLabel: string;
+      waistLabel: string;
+      hipLabel: string;
+      referenceBrandLabel: string;
+      referenceBrandNone: string;
+      referenceBrandSizeLabel: string;
+      quickIndicatorPrefix: string;
+      quickIndicatorHighlightLabel: string;
+      resultEyebrow: string;
+      matchScoreLabel: string;
+      sizeLabel: string;
+      selectThisSizeBtn: string;
+      sizeSelectedConfirm: string;
+      moreFittedLabel: string;
+      moreRelaxedLabel: string;
+      unavailableShort: string;
+      measuredPrecisionBadge: string;
+      estimatedPrecisionBadge: string;
+      qaSectionTitle: string;
+      qaInputPlaceholder: string;
+      qaSendAria: string;
+      qaQuickQuestions: string[];
+      qaGreetingNote: string;
+      feetInchesError: string;
+    };
   };
   ownerDashboard: {
     title: string;
@@ -431,7 +610,13 @@ export interface Translations {
     manageProducts: string;
     recentStoreOrders: string;
     createNewStoreCta: string;
+    addRilzVideoCta: string;
     stockLabel: string;
+    acceptOrderBtn: string;
+    dispatchOrderBtn: string;
+    deliverOrderBtn: string;
+    recordCheckpointBtn: string;
+    noStoreOrders: string;
   };
   adminDashboard: {
     title: string;
@@ -447,9 +632,77 @@ export interface Translations {
     revenueShare: string;
     subscriptionPlan: string;
   };
+  rilzVideos: {
+    pageTitle: string;
+    tabForYou: string;
+    tabFollowing: string;
+    tabLatest: string;
+    muteAria: string;
+    unmuteAria: string;
+    playAria: string;
+    pauseAria: string;
+    followBtn: string;
+    followingBtn: string;
+    shopLookBtn: string;
+    prevReelAria: string;
+    nextReelAria: string;
+    likeAria: string;
+    commentAria: string;
+    saveBtn: string;
+    savedBtn: string;
+    shareBtn: string;
+    linkCopiedNotice: string;
+    commentsTitle: string;
+    commentsEmpty: string;
+    commentPlaceholder: string;
+    commentSendAria: string;
+    commentErrorEmpty: string;
+    commentErrorLong: string;
+    closeCommentsAria: string;
+    emptyFollowingTitle: string;
+    emptyFollowingDesc: string;
+    exploreForYouBtn: string;
+    visitAtelierAria: string;
+    reelCounterLabel: string;
+    addVideo: {
+      addVideoBtn: string;
+      addVideoAria: string;
+      modalTitle: string;
+      modalSubtitle: string;
+      storeBadgeLabel: string;
+      modeUploadLabel: string;
+      modeUrlLabel: string;
+      fileInputLabel: string;
+      fileSelectedLabel: string;
+      fileHint: string;
+      fileInvalidType: string;
+      fileTooLarge: string;
+      urlInputLabel: string;
+      urlPlaceholder: string;
+      selectProductLabel: string;
+      captionLabel: string;
+      captionPlaceholder: string;
+      hashtagsLabel: string;
+      hashtagsPlaceholder: string;
+      previewTitle: string;
+      previewEmpty: string;
+      publishBtn: string;
+      cancelBtn: string;
+      publishedNotice: string;
+      errors: {
+        unauthorized: string;
+        missing_video: string;
+        invalid_video_url: string;
+        missing_caption: string;
+        caption_too_long: string;
+        missing_product: string;
+      };
+    };
+  };
   common: {
     currency: string;
     close: string;
+    back: string;
     searchResultsFor: string;
     noSearchResults: string;
     storeLabel: string;
@@ -521,6 +774,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     },
     bottomBar: {
       favorites: 'Favorites',
+      rilz: 'Rilz',
       purchases: 'My Purchases',
       account: 'My Account',
     },
@@ -889,6 +1143,98 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       statusPreparing: 'Preparing',
       statusShipped: 'Shipped',
       statusCompleted: 'Delivered',
+      confirmation: {
+        eyebrow: 'Atelier Order Confirmation',
+        closeLabel: 'Dismiss confirmation',
+        orderDateLabel: 'Order Date',
+        orderStatusLabel: 'Order Status',
+        paymentStatusLabel: 'Payment Status',
+        colorLabel: 'Color',
+        sizeLabel: 'Size',
+        qtyLabel: 'Quantity',
+        unitPriceLabel: 'Unit Price',
+        itemSubtotalLabel: 'Line Subtotal',
+        prevPieceAria: 'Previous purchased piece',
+        nextPieceAria: 'Next purchased piece',
+        detailsToggleShow: 'Order & Delivery Details',
+        detailsToggleHide: 'Hide Details',
+        trackOrderBtn: 'Track Order',
+        stylePieceBtn: 'Style This Piece',
+        returnAtelierBtn: 'Return to the Atelier',
+        swipeHint: 'Swipe or use arrow keys to view each piece',
+      },
+      tracking: {
+        title: 'Atelier Order Tracking',
+        viewDetailsBtn: 'Track Order',
+        hideDetailsBtn: 'Hide Tracking',
+        trackingNumberLabel: 'Tracking Reference',
+        estimatedDeliveryLabel: 'Estimated Delivery',
+        pendingDispatchNote: 'Tracking details will appear once your order is dispatched by the atelier.',
+        itemsHeading: 'Curated Pieces',
+        floatingButtonAria: 'Open RILZ Smart Order Tracking',
+        floatingButtonTitle: 'Track active order',
+        activeOrdersLabel: 'Active Orders',
+        selectOrderLabel: 'Select Order',
+        openInteractiveMapBtn: 'Open Interactive Map',
+        closeTrackingAria: 'Close order tracking',
+        stage1Title: 'Accepted by Store',
+        stage2Title: 'On Its Way',
+        stage3Title: 'Delivered',
+        awaitingAcceptanceLabel: 'Order confirmed · Awaiting store acceptance',
+        needleAriaLabel: 'Atelier sewing needle tracking stage',
+        mapTitle: 'RILZ Atelier Delivery Route',
+        storeMarkerLabel: 'Boutique Origin',
+        homeMarkerLabel: 'Destination',
+        courierMarkerLabel: 'RILZ Courier',
+        zoomInAria: 'Zoom in map',
+        zoomOutAria: 'Zoom out map',
+        resetViewAria: 'Reset map view',
+        liveLocationUnavailable: 'Live courier location is currently unavailable. Confirmed status and route remain visible.',
+        deliveredBanner: 'Your RILZ package has arrived safely. Full history remains saved in Recent Purchases.',
+        timelineHeading: 'Verified Journey Timeline',
+        timestampPending: 'Awaiting update',
+        activeDeliveryBadge: 'In Transit',
+        invoiceSummaryTitle: 'Final Order Invoice',
+        completeOrderBtn: 'Complete Order',
+        completeOrderConfirmTitle: 'Confirm Order Completion?',
+        completeOrderConfirmDesc: 'Marking this order as complete confirms you have received it and cannot be undone.',
+        completeOrderConfirmAction: 'Confirm Completion',
+        completeOrderCancelAction: 'Keep Active',
+        completeOrderSuccessToast: 'Order marked as completed and saved in Recent Purchases.',
+      },
+      discounts: 'Discounts',
+      deliveryFee: 'Delivery Fee',
+      taxesAndFees: 'Taxes & Additional Fees',
+      deliveryMethodLabel: 'Delivery Option',
+      standardDeliveryOption: 'Standard Atelier',
+      expressDeliveryOption: 'Express Courier ($28)',
+      deliveryFeePendingAddress: 'Enter a valid delivery address to calculate fee',
+      editorialSubtitle: 'Curated selections awaiting your final atelier review',
+      orderSummaryTitle: 'Order Summary',
+      unitPriceLabel: 'Unit Price',
+      quantityLabel: 'Quantity',
+      lineSubtotalLabel: 'Subtotal',
+      decreaseQtyAria: 'Decrease quantity',
+      increaseQtyAria: 'Increase quantity',
+      removeItemAria: 'Remove piece from bag',
+      maxStockReached: 'Maximum available atelier stock in bag',
+      saveToFavorites: 'Save to Favorites',
+      atelierCareNote:
+        'Your piece is prepared with care and presented in a complimentary protective silk-fabric garment bag.',
+      shippingThresholdHint: 'Complimentary standard delivery from $250',
+      editAddressAria: 'Edit delivery address',
+      saveAddressBtn: 'Save',
+      cancelAddressBtn: 'Cancel',
+      giftWrappingLabel: 'Gift wrapping with a personalized note',
+      giftNoteLabel: 'Personalized gift note',
+      giftNotePlaceholder: 'Write a personal atelier note for the recipient...',
+      giftWrappingIncludedTag: 'Gift Wrapped',
+      confirmingPurchase: 'Confirming Purchase...',
+      masaCheckoutSuggestion: 'Need a matching scarf or clutch? Ask masa before checkout.',
+      deleteBinAria: 'Atelier removal bin — click the bin icon on any piece to remove it',
+      deleteBinIdleHint: 'Click the bin icon beside any piece to remove it from your bag.',
+      deleteFailedNotice: 'Unable to remove this piece right now. Please try again.',
+      browseCollectionsBtn: 'Explore Collections',
     },
     productModal: {
       selectColor: 'Color',
@@ -907,6 +1253,110 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       tryOnBtn: 'Preview AI Fit Simulation',
       tryOnActive: 'Simulation Active',
       smartSizeLabel: 'Smart Size Guide: Fits true to tailored measurements.',
+      availability: {
+        noticeTitle: 'This piece is currently away from the atelier',
+        combinationUnavailableMsg:
+          'This piece in {color}, size {size}, is currently unavailable. You can request a restock notification or explore available alternatives.',
+        colorUnavailableMsg:
+          'This piece in {color} is currently unavailable across all sizes. You can request a restock notification or explore available shades.',
+        sizeUnavailableMsg:
+          'Size {size} is currently unavailable for this piece. You can request a restock notification or explore available alternatives.',
+        productOutOfStockMsg:
+          'All shades and sizes of this piece are currently away from the atelier. You can request a restock notification or explore similar pieces.',
+        masaPromptLine:
+          'Size {size} in this shade is currently unavailable. Would you like masa to notify you when it returns or suggest a similar style?',
+        masaPromptProductOutLine:
+          'This piece is currently away from the atelier. Would you like masa to notify you when it returns or suggest a similar style?',
+        masaHelperLine:
+          "Can't find your size? I can help you discover a similar piece.",
+        notifyBtn: 'Notify Me',
+        notifySavedBtn: 'Restock Alert Saved',
+        notifySuccessMsg:
+          "You're on the list. We'll notify you when this piece is available again.",
+        notifyDuplicateMsg:
+          'You already have a restock request saved for this shade and size.',
+        notifyLocalNote:
+          'Saved locally on this device. Live email alerts require server notification integration.',
+        notifyEmailPlaceholder: 'your.email@atelier.com',
+        notifyEmailLabel: 'Email for restock alert',
+        notifySubmitEmailBtn: 'Save Alert',
+        notifyInvalidEmail: 'Please enter a valid email address.',
+        notifySignInPrompt: 'Or sign in to your account',
+        exploreOptionsBtn: 'Explore Available Options',
+        availableSizesForShade: 'Available sizes in {color}',
+        availableShadesForSize: 'Available shades in size {size}',
+        availableCombinationsLabel: 'In-stock atelier combinations',
+        noAlternativeVariants:
+          'No other shades or sizes of this piece are currently in stock.',
+        suggestSimilarBtn: 'Suggest a Similar Piece ✨',
+        masaHeader: 'Curated by masa',
+        similarIntro:
+          'In-stock atelier pieces currently available in size {size}:',
+        similarEmpty:
+          'No other marketplace pieces are currently in stock for size {size}.',
+        similarSizeTag: 'In stock · {size}',
+        viewPieceBtn: 'View Piece',
+        unavailableOptionHint: 'Currently unavailable',
+        unavailableOptionShadeOnlyHint: 'Unavailable in this shade',
+        unavailableCtaLabel: 'Currently Unavailable',
+        outOfStockBadge: 'Away from Atelier',
+      },
+      smartFit: {
+        triggerBtn: 'MASA — Best Fit for Me',
+        triggerSubtitle: 'Personalized sizing from your proportions & fabric cut',
+        panelTitle: 'MASA Smart Fit Advisor',
+        closePanelAria: 'Collapse MASA Smart Fit panel',
+        savedRecognitionTitle: 'MASA already knows your fit preferences.',
+        savedRecognitionSubtitle: 'Recommendation calibrated to your saved silhouette profile and this piece’s exact cut.',
+        privacyBannerTitle: 'Tailored to your proportions',
+        privacyBannerDesc: 'Sharing your measurements helps MASA distinguish between sculpted gowns, relaxed modest cuts, and structured outerwear for a more accurate fit.',
+        privacyNoteLine: 'Your measurements stay private to your RILZ customer profile and are never shared with boutiques or order records.',
+        consentCheckboxLabel: 'Save my measurements to my private RILZ profile for future pieces',
+        editMeasurementsBtn: 'Edit',
+        deleteMeasurementsBtn: 'Delete Saved Measurements',
+        deletedNotice: 'Your saved fit measurements have been removed.',
+        calculateBtn: 'Reveal My Best Fit',
+        updateRecBtn: 'Update Fit Recommendation',
+        cancelEditBtn: 'Cancel',
+        heightLabel: 'Height',
+        feetLabel: 'ft',
+        inchesLabel: 'in',
+        weightLabel: 'Weight',
+        usualSizeLabel: 'Usual clothing size',
+        preferredFitLabel: 'Preferred fit',
+        fitFitted: 'Fitted',
+        fitRegular: 'Regular',
+        fitLoose: 'Loose',
+        optionalDetailsToggle: 'Optional measurements & familiar brand calibration',
+        bustLabel: 'Bust',
+        waistLabel: 'Waist',
+        hipLabel: 'Hip',
+        referenceBrandLabel: 'Familiar brand',
+        referenceBrandNone: 'None selected',
+        referenceBrandSizeLabel: 'Usual size there',
+        quickIndicatorPrefix: 'MASA recommends',
+        quickIndicatorHighlightLabel: 'MASA fit match',
+        resultEyebrow: 'MASA recommends:',
+        matchScoreLabel: 'Match',
+        sizeLabel: 'Size',
+        selectThisSizeBtn: 'Select This Size',
+        sizeSelectedConfirm: 'Selected size {size} for this piece',
+        moreFittedLabel: 'More Fitted',
+        moreRelaxedLabel: 'More Relaxed',
+        unavailableShort: 'Unavailable',
+        measuredPrecisionBadge: 'Verified garment chart',
+        estimatedPrecisionBadge: 'Proportional estimate',
+        qaSectionTitle: 'Ask MASA about this fit',
+        qaInputPlaceholder: 'Ask about waist comfort, fabric stretch, or comparing sizes...',
+        qaSendAria: 'Ask MASA fit question',
+        qaQuickQuestions: [
+          'Will this fit comfortably around the waist?',
+          'Does this fabric stretch?',
+          'Should I choose a looser size?',
+        ],
+        qaGreetingNote: 'Answers come directly from this boutique’s published measurements and fabric elasticity.',
+        feetInchesError: 'Please enter valid feet (4–7) and inches (0–11).',
+      },
     },
     ownerDashboard: {
       title: 'My Store Command Hub',
@@ -918,7 +1368,13 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       manageProducts: 'My Boutique Catalog',
       recentStoreOrders: 'Recent Store Orders',
       createNewStoreCta: 'Launch Another Store',
+      addRilzVideoCta: 'Add Rilz Video',
       stockLabel: 'In stock',
+      acceptOrderBtn: 'Accept Order',
+      dispatchOrderBtn: 'Dispatch Order',
+      deliverOrderBtn: 'Confirm Delivered',
+      recordCheckpointBtn: 'Log Courier Point',
+      noStoreOrders: 'No customer orders recorded for this boutique yet.',
     },
     adminDashboard: {
       title: 'Platform Control Panel',
@@ -934,9 +1390,77 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       revenueShare: 'Monthly GMV',
       subscriptionPlan: 'Plan',
     },
+    rilzVideos: {
+      pageTitle: 'RILZ Editorial Reels',
+      tabForYou: 'For You',
+      tabFollowing: 'Following',
+      tabLatest: 'Latest',
+      muteAria: 'Mute reel audio',
+      unmuteAria: 'Unmute reel audio',
+      playAria: 'Play reel motion',
+      pauseAria: 'Pause reel motion',
+      followBtn: 'Follow',
+      followingBtn: 'Following',
+      shopLookBtn: 'Shop This Look',
+      prevReelAria: 'Previous reel',
+      nextReelAria: 'Next reel',
+      likeAria: 'Like this look',
+      commentAria: 'Comments on this reel',
+      saveBtn: 'Save',
+      savedBtn: 'Saved',
+      shareBtn: 'Share',
+      linkCopiedNotice: 'Atelier reel link copied',
+      commentsTitle: 'Atelier Notes & Comments',
+      commentsEmpty: 'Be the first to share a styling note on this look.',
+      commentPlaceholder: 'Add a styling note...',
+      commentSendAria: 'Post comment',
+      commentErrorEmpty: 'Please write a short comment before posting.',
+      commentErrorLong: 'Comments are limited to 240 characters.',
+      closeCommentsAria: 'Close comments',
+      emptyFollowingTitle: 'You are not following any ateliers yet',
+      emptyFollowingDesc: 'Follow your favorite fashion houses in For You to curate your personal runway stream.',
+      exploreForYouBtn: 'Explore For You',
+      visitAtelierAria: 'Visit atelier storefront',
+      reelCounterLabel: 'Look {index} of {total}',
+      addVideo: {
+        addVideoBtn: 'Add Video',
+        addVideoAria: 'Publish a new RILZ runway video for your boutique',
+        modalTitle: 'Publish Atelier Reel',
+        modalSubtitle: 'Share a vertical 9:16 lookbook clip linked directly to a piece in your boutique.',
+        storeBadgeLabel: 'Publishing as Boutique',
+        modeUploadLabel: 'Upload Video File',
+        modeUrlLabel: 'Video URL',
+        fileInputLabel: 'Choose MP4, WebM, or MOV video',
+        fileSelectedLabel: 'Selected clip',
+        fileHint: 'Recommended 9:16 vertical clip · MP4, WebM, or MOV up to 25 MB',
+        fileInvalidType: 'Please select a valid video file (MP4, WebM, or MOV).',
+        fileTooLarge: 'Video file must be 25 MB or smaller.',
+        urlInputLabel: 'Direct Video URL',
+        urlPlaceholder: 'https://example.com/atelier-lookbook.mp4',
+        selectProductLabel: 'Featured Boutique Piece',
+        captionLabel: 'Editorial Caption',
+        captionPlaceholder: 'Describe the silhouette, drape, or atelier craftsmanship...',
+        hashtagsLabel: 'Hashtags (optional)',
+        hashtagsPlaceholder: '#SilkGown #ParisianAtelier #RILZ',
+        previewTitle: '9:16 Theater Preview',
+        previewEmpty: 'Upload a video or paste a direct video URL to preview your reel.',
+        publishBtn: 'Publish Reel',
+        cancelBtn: 'Cancel',
+        publishedNotice: 'Your boutique reel is now live in RILZ Videos',
+        errors: {
+          unauthorized: 'Only signed-in store owners can publish RILZ videos.',
+          missing_video: 'Please upload a video file or enter a video URL.',
+          invalid_video_url: 'Please enter a valid http(s) video URL or upload a clip.',
+          missing_caption: 'Please write an editorial caption of at least 4 characters.',
+          caption_too_long: 'Caption must be 220 characters or fewer.',
+          missing_product: 'Please choose a featured product from your boutique.',
+        },
+      },
+    },
     common: {
       currency: '$',
       close: 'Close',
+      back: 'Back',
       searchResultsFor: 'Search results for',
       noSearchResults: 'No matching products or boutiques found.',
       storeLabel: 'Boutique',
@@ -1006,6 +1530,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     },
     bottomBar: {
       favorites: 'Favoris',
+      rilz: 'Rilz',
       purchases: 'Mes Achats',
       account: 'Mon Compte',
     },
@@ -1374,6 +1899,98 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       statusPreparing: 'En Préparation',
       statusShipped: 'Expédiée',
       statusCompleted: 'Livrée',
+      confirmation: {
+        eyebrow: 'Confirmation de l’Atelier',
+        closeLabel: 'Fermer la confirmation',
+        orderDateLabel: 'Date de commande',
+        orderStatusLabel: 'Statut de commande',
+        paymentStatusLabel: 'Statut du paiement',
+        colorLabel: 'Couleur',
+        sizeLabel: 'Taille',
+        qtyLabel: 'Quantité',
+        unitPriceLabel: 'Prix unitaire',
+        itemSubtotalLabel: 'Sous-total',
+        prevPieceAria: 'Pièce précédente',
+        nextPieceAria: 'Pièce suivante',
+        detailsToggleShow: 'Détails de livraison & paiement',
+        detailsToggleHide: 'Masquer les détails',
+        trackOrderBtn: 'Suivre la commande',
+        stylePieceBtn: 'Associer cette pièce',
+        returnAtelierBtn: "Retour à l'atelier",
+        swipeHint: 'Balayez ou utilisez les flèches pour parcourir vos pièces',
+      },
+      tracking: {
+        title: 'Suivi de Commande Atelier',
+        viewDetailsBtn: 'Suivre la commande',
+        hideDetailsBtn: 'Masquer le suivi',
+        trackingNumberLabel: 'Référence de suivi',
+        estimatedDeliveryLabel: 'Livraison estimée',
+        pendingDispatchNote: "Les informations de suivi apparaîtront dès l'expédition depuis l'atelier.",
+        itemsHeading: 'Pièces commandées',
+        floatingButtonAria: 'Ouvrir le suivi intelligent RILZ',
+        floatingButtonTitle: 'Suivre la commande active',
+        activeOrdersLabel: 'Commandes actives',
+        selectOrderLabel: 'Choisir une commande',
+        openInteractiveMapBtn: 'Ouvrir la carte interactive',
+        closeTrackingAria: 'Fermer le suivi de commande',
+        stage1Title: 'Acceptée par la boutique',
+        stage2Title: 'En cours de livraison',
+        stage3Title: 'Livrée',
+        awaitingAcceptanceLabel: 'Commande confirmée · En attente de validation boutique',
+        needleAriaLabel: 'Aiguille de suivi d’étape atelier',
+        mapTitle: 'Itinéraire de Livraison RILZ',
+        storeMarkerLabel: 'Atelier d’origine',
+        homeMarkerLabel: 'Destination',
+        courierMarkerLabel: 'Coursier RILZ',
+        zoomInAria: 'Agrandir la carte',
+        zoomOutAria: 'Réduire la carte',
+        resetViewAria: 'Réinitialiser la vue',
+        liveLocationUnavailable: 'La position GPS en direct du livreur est actuellement indisponible. Le statut confirmé reste affiché.',
+        deliveredBanner: 'Votre colis RILZ est bien arrivé. L’historique complet reste accessible dans Achats Récents.',
+        timelineHeading: 'Chronologie Vérifiée',
+        timestampPending: 'En attente',
+        activeDeliveryBadge: 'En route',
+        invoiceSummaryTitle: 'Facture Finale de la Commande',
+        completeOrderBtn: 'Terminer la commande',
+        completeOrderConfirmTitle: 'Confirmer la finalisation ?',
+        completeOrderConfirmDesc: 'Confirmer cette commande atteste de sa réception et est irréversible.',
+        completeOrderConfirmAction: 'Confirmer la finalisation',
+        completeOrderCancelAction: 'Garder active',
+        completeOrderSuccessToast: 'Commande marquée comme livrée et conservée dans Achats Récents.',
+      },
+      discounts: 'Remises',
+      deliveryFee: 'Frais de livraison',
+      taxesAndFees: 'Taxes et frais additionnels',
+      deliveryMethodLabel: 'Mode de livraison',
+      standardDeliveryOption: 'Atelier Standard',
+      expressDeliveryOption: 'Coursier Express (28 $)',
+      deliveryFeePendingAddress: 'Saisissez une adresse valide pour calculer les frais',
+      editorialSubtitle: 'Vos pièces sélectionnées avant la validation à l’atelier',
+      orderSummaryTitle: 'Résumé de Commande',
+      unitPriceLabel: 'Prix Unitaire',
+      quantityLabel: 'Quantité',
+      lineSubtotalLabel: 'Sous-total',
+      decreaseQtyAria: 'Diminuer la quantité',
+      increaseQtyAria: 'Augmenter la quantité',
+      removeItemAria: 'Retirer la pièce du panier',
+      maxStockReached: 'Stock maximal disponible atteint',
+      saveToFavorites: 'Enregistrer en Favoris',
+      atelierCareNote:
+        'Votre pièce est préparée avec soin et présentée dans une housse de protection en soie offerte.',
+      shippingThresholdHint: 'Livraison standard offerte dès 250 $',
+      editAddressAria: 'Modifier l’adresse de livraison',
+      saveAddressBtn: 'Enregistrer',
+      cancelAddressBtn: 'Annuler',
+      giftWrappingLabel: 'Emballage cadeau avec mot personnalisé',
+      giftNoteLabel: 'Mot personnalisé',
+      giftNotePlaceholder: 'Rédigez un mot attentionné pour le destinataire...',
+      giftWrappingIncludedTag: 'Coffret Cadeau',
+      confirmingPurchase: 'Validation en cours...',
+      masaCheckoutSuggestion: 'Besoin d’un foulard ou d’une pochette assortie ? Demandez à masa avant de finaliser.',
+      deleteBinAria: 'Corbeille de retrait — cliquez sur l’icône corbeille d’une pièce pour la retirer',
+      deleteBinIdleHint: 'Cliquez sur l’icône corbeille d’une pièce pour la retirer du panier.',
+      deleteFailedNotice: 'Impossible de retirer cette pièce pour le moment.',
+      browseCollectionsBtn: 'Découvrir les Collections',
     },
     productModal: {
       selectColor: 'Couleur',
@@ -1392,6 +2009,110 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       tryOnBtn: 'Lancer la Simulation IA',
       tryOnActive: 'Simulation Active',
       smartSizeLabel: 'Guide Taille IA : Coupe fidèle aux mensurations habituelles.',
+      availability: {
+        noticeTitle: "Cette pièce est momentanément absente de l'atelier",
+        combinationUnavailableMsg:
+          'Cette pièce en {color}, taille {size}, est momentanément indisponible. Vous pouvez demander une alerte de retour ou explorer les options disponibles.',
+        colorUnavailableMsg:
+          'La nuance {color} est actuellement épuisée dans toutes les tailles. Demandez une alerte ou explorez les autres teintes.',
+        sizeUnavailableMsg:
+          'La taille {size} est momentanément épuisée pour cette pièce. Vous pouvez demander une alerte ou découvrir d’autres tailles.',
+        productOutOfStockMsg:
+          "Toutes les nuances et tailles de cette pièce sont actuellement épuisées à l'atelier.",
+        masaPromptLine:
+          'La taille {size} dans cette nuance est indisponible. Souhaitez-vous que masa vous prévienne de son retour ou vous suggère une coupe similaire ?',
+        masaPromptProductOutLine:
+          "Cette pièce est momentanément indisponible. Souhaitez-vous être prévenue par masa ou découvrir une pièce similaire ?",
+        masaHelperLine:
+          'Vous ne trouvez pas votre taille ? Je peux vous aider à trouver une pièce similaire.',
+        notifyBtn: 'Me Prévenir',
+        notifySavedBtn: 'Alerte Enregistrée',
+        notifySuccessMsg:
+          'Vous êtes inscrite. Nous vous préviendrons dès le retour de cette pièce.',
+        notifyDuplicateMsg:
+          'Une alerte est déjà enregistrée pour cette nuance et cette taille.',
+        notifyLocalNote:
+          'Enregistré localement sur cet appareil (l’envoi d’e-mails nécessite une intégration serveur).',
+        notifyEmailPlaceholder: 'votre.email@atelier.com',
+        notifyEmailLabel: 'E-mail pour alerte de retour',
+        notifySubmitEmailBtn: 'Enregistrer',
+        notifyInvalidEmail: 'Veuillez saisir une adresse e-mail valide.',
+        notifySignInPrompt: 'Ou connectez-vous à votre compte',
+        exploreOptionsBtn: 'Explorer les Options Disponibles',
+        availableSizesForShade: 'Tailles disponibles en {color}',
+        availableShadesForSize: 'Nuances disponibles en taille {size}',
+        availableCombinationsLabel: "Combinaisons en stock à l'atelier",
+        noAlternativeVariants:
+          'Aucune autre nuance ou taille n’est actuellement disponible pour cette pièce.',
+        suggestSimilarBtn: 'Suggérer une Pièce Similaire ✨',
+        masaHeader: 'Sélection par masa',
+        similarIntro:
+          'Pièces de la maison actuellement disponibles en taille {size} :',
+        similarEmpty:
+          'Aucune autre pièce du catalogue n’est actuellement en stock pour la taille {size}.',
+        similarSizeTag: 'En stock · {size}',
+        viewPieceBtn: 'Voir la Pièce',
+        unavailableOptionHint: 'Actuellement indisponible',
+        unavailableOptionShadeOnlyHint: 'Indisponible dans cette nuance',
+        unavailableCtaLabel: 'Momentanément Indisponible',
+        outOfStockBadge: "Absente de l'Atelier",
+      },
+      smartFit: {
+        triggerBtn: 'MASA — Ma taille idéale',
+        triggerSubtitle: 'Conseil sur mesure selon la coupe et le tissu',
+        panelTitle: 'Conseiller Morphologie MASA',
+        closePanelAria: 'Fermer le conseiller MASA',
+        savedRecognitionTitle: 'MASA mémorise déjà vos préférences de coupe.',
+        savedRecognitionSubtitle: 'Recommandation ajustée à votre profil enregistré et à la coupe de cette création.',
+        privacyBannerTitle: 'Conseil ajusté à vos proportions',
+        privacyBannerDesc: 'Vos mesures permettent à MASA de comparer votre silhouette aux coupes cintrées, fluides ou structurées de chaque maison.',
+        privacyNoteLine: 'Vos mensurations restent strictement privées sur votre profil cliente et ne sont jamais transmises aux boutiques ni aux commandes.',
+        consentCheckboxLabel: 'Enregistrer mes mensurations sur mon profil privé RILZ pour mes prochains achats',
+        editMeasurementsBtn: 'Modifier',
+        deleteMeasurementsBtn: 'Supprimer mes mesures',
+        deletedNotice: 'Vos mensurations enregistrées ont été supprimées.',
+        calculateBtn: 'Découvrir ma taille idéale',
+        updateRecBtn: 'Actualiser la recommandation',
+        cancelEditBtn: 'Annuler',
+        heightLabel: 'Taille (hauteur)',
+        feetLabel: 'pi',
+        inchesLabel: 'po',
+        weightLabel: 'Poids',
+        usualSizeLabel: 'Taille habituelle',
+        preferredFitLabel: 'Tombé souhaité',
+        fitFitted: 'Ajusté',
+        fitRegular: 'Classique',
+        fitLoose: 'Ample',
+        optionalDetailsToggle: 'Mensurations détaillées & marque de référence (optionnel)',
+        bustLabel: 'Poitrine',
+        waistLabel: 'Taille',
+        hipLabel: 'Hanches',
+        referenceBrandLabel: 'Marque familière',
+        referenceBrandNone: 'Aucune',
+        referenceBrandSizeLabel: 'Votre taille là-bas',
+        quickIndicatorPrefix: 'MASA recommande',
+        quickIndicatorHighlightLabel: 'Recommandation MASA',
+        resultEyebrow: 'MASA vous recommande :',
+        matchScoreLabel: 'Compatibilité',
+        sizeLabel: 'Taille',
+        selectThisSizeBtn: 'Choisir cette taille',
+        sizeSelectedConfirm: 'Taille {size} sélectionnée pour cette pièce',
+        moreFittedLabel: 'Plus ajusté',
+        moreRelaxedLabel: 'Plus ample',
+        unavailableShort: 'Épuisée',
+        measuredPrecisionBadge: 'Grille atelier vérifiée',
+        estimatedPrecisionBadge: 'Estimation proportionnelle',
+        qaSectionTitle: 'Interroger MASA sur cette coupe',
+        qaInputPlaceholder: 'Posez une question sur la taille, l’élasticité ou deux tailles...',
+        qaSendAria: 'Envoyer la question à MASA',
+        qaQuickQuestions: [
+          'Est-ce confortable au niveau de la taille ?',
+          'Le tissu est-il extensible ?',
+          'Dois-je prendre une taille plus ample ?',
+        ],
+        qaGreetingNote: 'Réponses basées uniquement sur les mesures publiées et l’élasticité réelle de la pièce.',
+        feetInchesError: 'Veuillez saisir des valeurs valides en pieds (4–7) et pouces (0–11).',
+      },
     },
     ownerDashboard: {
       title: 'Espace Mon Magasin',
@@ -1403,7 +2124,13 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       manageProducts: 'Catalogue de Ma Boutique',
       recentStoreOrders: 'Commandes Récentes',
       createNewStoreCta: 'Créer une Autre Boutique',
+      addRilzVideoCta: 'Ajouter une Vidéo Rilz',
       stockLabel: 'En stock',
+      acceptOrderBtn: 'Accepter',
+      dispatchOrderBtn: 'Expédier',
+      deliverOrderBtn: 'Confirmer Livraison',
+      recordCheckpointBtn: 'Position Coursier',
+      noStoreOrders: 'Aucune commande enregistrée pour cette boutique.',
     },
     adminDashboard: {
       title: 'Panneau de Contrôle Global',
@@ -1419,9 +2146,77 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       revenueShare: 'CA Mensuel',
       subscriptionPlan: 'Forfait',
     },
+    rilzVideos: {
+      pageTitle: 'Vidéos Éditoriales RILZ',
+      tabForYou: 'Pour Vous',
+      tabFollowing: 'Abonnements',
+      tabLatest: 'Récents',
+      muteAria: 'Couper le son',
+      unmuteAria: 'Activer le son',
+      playAria: 'Lire la silhouette',
+      pauseAria: 'Mettre en pause',
+      followBtn: 'Suivre',
+      followingBtn: 'Suivi',
+      shopLookBtn: 'Acheter ce Look',
+      prevReelAria: 'Vidéo précédente',
+      nextReelAria: 'Vidéo suivante',
+      likeAria: 'Aimer ce look',
+      commentAria: 'Commentaires',
+      saveBtn: 'Enregistrer',
+      savedBtn: 'Enregistré',
+      shareBtn: 'Partager',
+      linkCopiedNotice: 'Lien du look copié',
+      commentsTitle: 'Notes & Commentaires',
+      commentsEmpty: 'Soyez la première à partager votre avis sur cette pièce.',
+      commentPlaceholder: 'Ajouter une note de style...',
+      commentSendAria: 'Publier le commentaire',
+      commentErrorEmpty: 'Veuillez écrire un court commentaire avant de publier.',
+      commentErrorLong: 'Les commentaires sont limités à 240 caractères.',
+      closeCommentsAria: 'Fermer les commentaires',
+      emptyFollowingTitle: 'Vous ne suivez encore aucune maison',
+      emptyFollowingDesc: 'Suivez vos ateliers préférés dans Pour Vous pour retrouver leurs dernières créations ici.',
+      exploreForYouBtn: 'Découvrir Pour Vous',
+      visitAtelierAria: 'Visiter la boutique de l’atelier',
+      reelCounterLabel: 'Look {index} sur {total}',
+      addVideo: {
+        addVideoBtn: 'Ajouter une Vidéo',
+        addVideoAria: 'Publier une nouvelle vidéo RILZ pour votre boutique',
+        modalTitle: 'Publier un Reel Atelier',
+        modalSubtitle: 'Partagez un look vertical 9:16 lié directement à une pièce de votre boutique.',
+        storeBadgeLabel: 'Publication Boutique',
+        modeUploadLabel: 'Importer un Fichier',
+        modeUrlLabel: 'Lien Vidéo',
+        fileInputLabel: 'Choisir une vidéo MP4, WebM ou MOV',
+        fileSelectedLabel: 'Vidéo sélectionnée',
+        fileHint: 'Format vertical 9:16 recommandé · MP4, WebM ou MOV jusqu’à 25 Mo',
+        fileInvalidType: 'Veuillez sélectionner un fichier vidéo valide (MP4, WebM ou MOV).',
+        fileTooLarge: 'Le fichier vidéo ne doit pas dépasser 25 Mo.',
+        urlInputLabel: 'URL directe de la vidéo',
+        urlPlaceholder: 'https://exemple.com/defile-atelier.mp4',
+        selectProductLabel: 'Pièce Mise en Avant',
+        captionLabel: 'Légende Éditoriale',
+        captionPlaceholder: 'Décrivez la coupe, la matière ou le savoir-faire de la maison...',
+        hashtagsLabel: 'Hashtags (optionnel)',
+        hashtagsPlaceholder: '#Soie #AtelierParisien #RILZ',
+        previewTitle: 'Aperçu Cinéma 9:16',
+        previewEmpty: 'Importez une vidéo ou collez un lien direct pour prévisualiser.',
+        publishBtn: 'Publier la Vidéo',
+        cancelBtn: 'Annuler',
+        publishedNotice: 'Votre vidéo boutique est maintenant en ligne dans RILZ',
+        errors: {
+          unauthorized: 'Seules les propriétaires de boutique connectées peuvent publier des vidéos RILZ.',
+          missing_video: 'Veuillez importer un fichier vidéo ou saisir une URL vidéo.',
+          invalid_video_url: 'Veuillez saisir une URL http(s) valide ou importer un fichier.',
+          missing_caption: 'Veuillez rédiger une légende d’au moins 4 caractères.',
+          caption_too_long: 'La légende est limitée à 220 caractères.',
+          missing_product: 'Veuillez choisir une pièce de votre boutique.',
+        },
+      },
+    },
     common: {
       currency: '$',
       close: 'Fermer',
+      back: 'Retour',
       searchResultsFor: 'Résultats pour',
       noSearchResults: 'Aucun produit ou boutique trouvé.',
       storeLabel: 'Boutique',
@@ -1491,6 +2286,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     },
     bottomBar: {
       favorites: 'المفضلة',
+      rilz: 'ريلز',
       purchases: 'مشترياتي',
       account: 'حسابي',
     },
@@ -1859,6 +2655,98 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       statusPreparing: 'قيد التجهيز',
       statusShipped: 'تم الشحن',
       statusCompleted: 'تم التسليم',
+      confirmation: {
+        eyebrow: 'تأكيد طلب الأتيليه',
+        closeLabel: 'إغلاق بطاقة التأكيد',
+        orderDateLabel: 'تاريخ الطلب',
+        orderStatusLabel: 'حالة الطلب',
+        paymentStatusLabel: 'حالة الدفع',
+        colorLabel: 'اللون',
+        sizeLabel: 'المقاس',
+        qtyLabel: 'الكمية',
+        unitPriceLabel: 'سعر القطعة',
+        itemSubtotalLabel: 'المجموع الفرعي',
+        prevPieceAria: 'القطعة السابقة',
+        nextPieceAria: 'القطعة التالية',
+        detailsToggleShow: 'تفاصيل التوصيل والدفع',
+        detailsToggleHide: 'إخفاء التفاصيل',
+        trackOrderBtn: 'متابعة الطلب',
+        stylePieceBtn: 'نسّقي هذه القطعة',
+        returnAtelierBtn: 'العودة إلى الأتيليه',
+        swipeHint: 'اسحبي أو استخدمي الأسهم لاستعراض جميع القطع',
+      },
+      tracking: {
+        title: 'متابعة حالة الطلب',
+        viewDetailsBtn: 'متابعة الطلب',
+        hideDetailsBtn: 'إغلاق المتابعة',
+        trackingNumberLabel: 'مرجع التتبع',
+        estimatedDeliveryLabel: 'موعد التوصيل المتوقع',
+        pendingDispatchNote: 'ستظهر بيانات الشحن والتتبع فور شحن الطلب من الأتيليه.',
+        itemsHeading: 'القطع المختارة',
+        floatingButtonAria: 'فتح خريطة تتبع طلب RILZ الذكي',
+        floatingButtonTitle: 'تتبع الطلب النشط',
+        activeOrdersLabel: 'الطلبات النشطة',
+        selectOrderLabel: 'اختاري الطلب',
+        openInteractiveMapBtn: 'فتح الخريطة التفاعلية',
+        closeTrackingAria: 'إغلاق نافذة التتبع',
+        stage1Title: 'تم القبول من المتجر',
+        stage2Title: 'توصيل المنتج',
+        stage3Title: 'وصل الطلب',
+        awaitingAcceptanceLabel: 'تم تأكيد الطلب · بانتظار قبول المتجر',
+        needleAriaLabel: 'مؤشر إبرة الخياطة لمرحلة الطلب',
+        mapTitle: 'مسار التوصيل من الأتيليه',
+        storeMarkerLabel: 'موقع المتجر',
+        homeMarkerLabel: 'وجهة العميلة',
+        courierMarkerLabel: 'مندوب RILZ',
+        zoomInAria: 'تكبير الخريطة',
+        zoomOutAria: 'تصغير الخريطة',
+        resetViewAria: 'إعادة ضبط العرض',
+        liveLocationUnavailable: 'الموقع المباشر للمندوب غير متاح حالياً، وتظهر بيانات الحالة والمسار المؤكدة.',
+        deliveredBanner: 'تم تسليم طلبكِ بنجاح من RILZ. يمكنكِ مراجعة السجل الكامل في المشتريات السابقة.',
+        timelineHeading: 'سجل مراحل التوصيل المؤكد',
+        timestampPending: 'بانتظار التحديث',
+        activeDeliveryBadge: 'قيد التوصيل',
+        invoiceSummaryTitle: 'ملخص الفاتورة النهائية',
+        completeOrderBtn: 'إكمال الطلب',
+        completeOrderConfirmTitle: 'تأكيد إكمال الطلب؟',
+        completeOrderConfirmDesc: 'تأكيد إكمال الطلب يعني استلامه بالكامل ولا يمكن التراجع عنه.',
+        completeOrderConfirmAction: 'تأكيد الإكمال',
+        completeOrderCancelAction: 'إبقاء الطلب نشطاً',
+        completeOrderSuccessToast: 'تم إكمال الطلب وحفظه في المشتريات السابقة.',
+      },
+      discounts: 'الخصومات',
+      deliveryFee: 'رسوم التوصيل',
+      taxesAndFees: 'الضرائب والرسوم الإضافية',
+      deliveryMethodLabel: 'خيار التوصيل',
+      standardDeliveryOption: 'توصيل الأتيليه القياسي',
+      expressDeliveryOption: 'توصيل سريع ($28)',
+      deliveryFeePendingAddress: 'أدخلي عنوان توصيل صالحاً لحساب الرسوم',
+      editorialSubtitle: 'مختاراتكِ الأنيقة قبل إتمام الطلب من الأتيليه',
+      orderSummaryTitle: 'ملخص الطلب',
+      unitPriceLabel: 'سعر القطعة',
+      quantityLabel: 'الكمية',
+      lineSubtotalLabel: 'المجموع',
+      decreaseQtyAria: 'تقليل الكمية',
+      increaseQtyAria: 'زيادة الكمية',
+      removeItemAria: 'إزالة القطعة من الحقيبة',
+      maxStockReached: 'تم بلوغ الحد الأقصى المتوفر في الأتيليه',
+      saveToFavorites: 'حفظ في المفضلة',
+      atelierCareNote:
+        'تُحضّر قطعتكِ بعناية وتُقدّم داخل حقيبة قماشية حريرية حافظة.',
+      shippingThresholdHint: 'شحن قياسي مجاني للطلبات من $250',
+      editAddressAria: 'تعديل عنوان التوصيل',
+      saveAddressBtn: 'حفظ',
+      cancelAddressBtn: 'إلغاء',
+      giftWrappingLabel: 'تغليف كهدية مع بطاقة إهداء',
+      giftNoteLabel: 'رسالة بطاقة الإهداء',
+      giftNotePlaceholder: 'اكتبي رسالة أنيقة تُرفق مع الهدية...',
+      giftWrappingIncludedTag: 'تغليف هدية',
+      confirmingPurchase: 'جارٍ تأكيد الطلب...',
+      masaCheckoutSuggestion: 'هل ترغبين بوشاح أو حقيبة تناسب إطلالتكِ؟ اسألي masa قبل إتمام الشراء.',
+      deleteBinAria: 'سلة الإزالة — اضغطي على أيقونة السلة بجانب أي قطعة لإزالتها',
+      deleteBinIdleHint: 'اضغطي على أيقونة السلة بجانب أي قطعة لإزالتها من الحقيبة.',
+      deleteFailedNotice: 'تعذرت إزالة هذه القطعة حالياً. يرجى المحاولة مرة أخرى.',
+      browseCollectionsBtn: 'استكشاف المجموعات',
     },
     productModal: {
       selectColor: 'اللون',
@@ -1877,6 +2765,105 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       tryOnBtn: 'تشغيل المحاكاة الذكية',
       tryOnActive: 'المحاكاة نشطة',
       smartSizeLabel: 'دليل المقاس الذكي: مقاس مطابق للمعايير القياسية.',
+      availability: {
+        noticeTitle: 'هذه القطعة بانتظار عودتها إلى الأتيليه',
+        combinationUnavailableMsg:
+          'هذه القطعة باللون {color} ومقاس {size} غير متوفرة حالياً. يمكنكِ طلب إشعار فور توفرها أو استكشاف الخيارات المتاحة.',
+        colorUnavailableMsg:
+          'اللون {color} من هذه القطعة غير متوفر حالياً بأي مقاس. يمكنكِ طلب إشعار فور توفره أو استكشاف الدرجات المتاحة.',
+        sizeUnavailableMsg:
+          'مقاس {size} من هذه القطعة غير متوفر حالياً. يمكنكِ طلب إشعار فور توفره أو استكشاف المقاسات والألوان المتاحة.',
+        productOutOfStockMsg:
+          'جميع خيارات هذه القطعة بانتظار عودتها إلى الأتيليه حالياً. يمكنكِ طلب إشعار فور توفرها أو استعراض قطع مشابهة.',
+        masaPromptLine:
+          'نفد مقاس {size} بهذا اللون حالياً. هل ترغبين بتنبيهك فور توفره، أم تقترح لكِ masa قطعة بقصة مشابهة؟',
+        masaPromptProductOutLine:
+          'هذه القطعة غير متوفرة حالياً. هل ترغبين بتنبيهك فور توفرها، أم تقترح لكِ masa قطعة بقصة مشابهة؟',
+        masaHelperLine:
+          'لم تجدي مقاسكِ؟ يمكنني مساعدتكِ في العثور على قطعة مشابهة.',
+        notifyBtn: 'أعلمني عند التوفر',
+        notifySavedBtn: 'تم حفظ التنبيه',
+        notifySuccessMsg: 'تم تسجيل طلبكِ. سنخبركِ فور توفر القطعة.',
+        notifyDuplicateMsg: 'تم تسجيل طلب تنبيه مسبقاً لهذا اللون والمقاس.',
+        notifyLocalNote:
+          'تم الحفظ محلياً على هذا الجهاز؛ إرسال البريد الإلكتروني التلقائي يتطلب ربط الخادم.',
+        notifyEmailPlaceholder: 'name@example.com',
+        notifyEmailLabel: 'البريد الإلكتروني للتنبيه',
+        notifySubmitEmailBtn: 'حفظ التنبيه',
+        notifyInvalidEmail: 'يرجى إدخال بريد إلكتروني صحيح.',
+        notifySignInPrompt: 'أو سجلي الدخول إلى حسابكِ',
+        exploreOptionsBtn: 'استكشفي الخيارات المتاحة',
+        availableSizesForShade: 'المقاسات المتوفرة بلون {color}',
+        availableShadesForSize: 'الألوان المتوفرة لمقاس {size}',
+        availableCombinationsLabel: 'الخيارات المتوفرة حالياً في الأتيليه',
+        noAlternativeVariants: 'لا تتوفر مقاسات أو ألوان أخرى من هذه القطعة حالياً.',
+        suggestSimilarBtn: 'اقتراح قطعة مشابهة ✨',
+        masaHeader: 'ترشيحات masa',
+        similarIntro: 'قطع متوفرة حالياً في الأتيليه بمقاس {size}:',
+        similarEmpty: 'لا توجد قطع أخرى متوفرة حالياً بمقاس {size} في هذا القسم.',
+        similarSizeTag: 'متوفر · {size}',
+        viewPieceBtn: 'عرض القطعة',
+        unavailableOptionHint: 'غير متوفر حالياً',
+        unavailableOptionShadeOnlyHint: 'غير متوفر بهذا اللون',
+        unavailableCtaLabel: 'غير متوفرة حالياً',
+        outOfStockBadge: 'بانتظار العودة للأتيليه',
+      },
+      smartFit: {
+        triggerBtn: 'MASA — الأفضل لي',
+        triggerSubtitle: 'توصية مخصصة حسب قياساتكِ وقصّة القطعة',
+        panelTitle: 'مستشارة المقاس الذكي من MASA',
+        closePanelAria: 'إغلاق مستشارة المقاس',
+        savedRecognitionTitle: 'تتذكر MASA تفضيلات مقاسكِ.',
+        savedRecognitionSubtitle: 'تُحسب التوصية وفق قياساتكِ المحفوظة وتفاصيل قصّة هذه القطعة.',
+        privacyBannerTitle: 'توصية مصممة لقوامكِ',
+        privacyBannerDesc: 'تساعد قياساتكِ MASA على التفريق بدقة بين الفساتين المحددة والعبايات الواسعة والمعاطف المفصلة.',
+        privacyNoteLine: 'تبقى قياساتكِ محفوظة بخصوصية تامة في حسابكِ ولا تُشارك مع المتاجر أو تفاصيل الطلبات.',
+        consentCheckboxLabel: 'حفظ قياساتي في ملفي الشخصي لاستخدامها في القطع القادمة',
+        editMeasurementsBtn: 'تعديل',
+        deleteMeasurementsBtn: 'حذف القياسات المحفوظة',
+        deletedNotice: 'تم حذف قياساتكِ المحفوظة بنجاح.',
+        calculateBtn: 'اكتشفي مقاسكِ الأنسب',
+        updateRecBtn: 'تحديث التوصية',
+        cancelEditBtn: 'إلغاء',
+        heightLabel: 'الطول',
+        feetLabel: 'قدم',
+        inchesLabel: 'بوصة',
+        weightLabel: 'الوزن',
+        usualSizeLabel: 'المقاس المعتاد',
+        preferredFitLabel: 'القصّة المفضلة',
+        fitFitted: 'محددة',
+        fitRegular: 'متوازنة',
+        fitLoose: 'واسعة',
+        optionalDetailsToggle: 'قياسات اختيارية أدق ومعايرة العلامات المعتادة',
+        bustLabel: 'محيط الصدر',
+        waistLabel: 'محيط الخصر',
+        hipLabel: 'محيط الورك',
+        referenceBrandLabel: 'علامة معتادة',
+        referenceBrandNone: 'غير محدد',
+        referenceBrandSizeLabel: 'مقاسكِ فيها',
+        quickIndicatorPrefix: 'توصية MASA:',
+        quickIndicatorHighlightLabel: 'ترشيح MASA الأنسب',
+        resultEyebrow: 'توصيتي لكِ:',
+        matchScoreLabel: 'نسبة التطابق',
+        sizeLabel: 'المقاس',
+        selectThisSizeBtn: 'اختاري هذا المقاس',
+        sizeSelectedConfirm: 'تم تحديد مقاس {size} لهذه القطعة',
+        moreFittedLabel: 'أكثر تحديداً',
+        moreRelaxedLabel: 'أوسع قليلاً',
+        unavailableShort: 'غير متوفر',
+        measuredPrecisionBadge: 'وفق جدول المتجر الفعلي',
+        estimatedPrecisionBadge: 'تقدير تناسبي',
+        qaSectionTitle: 'اسألي MASA عن مقاس هذه القطعة',
+        qaInputPlaceholder: 'اسألي عن راحة الخصر، تمدد القماش، أو المقارنة بين مقاسين...',
+        qaSendAria: 'إرسال السؤال إلى MASA',
+        qaQuickQuestions: [
+          'هل هو مريح عند الخصر؟',
+          'هل يتمدد هذا القماش؟',
+          'هل أختار مقاساً أوسع؟',
+        ],
+        qaGreetingNote: 'الإجابات مستندة حصرياً إلى جدول قياسات القطعة ومرونة قماشها الفعلية.',
+        feetInchesError: 'يرجى إدخال قيمة صحيحة للقدم (4–7) والبوصة (0–11).',
+      },
     },
     ownerDashboard: {
       title: 'لوحة متجري',
@@ -1888,7 +2875,13 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       manageProducts: 'بضائع متجري',
       recentStoreOrders: 'أحدث طلبات المتجر',
       createNewStoreCta: 'إنشاء متجر إضافي',
+      addRilzVideoCta: 'إضافة فيديو ريلز',
       stockLabel: 'المتوفر',
+      acceptOrderBtn: 'قبول الطلب',
+      dispatchOrderBtn: 'بدء التوصيل',
+      deliverOrderBtn: 'تأكيد التسليم',
+      recordCheckpointBtn: 'تحديث موقع المندوب',
+      noStoreOrders: 'لا توجد طلبات مسجلة لهذا المتجر حالياً.',
     },
     adminDashboard: {
       title: 'لوحة تحكم الإدارة العامة',
@@ -1904,9 +2897,77 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       revenueShare: 'المبيعات الشهرية',
       subscriptionPlan: 'الباقة',
     },
+    rilzVideos: {
+      pageTitle: 'فيديوهات ريلز للأزياء',
+      tabForYou: 'لكِ',
+      tabFollowing: 'المتابَعون',
+      tabLatest: 'الأحدث',
+      muteAria: 'كتم الصوت',
+      unmuteAria: 'تشغيل الصوت',
+      playAria: 'تشغيل العرض',
+      pauseAria: 'إيقاف مؤقت',
+      followBtn: 'متابعة',
+      followingBtn: 'متابَع',
+      shopLookBtn: 'تسوقي هذه الإطلالة',
+      prevReelAria: 'الإطلالة السابقة',
+      nextReelAria: 'الإطلالة التالية',
+      likeAria: 'إعجاب بالإطلالة',
+      commentAria: 'التعليقات',
+      saveBtn: 'حفظ',
+      savedBtn: 'محفوظ',
+      shareBtn: 'مشاركة',
+      linkCopiedNotice: 'تم نسخ رابط الإطلالة',
+      commentsTitle: 'ملاحظات وتعليقات الأتيليه',
+      commentsEmpty: 'كوني أول من يشارك رأيه في هذه الإطلالة.',
+      commentPlaceholder: 'أضيفي تعليقاً أو رأياً...',
+      commentSendAria: 'إرسال التعليق',
+      commentErrorEmpty: 'يرجى كتابة تعليق قصير قبل الإرسال.',
+      commentErrorLong: 'الحد الأقصى للتعليق هو ٢٤٠ حرفاً.',
+      closeCommentsAria: 'إغلاق التعليقات',
+      emptyFollowingTitle: 'لا تتابعين أي دار أزياء حالياً',
+      emptyFollowingDesc: 'تابعي دور الأزياء المفضلة لديكِ من تبويب «لكِ» لتظهر إطلالاتها هنا.',
+      exploreForYouBtn: 'استكشفي «لكِ»',
+      visitAtelierAria: 'زيارة واجهة الدار',
+      reelCounterLabel: 'إطلالة {index} من {total}',
+      addVideo: {
+        addVideoBtn: 'إضافة فيديو',
+        addVideoAria: 'نشر فيديو ريلز جديد لمتجركِ',
+        modalTitle: 'نشر فيديو أتيليه جديد',
+        modalSubtitle: 'شاركي مقطع عرض عمودي 9:16 مرتبطاً مباشرة بقطعة من متجركِ.',
+        storeBadgeLabel: 'النشر باسم المتجر',
+        modeUploadLabel: 'رفع ملف فيديو',
+        modeUrlLabel: 'رابط فيديو',
+        fileInputLabel: 'اختاري ملف MP4 أو WebM أو MOV',
+        fileSelectedLabel: 'المقطع المختار',
+        fileHint: 'يُفضل مقطع عمودي 9:16 · MP4 أو WebM أو MOV حتى 25 ميجابايت',
+        fileInvalidType: 'يرجى اختيار ملف فيديو صالح (MP4 أو WebM أو MOV).',
+        fileTooLarge: 'يجب ألا يتجاوز حجم ملف الفيديو 25 ميجابايت.',
+        urlInputLabel: 'رابط الفيديو المباشر',
+        urlPlaceholder: 'https://example.com/atelier-lookbook.mp4',
+        selectProductLabel: 'القطعة المرتبطة بالعرض',
+        captionLabel: 'وصف الإطلالة',
+        captionPlaceholder: 'صفي قصة التصميم والخامة وتفاصيل الأتيليه...',
+        hashtagsLabel: 'الوسوم (اختياري)',
+        hashtagsPlaceholder: '#أزياء_فاخرة #حرير #RILZ',
+        previewTitle: 'معاينة العرض 9:16',
+        previewEmpty: 'ارفعي ملف فيديو أو ألصقي رابط فيديو مباشر للمعاينة.',
+        publishBtn: 'نشر الفيديو',
+        cancelBtn: 'إلغاء',
+        publishedNotice: 'تم نشر فيديو متجركِ الآن في ريلز RILZ',
+        errors: {
+          unauthorized: 'يمكن لصاحبات المتاجر المسجلات فقط نشر فيديوهات RILZ.',
+          missing_video: 'يرجى رفع ملف فيديو أو إدخال رابط فيديو صالح.',
+          invalid_video_url: 'يرجى إدخال رابط http(s) صالح أو رفع ملف فيديو.',
+          missing_caption: 'يرجى كتابة وصف لا يقل عن 4 أحرف.',
+          caption_too_long: 'يجب ألا يتجاوز الوصف 220 حرفاً.',
+          missing_product: 'يرجى اختيار قطعة من متجركِ لربطها بالفيديو.',
+        },
+      },
+    },
     common: {
       currency: '$',
       close: 'إغلاق',
+      back: 'رجوع',
       searchResultsFor: 'نتائج البحث عن',
       noSearchResults: 'لا توجد منتجات أو متاجر مطابقة.',
       storeLabel: 'المتجر',

@@ -4,6 +4,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Film, Pause, Play, Upload } from 'lucide-react';
 import type { AboutVideos, Language } from '@/lib/types';
 import type { Translations } from '@/lib/i18n';
+import {
+  AtelierInteractiveCard,
+  AtelierReveal,
+  AtelierStaggerGrid,
+  AtelierStaggerItem,
+} from './AtelierMotion';
+import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 
 interface AboutSectionProps {
   t: Translations;
@@ -107,119 +115,125 @@ export function AboutSection({
 
   return (
     <section className="space-y-6">
-      <div className="rounded-[34px] bg-[var(--color-surface)] border border-[var(--color-border)] p-6 sm:p-10 shadow-[var(--shadow-sm)] space-y-6">
-        <div className="max-w-3xl space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-text-accent)]">
-            {t.about.eyebrow}
-          </p>
-          <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[var(--color-text-primary)] leading-tight">
-            {t.about.title}
-          </h1>
-          <p className="text-base leading-relaxed text-[var(--color-text-secondary)]">
-            {t.about.lead}
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-          {t.about.pillars.map((pillar) => (
-            <div
-              key={pillar.title}
-              className="rounded-[26px] bg-[var(--color-background-secondary)] border border-[var(--color-border)] p-5 space-y-2"
-            >
-              <h2 className="font-display text-xl font-semibold text-[var(--color-text-primary)]">
-                {pillar.title}
-              </h2>
-              <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
-                {pillar.desc}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Language-Synced About Us Video Section */}
-      <div className="rounded-[34px] bg-[var(--color-surface)] border border-[var(--color-border)] p-6 sm:p-8 shadow-[var(--shadow-sm)] space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--color-text-primary)] flex items-center gap-2">
-              <Film className="w-6 h-6 text-[var(--color-text-accent)]" />
-              {t.about.videoTitle}
-            </h2>
-            <p className="text-sm text-[var(--color-text-secondary)] mt-1">
-              {t.about.videoSubtitle}
+      <AtelierReveal>
+        <div className="rounded-[34px] bg-[var(--color-surface)] border border-[var(--color-border)] p-6 sm:p-10 shadow-[var(--shadow-sm)] space-y-6">
+          <div className="max-w-3xl space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-text-accent)]">
+              {t.about.eyebrow}
+            </p>
+            <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[var(--color-text-primary)] leading-tight">
+              {t.about.title}
+            </h1>
+            <p className="text-base leading-relaxed text-[var(--color-text-secondary)]">
+              {t.about.lead}
             </p>
           </div>
-          <span className="self-start rounded-full bg-[var(--color-selected)] text-[var(--color-ink-on-pink)] px-4 py-1.5 text-xs font-semibold whitespace-nowrap">
-            {t.about.activeVideoLang} {langLabels[language]}
-          </span>
-        </div>
 
-        {/* Active Video Stage */}
-        <div className="relative aspect-video w-full rounded-[28px] overflow-hidden border border-[var(--color-border)] bg-[var(--color-background-secondary)]">
-          {activeCustomVideoUrl ? (
-            <video
-              key={activeCustomVideoUrl}
-              src={activeCustomVideoUrl}
-              controls
-              playsInline
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <>
-              <canvas
-                ref={canvasRef}
-                width={960}
-                height={540}
+          <AtelierStaggerGrid className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+            {t.about.pillars.map((pillar, index) => (
+              <AtelierStaggerItem key={pillar.title} index={index}>
+                <AtelierInteractiveCard className="rounded-[26px] h-full">
+                  <Card className="h-full gap-2 rounded-[26px] bg-[var(--color-background-secondary)] border border-[var(--color-border)] p-5 shadow-none">
+                    <h2 className="font-display text-xl font-semibold text-[var(--color-text-primary)]">
+                      {pillar.title}
+                    </h2>
+                    <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
+                      {pillar.desc}
+                    </p>
+                  </Card>
+                </AtelierInteractiveCard>
+              </AtelierStaggerItem>
+            ))}
+          </AtelierStaggerGrid>
+        </div>
+      </AtelierReveal>
+
+      {/* Language-Synced About Us Video Section */}
+      <AtelierReveal delayIndex={1}>
+        <div className="rounded-[34px] bg-[var(--color-surface)] border border-[var(--color-border)] p-6 sm:p-8 shadow-[var(--shadow-sm)] space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--color-text-primary)] flex items-center gap-2">
+                <Film className="w-6 h-6 text-[var(--color-text-accent)]" />
+                {t.about.videoTitle}
+              </h2>
+              <p className="text-sm text-[var(--color-text-secondary)] mt-1">
+                {t.about.videoSubtitle}
+              </p>
+            </div>
+            <span className="self-start rounded-full bg-[var(--color-selected)] text-[var(--color-ink-on-pink)] px-4 py-1.5 text-xs font-semibold whitespace-nowrap">
+              {t.about.activeVideoLang} {langLabels[language]}
+            </span>
+          </div>
+
+          {/* Active Video Stage */}
+          <div className="relative aspect-video w-full rounded-[28px] overflow-hidden border border-[var(--color-border)] bg-[var(--color-background-secondary)]">
+            {activeCustomVideoUrl ? (
+              <video
+                key={activeCustomVideoUrl}
+                src={activeCustomVideoUrl}
+                controls
+                playsInline
                 className="w-full h-full object-cover"
               />
-              <button
-                type="button"
-                onClick={() => setIsPlaying((p) => !p)}
-                className="absolute bottom-4 start-4 inline-flex items-center gap-2 rounded-full bg-[var(--color-surface)]/95 text-[var(--color-text-primary)] px-4 py-2 text-xs font-semibold shadow-[var(--shadow-md)] hover:bg-[var(--color-selected)] hover:text-[var(--color-ink-on-pink)] transition-colors"
-              >
-                {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                {isPlaying ? t.about.pauseShowcase : t.about.playShowcase}
-              </button>
-            </>
-          )}
-        </div>
-
-        {/* Upload 3 Language Videos (EN, FR, AR) */}
-        <div className="rounded-[26px] bg-[var(--color-background-secondary)] border border-[var(--color-border)] p-4 sm:p-5 space-y-3">
-          <p className="text-xs font-semibold text-[var(--color-text-secondary)]">
-            {t.about.uploadHint}
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            {(['en', 'fr', 'ar'] as Language[]).map((langCode) => {
-              const hasCustom = Boolean(videos[langCode]);
-              return (
-                <label
-                  key={langCode}
-                  className={`flex items-center justify-between gap-2 rounded-full border px-4 py-2.5 text-xs font-semibold cursor-pointer transition-colors ${
-                    language === langCode
-                      ? 'bg-[var(--color-selected)] text-[var(--color-ink-on-pink)] border-transparent'
-                      : 'bg-[var(--color-surface)] text-[var(--color-text-primary)] border-[var(--color-border)] hover:bg-[var(--color-brand-primary-soft)]'
-                  }`}
+            ) : (
+              <>
+                <canvas
+                  ref={canvasRef}
+                  width={960}
+                  height={540}
+                  className="w-full h-full object-cover"
+                />
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => setIsPlaying((p) => !p)}
+                  className="absolute bottom-4 start-4 h-9 px-4 text-xs font-semibold shadow-[var(--shadow-md)] bg-[var(--color-surface)]/95 hover:bg-[var(--color-selected)] hover:text-[var(--color-ink-on-pink)]"
                 >
-                  <span className="flex items-center gap-2 truncate">
-                    <Upload className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate">
-                      {langLabels[langCode]} ·{' '}
-                      {hasCustom ? t.about.uploadedCustom : t.about.uploadLabel}
+                  {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                  {isPlaying ? t.about.pauseShowcase : t.about.playShowcase}
+                </Button>
+              </>
+            )}
+          </div>
+
+          {/* Upload 3 Language Videos (EN, FR, AR) */}
+          <div className="rounded-[26px] bg-[var(--color-background-secondary)] border border-[var(--color-border)] p-4 sm:p-5 space-y-3">
+            <p className="text-xs font-semibold text-[var(--color-text-secondary)]">
+              {t.about.uploadHint}
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              {(['en', 'fr', 'ar'] as Language[]).map((langCode) => {
+                const hasCustom = Boolean(videos[langCode]);
+                return (
+                  <label
+                    key={langCode}
+                    className={`flex items-center justify-between gap-2 rounded-full border px-4 py-2.5 text-xs font-semibold cursor-pointer transition-all hover:-translate-y-0.5 ${
+                      language === langCode
+                        ? 'bg-[var(--color-selected)] text-[var(--color-ink-on-pink)] border-transparent shadow-xs'
+                        : 'bg-[var(--color-surface)] text-[var(--color-text-primary)] border-[var(--color-border)] hover:bg-[var(--color-brand-primary-soft)]'
+                    }`}
+                  >
+                    <span className="flex items-center gap-2 truncate">
+                      <Upload className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">
+                        {langLabels[langCode]} ·{' '}
+                        {hasCustom ? t.about.uploadedCustom : t.about.uploadLabel}
+                      </span>
                     </span>
-                  </span>
-                  <input
-                    type="file"
-                    accept="video/*"
-                    onChange={(e) => handleFileChange(langCode, e)}
-                    className="sr-only"
-                  />
-                </label>
-              );
-            })}
+                    <input
+                      type="file"
+                      accept="video/*"
+                      onChange={(e) => handleFileChange(langCode, e)}
+                      className="sr-only"
+                    />
+                  </label>
+                );
+              })}
+            </div>
           </div>
         </div>
-      </div>
+      </AtelierReveal>
     </section>
   );
 }

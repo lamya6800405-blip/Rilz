@@ -1291,6 +1291,11 @@ export function getContextualWhisper(
       fr: 'Vos coups de cœur réunis au même endroit.',
       ar: 'قائمة قطعكِ المفضلة جاهزة في أي وقت.',
     },
+    rilz: {
+      en: 'Watch atelier looks in motion and tap Shop This Look anytime.',
+      fr: 'Découvrez les silhouettes en mouvement et achetez le look en un geste.',
+      ar: 'شاهدي إطلالات الأتيليه وتسوقي أي قطعة أعجبتكِ مباشرة.',
+    },
     purchases: {
       en: 'Review your bag or track recent RILZ deliveries.',
       fr: 'Vérifiez votre panier ou suivez vos commandes.',

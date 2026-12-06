@@ -1,16 +1,20 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import Image from 'next/image';
 import { AnimatePresence, motion } from 'motion/react';
 import { Compass, Minimize2, Send, Sparkles, X } from 'lucide-react';
-import type { AssistantConfig, GuidanceFlowId, Language } from '@/lib/types';
+import type { AssistantConfig, GuidanceFlowId, Language, Product } from '@/lib/types';
 import type { Translations } from '@/lib/i18n';
+import { PRODUCT_IMAGES } from '@/lib/media';
+import type { StylingRecommendationItem } from '@/lib/order-confirmation';
 
 export interface CompanionChatMessage {
   id: string;
   sender: 'assistant' | 'user';
   text: string;
   guidanceFlowId?: GuidanceFlowId | null;
+  recommendations?: StylingRecommendationItem[];
 }
 
 interface AssistantChatPanelProps {
@@ -23,6 +27,7 @@ interface AssistantChatPanelProps {
   reducedMotion: boolean;
   onSendMessage: (text: string) => void;
   onStartGuidance: (flowId: GuidanceFlowId) => void;
+  onSelectProduct?: (product: Product) => void;
   onTypingChange: (typing: boolean) => void;
   onMinimize: () => void;
   onClose: () => void;
@@ -38,6 +43,7 @@ export function AssistantChatPanel({
   reducedMotion,
   onSendMessage,
   onStartGuidance,
+  onSelectProduct,
   onTypingChange,
   onMinimize,
   onClose,
@@ -199,6 +205,58 @@ export function AssistantChatPanel({
                   >
                     {m.text}
                   </div>
+                  {m.recommendations && m.recommendations.length > 0 && (
+                    <div
+                      data-testid="assistant-styling-recommendations"
+                      className="space-y-2 pt-1"
+                    >
+                      {m.recommendations.map((rec) => (
+                        <button
+                          key={rec.product.id}
+                          type="button"
+                          onClick={() => onSelectProduct?.(rec.product)}
+                          data-testid={`assistant-styling-rec-${rec.product.id}`}
+                          className="w-full flex items-center gap-3 rounded-[18px] bg-[var(--color-surface)] hover:bg-[var(--color-hover)] border border-[var(--color-border)] p-2.5 text-start transition-colors cursor-pointer"
+                        >
+                          <div className="relative w-12 h-14 rounded-[12px] overflow-hidden shrink-0 bg-[var(--color-background-secondary)]">
+                            {rec.product.customImageUrl ? (
+                              /* eslint-disable-next-line @next/next/no-img-element */
+                              <img
+                                src={rec.product.customImageUrl}
+                                alt={rec.product.name[language]}
+                                className="w-full h-full object-cover"
+                                referrerPolicy="no-referrer"
+                              />
+                            ) : (
+                              <Image
+                                src={PRODUCT_IMAGES[rec.product.imageKey]}
+                                alt={rec.product.name[language]}
+                                fill
+                                sizes="48px"
+                                className="object-cover"
+                                referrerPolicy="no-referrer"
+                              />
+                            )}
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-[10px] uppercase tracking-[0.08em] text-[var(--color-text-muted)] truncate">
+                              {rec.product.storeName}
+                            </p>
+                            <p className="font-display text-sm font-semibold text-[var(--color-text-primary)] truncate">
+                              {rec.product.name[language]}
+                            </p>
+                            <p className="text-[11px] text-[var(--color-text-secondary)] truncate">
+                              {rec.reason[language]}
+                            </p>
+                          </div>
+                          <span className="text-xs font-bold tabular-nums text-[var(--color-text-accent)] shrink-0">
+                            {t.common.currency}
+                            {rec.product.price}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   {m.guidanceFlowId && (
                     <button
                       type="button"
