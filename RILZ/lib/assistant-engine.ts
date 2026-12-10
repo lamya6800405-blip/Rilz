@@ -1419,3 +1419,270 @@ export function generateLocalAssistantReply(params: {
         : `I'm ${assistantName}, here with you on ${activeView}. Try asking "How do I create a store?", "How do I filter dresses?", or ask me for an evening outfit recommendation!`,
   };
 }
+
+export type SpiralActivationPhase = 'idle' | 'react' | 'spiraling' | 'settling';
+
+export interface SpiralTrajectory {
+  id: string;
+  startX: number;
+  startY: number;
+  startScale: number;
+  endX: number;
+  endY: number;
+  endScale: number;
+  centerWayX: number;
+  centerWayY: number;
+  spiralRadiusX: number;
+  spiralRadiusY: number;
+  spiralTurns: number;
+  totalYawRad: number;
+  reactMs: number;
+  spiralMs: number;
+  settleMs: number;
+  totalMs: number;
+  panelRevealProgress: number;
+  reducedMotion: boolean;
+  startedAt: number;
+  viewportWidth: number;
+  viewportHeight: number;
+  companionBaseSize: number;
+}
+
+export interface SpiralSample {
+  done: boolean;
+  phase: SpiralActivationPhase;
+  shouldOpenPanel: boolean;
+  progress: number;
+  x: number;
+  y: number;
+  scale: number;
+  yawRad: number;
+  bankZRad: number;
+  elevationY: number;
+  auraOpacity: number;
+  swirlProgress: number;
+}
+
+function easeInOutCubic(t: number): number {
+  const u = clamp(t, 0, 1);
+  return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+}
+
+function easeOutCubic(t: number): number {
+  const u = clamp(t, 0, 1);
+  return 1 - Math.pow(1 - u, 3);
+}
+
+function easeInOutQuint(t: number): number {
+  const u = clamp(t, 0, 1);
+  return u < 0.5 ? 16 * u * u * u * u * u : 1 - Math.pow(-2 * u + 2, 5) / 2;
+}
+
+/**
+ * Builds a responsive, viewport-aware 3D spiral activation trajectory from MASA's
+ * current screen pose into her centered assistant interface showcase spot.
+ */
+export function createSpiralActivationTrajectory(params: {
+  id: string;
+  startX: number;
+  startY: number;
+  startScale: number;
+  viewportWidth: number;
+  viewportHeight: number;
+  isRtl: boolean;
+  companionBaseSize: number;
+  reducedMotion: boolean;
+  startedAt: number;
+}): SpiralTrajectory {
+  const {
+    id,
+    startX,
+    startY,
+    startScale,
+    viewportWidth,
+    viewportHeight,
+    isRtl,
+    companionBaseSize,
+    reducedMotion,
+    startedAt,
+  } = params;
+
+  const endPose = computeCompanionTarget({
+    mode: 'chat',
+    minimized: false,
+    viewportWidth,
+    viewportHeight,
+    isRtl,
+    scrollY: 0,
+    scrollDirection: 'none',
+    companionBaseSize,
+  });
+
+  const endW = companionBaseSize * endPose.scale;
+  const endH = endW * 1.22;
+
+  // Sweep gracefully through the middle of the viewport before settling above the centered panel
+  const midTargetX = clamp(
+    Math.round(viewportWidth / 2 - endW / 2),
+    12,
+    Math.max(12, viewportWidth - endW - 12)
+  );
+  const midTargetY = clamp(
+    Math.round(viewportHeight * 0.42 - endH / 2),
+    24,
+    Math.max(24, viewportHeight - endH - 48)
+  );
+
+  const spiralTurns = reducedMotion ? 0 : 2;
+  const totalYawRad = reducedMotion ? 0 : (isRtl ? -1 : 1) * Math.PI * 2 * spiralTurns;
+
+  const reactMs = reducedMotion ? 40 : 120;
+  const spiralMs = reducedMotion ? 180 : 680;
+  const settleMs = reducedMotion ? 40 : 180;
+
+  return {
+    id,
+    startX,
+    startY,
+    startScale,
+    endX: endPose.x,
+    endY: endPose.y,
+    endScale: endPose.scale,
+    centerWayX: Math.round((startX + midTargetX * 1.6 + endPose.x) / 3.6),
+    centerWayY: Math.round((startY + midTargetY * 1.8 + endPose.y) / 3.8),
+    spiralRadiusX: reducedMotion ? 0 : clamp(viewportWidth * 0.065, 24, 68),
+    spiralRadiusY: reducedMotion ? 0 : clamp(viewportHeight * 0.045, 16, 42),
+    spiralTurns,
+    totalYawRad,
+    reactMs,
+    spiralMs,
+    settleMs,
+    totalMs: reactMs + spiralMs + settleMs,
+    panelRevealProgress: reducedMotion ? 0.65 : 0.78,
+    reducedMotion,
+    startedAt,
+    viewportWidth,
+    viewportHeight,
+    companionBaseSize,
+  };
+}
+
+/**
+ * Samples the 3D spiral activation state at `nowMs`.
+ * Keeps character scale smooth and uniform (no stretch/distortion).
+ */
+export function sampleSpiralTrajectory(traj: SpiralTrajectory, nowMs: number): SpiralSample {
+  const elapsed = Math.max(0, nowMs - traj.startedAt);
+  const { reactMs, spiralMs, settleMs, totalMs } = traj;
+
+  if (elapsed >= totalMs) {
+    return {
+      done: true,
+      phase: 'idle',
+      shouldOpenPanel: true,
+      progress: 1,
+      x: traj.endX,
+      y: traj.endY,
+      scale: traj.endScale,
+      yawRad: 0,
+      bankZRad: 0,
+      elevationY: 0,
+      auraOpacity: 0,
+      swirlProgress: 1,
+    };
+  }
+
+  const totalProgress = clamp(elapsed / totalMs, 0, 1);
+
+  // Step 1: Immediate subtle response reaction before launch
+  if (elapsed < reactMs) {
+    const p = clamp(elapsed / reactMs, 0, 1);
+    const pulse = Math.sin(p * Math.PI);
+    return {
+      done: false,
+      phase: 'react',
+      shouldOpenPanel: false,
+      progress: totalProgress,
+      x: traj.startX,
+      y: traj.startY - (traj.reducedMotion ? 2 : 6) * pulse,
+      scale: traj.startScale + (traj.reducedMotion ? 0 : 0.04 * pulse),
+      yawRad: traj.reducedMotion ? 0 : 0.14 * pulse * (traj.totalYawRad >= 0 ? 1 : -1),
+      bankZRad: 0,
+      elevationY: traj.reducedMotion ? 0 : 0.06 * pulse,
+      auraOpacity: traj.reducedMotion ? 0.25 * p : 0.55 * p,
+      swirlProgress: p * 0.08,
+    };
+  }
+
+  // Step 2 & 3: Smooth 3D spiral rotation + travel toward viewport center
+  const moveElapsed = elapsed - reactMs;
+  if (moveElapsed < spiralMs) {
+    const u = clamp(moveElapsed / spiralMs, 0, 1);
+    const moveEase = easeInOutCubic(u);
+    const spinEase = easeInOutQuint(u);
+    const inv = 1 - moveEase;
+
+    // Quadratic curve passing through viewport center region -> final chat-center anchor
+    const baseX =
+      inv * inv * traj.startX +
+      2 * inv * moveEase * traj.centerWayX +
+      moveEase * moveEase * traj.endX;
+    const baseY =
+      inv * inv * traj.startY +
+      2 * inv * moveEase * traj.centerWayY +
+      moveEase * moveEase * traj.endY;
+
+    // Controlled spiral swirl that peaks mid-flight and converges cleanly to zero at target
+    const spiralEnvelope = Math.sin(u * Math.PI);
+    const theta = u * Math.PI * 2 * Math.max(1, traj.spiralTurns);
+    const offsetX = Math.cos(theta) * traj.spiralRadiusX * spiralEnvelope;
+    const offsetY = Math.sin(theta) * traj.spiralRadiusY * spiralEnvelope;
+
+    const currentScale = traj.startScale + (traj.endScale - traj.startScale) * easeOutCubic(u);
+    const compW = traj.companionBaseSize * currentScale;
+    const compH = compW * 1.22;
+
+    const clampedX = clamp(baseX + offsetX, 8, Math.max(8, traj.viewportWidth - compW - 8));
+    const clampedY = clamp(baseY + offsetY, 8, Math.max(8, traj.viewportHeight - compH - 12));
+
+    const yawRad = traj.totalYawRad * spinEase;
+    const bankZRad = traj.reducedMotion ? 0 : -0.11 * spiralEnvelope * Math.sign(traj.totalYawRad || 1);
+
+    return {
+      done: false,
+      phase: 'spiraling',
+      shouldOpenPanel: totalProgress >= traj.panelRevealProgress,
+      progress: totalProgress,
+      x: clampedX,
+      y: clampedY,
+      scale: currentScale,
+      yawRad,
+      bankZRad,
+      elevationY: traj.reducedMotion ? 0 : 0.14 * spiralEnvelope,
+      auraOpacity: traj.reducedMotion ? 0.3 * (1 - u * 0.5) : 0.9 * spiralEnvelope + 0.25 * (1 - u),
+      swirlProgress: 0.08 + u * 0.82,
+    };
+  }
+
+  // Step 4: Final cohesive settle & handoff as AssistantChatPanel reveals beneath MASA
+  const settleElapsed = moveElapsed - spiralMs;
+  const s = clamp(settleElapsed / settleMs, 0, 1);
+  const settleEase = easeOutCubic(s);
+  const residualYaw = traj.reducedMotion ? 0 : (1 - settleEase) * 0.12 * Math.sign(traj.totalYawRad || 1);
+
+  return {
+    done: false,
+    phase: 'settling',
+    shouldOpenPanel: true,
+    progress: totalProgress,
+    x: traj.endX,
+    y: traj.endY,
+    scale: traj.endScale,
+    yawRad: residualYaw,
+    bankZRad: 0,
+    elevationY: traj.reducedMotion ? 0 : 0.03 * (1 - settleEase),
+    auraOpacity: (1 - settleEase) * 0.35,
+    swirlProgress: 0.9 + s * 0.1,
+  };
+}
+

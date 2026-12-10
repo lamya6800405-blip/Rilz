@@ -5,16 +5,20 @@ import { motion, useReducedMotion } from 'motion/react';
 import { SlidersHorizontal, Snowflake, Sun, X } from 'lucide-react';
 import type {
   AddToCartFlyMeta,
+  HijabMaterialId,
+  HijabTypeId,
   Language,
   Product,
   SeasonTheme,
   WomensFilterState,
 } from '@/lib/types';
 import type { Translations } from '@/lib/i18n';
-import { filterWomensProducts } from '@/lib/catalog-logic';
+import { filterWomensProducts, isProductPubliclyVisible } from '@/lib/catalog-logic';
+import { HIJAB_MATERIALS, HIJAB_TYPES } from '@/lib/marketplace-taxonomy';
 import { ProductCard } from './ProductCard';
 import type { CapturedProductCardHandle } from '@/lib/capture-card-origin';
 import { AtelierStaggerGrid, AtelierStaggerItem } from './AtelierMotion';
+import { AtelierProximityText } from './AtelierProximityText';
 import { ATELIER_SPRING } from '@/lib/atelier-motion';
 import { Button } from '@/components/ui/button';
 import { Slider } from '@/components/ui/slider';
@@ -46,14 +50,29 @@ export function WomensSection({
   onOpenDetail,
 }: WomensSectionProps) {
   const prefersReducedMotion = Boolean(useReducedMotion());
-  const womensProducts = products.filter((p) => p.department === 'womens');
+  const womensProducts = products.filter(
+    (p) => p.department === 'womens' && isProductPubliclyVisible(p)
+  );
+  const inHijabsMode = filters.subTab === 'hijabs';
+  const scopeProducts =
+    filters.subTab === 'all' || filters.subTab === 'categories'
+      ? womensProducts
+      : womensProducts.filter((p) => p.womensCategory === filters.subTab);
+
   const filtered = filterWomensProducts(products, filters, searchQuery);
 
-  const uniqueColors = Array.from(new Set(womensProducts.flatMap((p) => p.colors)));
-  const uniqueSizes = Array.from(new Set(womensProducts.flatMap((p) => p.sizes)));
-  const uniqueMaterials = Array.from(new Set(womensProducts.map((p) => p.material.en)));
-  const uniqueStyles = Array.from(new Set(womensProducts.map((p) => p.style.en)));
-  const uniqueLengths = Array.from(new Set(womensProducts.map((p) => p.length)));
+  const uniqueColors = Array.from(new Set(scopeProducts.flatMap((p) => p.colors)));
+  const uniqueSizes = Array.from(new Set(scopeProducts.flatMap((p) => p.sizes)));
+  const uniqueMaterials = Array.from(new Set(scopeProducts.map((p) => p.material.en)));
+  const uniqueStyles = Array.from(new Set(scopeProducts.map((p) => p.style.en)));
+  const uniqueLengths = Array.from(new Set(scopeProducts.map((p) => p.length)));
+
+  const selectedMaterialIds = filters.materialIds ?? [];
+  const activeHijabType = filters.hijabType ?? 'all';
+  const activeHijabTypeDescriptor =
+    activeHijabType !== 'all'
+      ? HIJAB_TYPES.find((ht) => ht.id === activeHijabType) ?? null
+      : null;
 
   const isSummer = filters.season === 'summer';
   const isWinter = filters.season === 'winter';
@@ -94,10 +113,23 @@ export function WomensSection({
     { id: 'winter', label: t.womensFilters.winter, icon: <Snowflake className="w-3.5 h-3.5" /> },
   ];
 
+  const toggleHijabMaterial = (matId: HijabMaterialId) => {
+    const exists = selectedMaterialIds.includes(matId);
+    const next = exists
+      ? selectedMaterialIds.filter((id) => id !== matId)
+      : [...selectedMaterialIds, matId];
+    onChangeFilters({
+      ...filters,
+      materialIds: next,
+    });
+  };
+
   const clearFilters = () => {
     onChangeFilters({
       ...filters,
       season: 'all',
+      hijabType: 'all',
+      materialIds: [],
       color: 'all',
       size: 'all',
       material: 'all',
@@ -115,20 +147,30 @@ export function WomensSection({
       {/* Header + Season Palette Switcher */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
+          {inHijabsMode && (
+            <p className="text-[11px] font-semibold uppercase tracking-[0.18em] opacity-80 mb-1">
+              {t.womensFilters.hijabsEyebrow}
+            </p>
+          )}
           <h1 className="font-display text-3xl sm:text-4xl font-semibold">
-            {filters.subTab === 'dresses'
-              ? t.womensNav.dresses
-              : filters.subTab === 'abayas'
-              ? t.womensNav.abayas
-              : filters.subTab === 'casual'
-              ? t.womensNav.casual
-              : filters.subTab === 'evening'
-              ? t.womensNav.evening
-              : filters.subTab === 'categories'
-              ? t.womensNav.categories
-              : t.womensNav.womens}
+            <AtelierProximityText>
+              {filters.subTab === 'dresses'
+                ? t.womensNav.dresses
+                : filters.subTab === 'abayas'
+                ? t.womensNav.abayas
+                : filters.subTab === 'hijabs'
+                ? t.womensFilters.hijabsTitle
+                : filters.subTab === 'casual'
+                ? t.womensNav.casual
+                : filters.subTab === 'evening'
+                ? t.womensNav.evening
+                : filters.subTab === 'categories'
+                ? t.womensNav.categories
+                : t.womensNav.womens}
+            </AtelierProximityText>
           </h1>
           <p className="text-sm opacity-90 mt-1">
+            {inHijabsMode ? `${t.womensFilters.hijabsSubtitle} · ` : ''}
             {filtered.length} {t.womensFilters.resultsCount}
             {isSummer && ` · ${t.womensFilters.summerBadge}`}
             {isWinter && ` · ${t.womensFilters.winterBadge}`}
@@ -145,7 +187,7 @@ export function WomensSection({
           <TabsList
             data-guide-target="womens-season-tabs"
             aria-label={t.womensFilters.season}
-            className={`inline-flex flex-wrap items-center gap-1 rounded-full p-1.5 border ${panelClass}`}
+            className={`inline-flex flex-wrap items-center gap-1 rounded-[24px] sm:rounded-full p-1.5 border max-w-full ${panelClass}`}
           >
             {seasonTabs.map((s) => {
               const active = filters.season === s.id;
@@ -165,6 +207,60 @@ export function WomensSection({
           </TabsList>
         </Tabs>
       </div>
+
+      {/* Dedicated Horizontal Hijab Type Bar matching Seasonal Selector styling */}
+      {inHijabsMode && (
+        <div className="space-y-2">
+          <div
+            data-guide-target="hijab-type-bar"
+            role="group"
+            aria-label={t.womensFilters.hijabTypesLabel}
+            className={`inline-flex flex-wrap items-center gap-1.5 rounded-[24px] sm:rounded-full p-1.5 border max-w-full ${panelClass}`}
+          >
+            <motion.button
+              type="button"
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
+              transition={ATELIER_SPRING}
+              aria-pressed={activeHijabType === 'all'}
+              onClick={() => onChangeFilters({ ...filters, hijabType: 'all' })}
+              className={`rounded-full px-4 py-1.5 text-xs sm:text-sm transition-colors whitespace-nowrap cursor-pointer ${
+                activeHijabType === 'all' ? chipActiveClass : chipIdleClass
+              }`}
+            >
+              {t.womensFilters.allHijabTypes}
+            </motion.button>
+            {HIJAB_TYPES.map((ht) => {
+              const active = activeHijabType === ht.id;
+              return (
+                <motion.button
+                  key={ht.id}
+                  type="button"
+                  whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
+                  transition={ATELIER_SPRING}
+                  aria-pressed={active}
+                  title={ht.description[language]}
+                  onClick={() =>
+                    onChangeFilters({
+                      ...filters,
+                      hijabType: ht.id as HijabTypeId,
+                    })
+                  }
+                  className={`rounded-full px-4 py-1.5 text-xs sm:text-sm transition-colors whitespace-nowrap cursor-pointer ${
+                    active ? chipActiveClass : chipIdleClass
+                  }`}
+                >
+                  {ht.label[language]}
+                </motion.button>
+              );
+            })}
+          </div>
+          {activeHijabTypeDescriptor && (
+            <p className="text-xs opacity-90 px-2">
+              {activeHijabTypeDescriptor.description[language]}
+            </p>
+          )}
+        </div>
+      )}
 
       {/* Comprehensive Categories Filter Panel */}
       <div
@@ -187,6 +283,57 @@ export function WomensSection({
             {t.womensFilters.clearAll}
           </Button>
         </div>
+
+        {/* Structured Hijab Materials multi-select when Hijabs section is active */}
+        {inHijabsMode && (
+          <div className="space-y-2 pb-1 border-b border-current/15">
+            <p className="text-xs font-semibold">{t.womensFilters.hijabMaterialsLabel}</p>
+            <div className="flex flex-wrap gap-1.5">
+              <motion.button
+                type="button"
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+                transition={ATELIER_SPRING}
+                aria-pressed={selectedMaterialIds.length === 0}
+                onClick={() => onChangeFilters({ ...filters, materialIds: [] })}
+                className={`rounded-full px-3 py-1 text-xs transition-colors cursor-pointer ${
+                  selectedMaterialIds.length === 0 ? chipActiveClass : chipIdleClass
+                }`}
+              >
+                {t.womensFilters.all}
+              </motion.button>
+              {HIJAB_MATERIALS.map((mat) => {
+                const active = selectedMaterialIds.includes(mat.id);
+                return (
+                  <motion.button
+                    key={mat.id}
+                    type="button"
+                    whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+                    transition={ATELIER_SPRING}
+                    aria-pressed={active}
+                    title={mat.description[language]}
+                    onClick={() => toggleHijabMaterial(mat.id)}
+                    className={`rounded-full px-3 py-1 text-xs transition-colors cursor-pointer ${
+                      active ? chipActiveClass : chipIdleClass
+                    }`}
+                  >
+                    {mat.label[language]}
+                  </motion.button>
+                );
+              })}
+            </div>
+            {selectedMaterialIds.length > 0 && (
+              <p className="text-[11px] opacity-85">
+                {selectedMaterialIds
+                  .map((id) => {
+                    const desc = HIJAB_MATERIALS.find((m) => m.id === id);
+                    return desc ? `${desc.label[language]}: ${desc.description[language]}` : null;
+                  })
+                  .filter(Boolean)
+                  .join(' · ')}
+              </p>
+            )}
+          </div>
+        )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {/* Colors */}
@@ -253,101 +400,103 @@ export function WomensSection({
             </div>
           </div>
 
-          {/* Materials */}
-          <div>
-            <p className="text-xs font-semibold mb-2">{t.womensFilters.material}</p>
-            <div className="flex flex-wrap gap-1.5">
-              <motion.button
-                type="button"
-                whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
-                transition={ATELIER_SPRING}
-                onClick={() => onChangeFilters({ ...filters, material: 'all' })}
-                className={`rounded-full px-3 py-1 text-xs transition-colors cursor-pointer ${
-                  filters.material === 'all' ? chipActiveClass : chipIdleClass
-                }`}
-              >
-                {t.womensFilters.all}
-              </motion.button>
-              {uniqueMaterials.map((m) => (
-                <motion.button
-                  key={m}
-                  type="button"
-                  whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
-                  transition={ATELIER_SPRING}
-                  onClick={() => onChangeFilters({ ...filters, material: m })}
-                  className={`rounded-full px-3 py-1 text-xs transition-colors cursor-pointer ${
-                    filters.material === m ? chipActiveClass : chipIdleClass
-                  }`}
-                >
-                  {m}
-                </motion.button>
-              ))}
-            </div>
-          </div>
+          {/* Legacy Material, Style & Length chips for Dresses / Abayas / Casual / Evening */}
+          {!inHijabsMode && (
+            <>
+              <div>
+                <p className="text-xs font-semibold mb-2">{t.womensFilters.material}</p>
+                <div className="flex flex-wrap gap-1.5">
+                  <motion.button
+                    type="button"
+                    whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+                    transition={ATELIER_SPRING}
+                    onClick={() => onChangeFilters({ ...filters, material: 'all' })}
+                    className={`rounded-full px-3 py-1 text-xs transition-colors cursor-pointer ${
+                      filters.material === 'all' ? chipActiveClass : chipIdleClass
+                    }`}
+                  >
+                    {t.womensFilters.all}
+                  </motion.button>
+                  {uniqueMaterials.map((m) => (
+                    <motion.button
+                      key={m}
+                      type="button"
+                      whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+                      transition={ATELIER_SPRING}
+                      onClick={() => onChangeFilters({ ...filters, material: m })}
+                      className={`rounded-full px-3 py-1 text-xs transition-colors cursor-pointer ${
+                        filters.material === m ? chipActiveClass : chipIdleClass
+                      }`}
+                    >
+                      {m}
+                    </motion.button>
+                  ))}
+                </div>
+              </div>
 
-          {/* Styles */}
-          <div>
-            <p className="text-xs font-semibold mb-2">{t.womensFilters.style}</p>
-            <div className="flex flex-wrap gap-1.5">
-              <motion.button
-                type="button"
-                whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
-                transition={ATELIER_SPRING}
-                onClick={() => onChangeFilters({ ...filters, style: 'all' })}
-                className={`rounded-full px-3 py-1 text-xs transition-colors cursor-pointer ${
-                  filters.style === 'all' ? chipActiveClass : chipIdleClass
-                }`}
-              >
-                {t.womensFilters.all}
-              </motion.button>
-              {uniqueStyles.map((st) => (
-                <motion.button
-                  key={st}
-                  type="button"
-                  whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
-                  transition={ATELIER_SPRING}
-                  onClick={() => onChangeFilters({ ...filters, style: st })}
-                  className={`rounded-full px-3 py-1 text-xs transition-colors cursor-pointer ${
-                    filters.style === st ? chipActiveClass : chipIdleClass
-                  }`}
-                >
-                  {st}
-                </motion.button>
-              ))}
-            </div>
-          </div>
+              <div>
+                <p className="text-xs font-semibold mb-2">{t.womensFilters.style}</p>
+                <div className="flex flex-wrap gap-1.5">
+                  <motion.button
+                    type="button"
+                    whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+                    transition={ATELIER_SPRING}
+                    onClick={() => onChangeFilters({ ...filters, style: 'all' })}
+                    className={`rounded-full px-3 py-1 text-xs transition-colors cursor-pointer ${
+                      filters.style === 'all' ? chipActiveClass : chipIdleClass
+                    }`}
+                  >
+                    {t.womensFilters.all}
+                  </motion.button>
+                  {uniqueStyles.map((st) => (
+                    <motion.button
+                      key={st}
+                      type="button"
+                      whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+                      transition={ATELIER_SPRING}
+                      onClick={() => onChangeFilters({ ...filters, style: st })}
+                      className={`rounded-full px-3 py-1 text-xs transition-colors cursor-pointer ${
+                        filters.style === st ? chipActiveClass : chipIdleClass
+                      }`}
+                    >
+                      {st}
+                    </motion.button>
+                  ))}
+                </div>
+              </div>
 
-          {/* Lengths */}
-          <div>
-            <p className="text-xs font-semibold mb-2">{t.womensFilters.length}</p>
-            <div className="flex flex-wrap gap-1.5">
-              <motion.button
-                type="button"
-                whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
-                transition={ATELIER_SPRING}
-                onClick={() => onChangeFilters({ ...filters, length: 'all' })}
-                className={`rounded-full px-3 py-1 text-xs transition-colors cursor-pointer ${
-                  filters.length === 'all' ? chipActiveClass : chipIdleClass
-                }`}
-              >
-                {t.womensFilters.all}
-              </motion.button>
-              {uniqueLengths.map((len) => (
-                <motion.button
-                  key={len}
-                  type="button"
-                  whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
-                  transition={ATELIER_SPRING}
-                  onClick={() => onChangeFilters({ ...filters, length: len })}
-                  className={`rounded-full px-3 py-1 text-xs capitalize transition-colors cursor-pointer ${
-                    filters.length === len ? chipActiveClass : chipIdleClass
-                  }`}
-                >
-                  {len}
-                </motion.button>
-              ))}
-            </div>
-          </div>
+              <div>
+                <p className="text-xs font-semibold mb-2">{t.womensFilters.length}</p>
+                <div className="flex flex-wrap gap-1.5">
+                  <motion.button
+                    type="button"
+                    whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+                    transition={ATELIER_SPRING}
+                    onClick={() => onChangeFilters({ ...filters, length: 'all' })}
+                    className={`rounded-full px-3 py-1 text-xs transition-colors cursor-pointer ${
+                      filters.length === 'all' ? chipActiveClass : chipIdleClass
+                    }`}
+                  >
+                    {t.womensFilters.all}
+                  </motion.button>
+                  {uniqueLengths.map((len) => (
+                    <motion.button
+                      key={len}
+                      type="button"
+                      whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
+                      transition={ATELIER_SPRING}
+                      onClick={() => onChangeFilters({ ...filters, length: len })}
+                      className={`rounded-full px-3 py-1 text-xs capitalize transition-colors cursor-pointer ${
+                        filters.length === len ? chipActiveClass : chipIdleClass
+                      }`}
+                    >
+                      {len}
+                    </motion.button>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
 
           {/* Price Range via shadcn Slider */}
           <div>
@@ -360,9 +509,9 @@ export function WomensSection({
             </div>
             <Slider
               aria-labelledby="womens-price-range-label"
-              min={100}
+              min={20}
               max={600}
-              step={10}
+              step={5}
               value={[filters.maxPrice]}
               onValueChange={(nextVal) => {
                 const numeric = Array.isArray(nextVal) ? nextVal[0] : nextVal;

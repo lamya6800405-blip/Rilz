@@ -1,10 +1,33 @@
-import type { Language, Product, Store, UserRole } from './types';
+import type {
+  BagTypeId,
+  HijabTypeId,
+  Language,
+  Product,
+  ProductPublishStatus,
+  ProductTypeId,
+  ShoeTypeId,
+  SoleMaterialId,
+  Store,
+  StructuredMaterialId,
+  UserRole,
+} from './types';
+import {
+  BAG_STANDARD_SIZES,
+  HIJAB_STANDARD_SIZES,
+  SHOE_EU_SIZES,
+  getMaterialDescriptor,
+  getProductTypeDescriptor,
+  getProductTypesForCategory,
+  getMaterialsForCategory,
+  requiresSoleMaterial,
+  supportsProductType,
+} from './marketplace-taxonomy';
 
 export type CreateStoreStep = 1 | 2 | 3;
 
 export type ProductDepartment = 'womens' | 'accessories';
-export type WomensCategory = 'dresses' | 'abayas' | 'casual' | 'evening';
-export type AccessoryCategory = 'watch' | 'necklace' | 'earrings' | 'crown' | 'wreath';
+export type WomensCategory = 'dresses' | 'abayas' | 'hijabs' | 'casual' | 'evening';
+export type AccessoryCategory = 'shoes' | 'bags' | 'watch' | 'necklace' | 'earrings' | 'crown' | 'wreath';
 export type ProductSeason = 'summer' | 'winter' | 'all-season';
 
 export interface StoreAccentOption {
@@ -34,9 +57,18 @@ export interface ProductEditorDraft {
   name: string;
   description: string;
   price: string;
+  originalPrice?: string;
+  stock?: string;
+  status?: ProductPublishStatus;
   department: ProductDepartment;
   womensCategory: WomensCategory;
   accessoryCategory: AccessoryCategory;
+  productTypeId?: ProductTypeId;
+  materialId?: StructuredMaterialId;
+  materialIds?: StructuredMaterialId[];
+  materialComposition?: string;
+  soleMaterialId?: SoleMaterialId;
+  dimensions?: string;
   season: ProductSeason;
   color: string;
   sizes: string[];
@@ -61,6 +93,10 @@ export interface IdentityValidationErrors {
 export interface ProductValidationErrors {
   name?: 'required' | 'too_short' | 'too_long';
   price?: 'required' | 'invalid_price' | 'too_high';
+  originalPrice?: 'invalid_original_price';
+  stock?: 'invalid_stock';
+  productTypeId?: 'required';
+  materialId?: 'required';
   sizes?: 'required';
   color?: 'required';
   description?: 'too_long';
@@ -166,11 +202,14 @@ export const FASHION_COLOR_SWATCHES: readonly FashionColorOption[] = [
 export const WOMENS_CATEGORIES: readonly WomensCategory[] = [
   'dresses',
   'abayas',
+  'hijabs',
   'casual',
   'evening',
 ];
 
 export const ACCESSORY_CATEGORIES: readonly AccessoryCategory[] = [
+  'shoes',
+  'bags',
   'watch',
   'necklace',
   'earrings',
@@ -183,6 +222,19 @@ export const PRODUCT_SEASONS: readonly ProductSeason[] = ['summer', 'winter', 'a
 export const WOMENS_SIZES = ['XS', 'S', 'M', 'L', 'XL'] as const;
 export const ACCESSORY_SIZES = ['One Size', 'Adjustable', 'S', 'M'] as const;
 
+export function getSupportedSizesForProduct(
+  department: ProductDepartment,
+  womensCategory?: WomensCategory,
+  accessoryCategory?: AccessoryCategory
+): readonly string[] {
+  if (department === 'womens') {
+    return womensCategory === 'hijabs' ? HIJAB_STANDARD_SIZES : WOMENS_SIZES;
+  }
+  if (accessoryCategory === 'shoes') return SHOE_EU_SIZES;
+  if (accessoryCategory === 'bags') return BAG_STANDARD_SIZES;
+  return ACCESSORY_SIZES;
+}
+
 export function getSupportedSizesForDepartment(department: ProductDepartment): readonly string[] {
   return department === 'accessories' ? ACCESSORY_SIZES : WOMENS_SIZES;
 }
@@ -191,6 +243,24 @@ export function getCategoriesForDepartment(
   department: ProductDepartment
 ): readonly (WomensCategory | AccessoryCategory)[] {
   return department === 'accessories' ? ACCESSORY_CATEGORIES : WOMENS_CATEGORIES;
+}
+
+export function getDefaultTypeForCategory(
+  category: WomensCategory | AccessoryCategory
+): ProductTypeId | undefined {
+  if (category === 'hijabs') return 'shayla' satisfies HijabTypeId;
+  if (category === 'shoes') return 'flats' satisfies ShoeTypeId;
+  if (category === 'bags') return 'everyday_bags' satisfies BagTypeId;
+  return undefined;
+}
+
+export function getDefaultMaterialForCategory(
+  category: WomensCategory | AccessoryCategory
+): StructuredMaterialId | undefined {
+  if (category === 'hijabs') return 'modal';
+  if (category === 'shoes') return 'full_grain_leather';
+  if (category === 'bags') return 'cowhide_calfskin';
+  return undefined;
 }
 
 export function createInitialIdentityDraft(): CreateStoreIdentityDraft {
@@ -213,9 +283,18 @@ export function createInitialProductEditorDraft(
     name: '',
     description: '',
     price: '',
+    originalPrice: '',
+    stock: '15',
+    status: 'published',
     department,
     womensCategory: 'dresses',
     accessoryCategory: 'necklace',
+    productTypeId: undefined,
+    materialId: undefined,
+    materialIds: [],
+    materialComposition: '',
+    soleMaterialId: undefined,
+    dimensions: '',
     season: 'all-season',
     color: 'Rose Pink',
     sizes: department === 'accessories' ? ['One Size'] : ['S', 'M', 'L'],
@@ -372,6 +451,8 @@ export function validateProductDraft(draft: ProductEditorDraft): ProductValidati
   const cleanName = draft.name.trim();
   const cleanDesc = draft.description.trim();
   const numericPrice = Number(draft.price);
+  const activeCategory =
+    draft.department === 'womens' ? draft.womensCategory : draft.accessoryCategory;
 
   if (!cleanName) {
     errors.name = 'required';
@@ -389,11 +470,44 @@ export function validateProductDraft(draft: ProductEditorDraft): ProductValidati
     errors.price = 'too_high';
   }
 
+  if (draft.originalPrice !== undefined && draft.originalPrice.trim() !== '') {
+    const origNum = Number(draft.originalPrice);
+    if (Number.isNaN(origNum) || origNum <= numericPrice || origNum > MAX_PRODUCT_PRICE) {
+      errors.originalPrice = 'invalid_original_price';
+    }
+  }
+
+  if (draft.stock !== undefined && draft.stock.trim() !== '') {
+    const stockNum = Number(draft.stock);
+    if (Number.isNaN(stockNum) || !Number.isInteger(stockNum) || stockNum < 0 || stockNum > 9999) {
+      errors.stock = 'invalid_stock';
+    }
+  }
+
+  if (supportsProductType(activeCategory)) {
+    const validTypes = getProductTypesForCategory(activeCategory).map((t) => t.id);
+    if (!draft.productTypeId || !validTypes.includes(draft.productTypeId)) {
+      errors.productTypeId = 'required';
+    }
+    const validMaterials = getMaterialsForCategory(activeCategory).map((m) => m.id);
+    const hasValidPrimary = Boolean(draft.materialId && validMaterials.includes(draft.materialId));
+    const hasValidMulti = Boolean(
+      draft.materialIds && draft.materialIds.some((id) => validMaterials.includes(id))
+    );
+    if (!hasValidPrimary && !hasValidMulti) {
+      errors.materialId = 'required';
+    }
+  }
+
   if (!draft.color.trim()) {
     errors.color = 'required';
   }
 
-  const allowedSizes = getSupportedSizesForDepartment(draft.department);
+  const allowedSizes = getSupportedSizesForProduct(
+    draft.department,
+    draft.womensCategory,
+    draft.accessoryCategory
+  );
   const validSizes = draft.sizes.filter((s) => allowedSizes.includes(s));
   if (validSizes.length === 0) {
     errors.sizes = 'required';
@@ -409,11 +523,31 @@ export function validateProductDraft(draft: ProductEditorDraft): ProductValidati
 export function resolveFallbackImageKey(params: {
   department: ProductDepartment;
   womensCategory: WomensCategory;
+  accessoryCategory?: AccessoryCategory;
+  productTypeId?: ProductTypeId;
   season: ProductSeason;
 }): Product['imageKey'] {
-  const { department, womensCategory, season } = params;
+  const { department, womensCategory, accessoryCategory, productTypeId, season } = params;
   if (department === 'accessories') {
+    if (accessoryCategory === 'shoes') {
+      if (productTypeId === 'boots' || season === 'winter') {
+        return 'shoes_winter_boots';
+      }
+      return 'shoes_heels_flats';
+    }
+    if (accessoryCategory === 'bags') {
+      if (productTypeId === 'clutch' || productTypeId === 'evening_mini_bag') {
+        return 'bags_evening_clutch';
+      }
+      return 'bags_everyday_tote';
+    }
     return 'accessories_gold_watch_jewelry';
+  }
+  if (womensCategory === 'hijabs') {
+    if (productTypeId === 'square_hijab' || productTypeId === 'khimar') {
+      return 'hijab_satin_khimar';
+    }
+    return 'hijab_modal_shayla';
   }
   if (womensCategory === 'abayas') {
     return 'abaya_champagne_linen';
@@ -438,11 +572,19 @@ export function upsertDraftProduct(
   const cleanName = draft.name.trim();
   const cleanStoreName = storeName.trim() || 'Your Boutique';
   const cleanDesc = draft.description.trim();
-  const allowedSizes = getSupportedSizesForDepartment(draft.department);
+  const activeCategory =
+    draft.department === 'womens' ? draft.womensCategory : draft.accessoryCategory;
+  const allowedSizes = getSupportedSizesForProduct(
+    draft.department,
+    draft.womensCategory,
+    draft.accessoryCategory
+  );
   const normalizedSizes = draft.sizes.filter((s) => allowedSizes.includes(s));
   const imageKey = resolveFallbackImageKey({
     department: draft.department,
     womensCategory: draft.womensCategory,
+    accessoryCategory: draft.accessoryCategory,
+    productTypeId: draft.productTypeId,
     season: draft.season,
   });
 
@@ -453,6 +595,60 @@ export function upsertDraftProduct(
         fr: `${cleanName} créé pour ${cleanStoreName}.`,
         ar: `${cleanName} قطعة مصممة خصيصاً لمتجر ${cleanStoreName}.`,
       };
+
+  const isStructured = supportsProductType(activeCategory);
+  const categoryHint = isStructured ? activeCategory : undefined;
+  const validMaterialIds = isStructured
+    ? getMaterialsForCategory(activeCategory).map((m) => m.id)
+    : [];
+  const filteredMultiMaterials = (draft.materialIds ?? []).filter((id) =>
+    validMaterialIds.includes(id)
+  );
+  const resolvedPrimaryMaterialId =
+    draft.materialId && validMaterialIds.includes(draft.materialId)
+      ? draft.materialId
+      : filteredMultiMaterials[0];
+  const mergedMaterialIds =
+    resolvedPrimaryMaterialId && !filteredMultiMaterials.includes(resolvedPrimaryMaterialId)
+      ? [resolvedPrimaryMaterialId, ...filteredMultiMaterials]
+      : filteredMultiMaterials;
+
+  const primaryMatDescriptor = resolvedPrimaryMaterialId
+    ? getMaterialDescriptor(resolvedPrimaryMaterialId, categoryHint)
+    : null;
+  const resolvedMaterialLabel = primaryMatDescriptor
+    ? primaryMatDescriptor.label
+    : {
+        en: draft.department === 'accessories' ? 'Artisanal Metal & Pearl' : 'Atelier Woven Fabric',
+        fr: draft.department === 'accessories' ? 'Métal Doré & Perle' : 'Tissu Atelier Choisi',
+        ar: draft.department === 'accessories' ? 'معدن مصقول ولؤلؤ' : 'خامة أتيليه منتقاة',
+      };
+
+  const typeDescriptor =
+    isStructured && draft.productTypeId ? getProductTypeDescriptor(draft.productTypeId) : null;
+  const resolvedStyleLabel = typeDescriptor
+    ? typeDescriptor.label
+    : {
+        en: 'Boutique Exclusive',
+        fr: 'Exclusivité Boutique',
+        ar: 'إصدار خاص',
+      };
+
+  const isShoes = requiresSoleMaterial(draft.department, draft.accessoryCategory);
+  const parsedOrigPrice =
+    draft.originalPrice && draft.originalPrice.trim()
+      ? Number(Number(draft.originalPrice).toFixed(2))
+      : undefined;
+  const parsedPrice = Number(Number(draft.price).toFixed(2));
+  const parsedStock =
+    draft.stock !== undefined && draft.stock.trim() !== ''
+      ? Math.max(0, Math.floor(Number(draft.stock)))
+      : 15;
+  const cleanComposition = draft.materialComposition?.trim() ?? '';
+  const cleanDimensions =
+    draft.department === 'accessories' && draft.accessoryCategory === 'bags'
+      ? draft.dimensions?.trim() || undefined
+      : undefined;
 
   const productRecord: Product = {
     id: draft.id ?? `custom-prod-${Date.now()}-${queue.length}`,
@@ -465,28 +661,44 @@ export function upsertDraftProduct(
     accessoryCategory: draft.department === 'accessories' ? draft.accessoryCategory : undefined,
     accessoryOccasion:
       draft.department === 'accessories'
-        ? draft.accessoryCategory === 'watch' || draft.accessoryCategory === 'earrings'
+        ? draft.accessoryCategory === 'watch' ||
+          draft.accessoryCategory === 'earrings' ||
+          draft.accessoryCategory === 'shoes' ||
+          draft.accessoryCategory === 'bags'
           ? 'outing'
           : 'evening'
         : undefined,
+    ...(isStructured && draft.productTypeId ? { productTypeId: draft.productTypeId } : {}),
+    ...(resolvedPrimaryMaterialId ? { materialId: resolvedPrimaryMaterialId } : {}),
+    ...(mergedMaterialIds.length > 0 ? { materialIds: mergedMaterialIds } : {}),
+    ...(cleanComposition
+      ? {
+          materialComposition: {
+            en: cleanComposition,
+            fr: cleanComposition,
+            ar: cleanComposition,
+          },
+        }
+      : {}),
+    ...(isShoes && draft.soleMaterialId ? { soleMaterialId: draft.soleMaterialId } : {}),
+    ...(cleanDimensions ? { dimensions: cleanDimensions } : {}),
     season: draft.season,
-    price: Number(Number(draft.price).toFixed(2)),
+    price: parsedPrice,
+    ...(parsedOrigPrice && parsedOrigPrice > parsedPrice ? { originalPrice: parsedOrigPrice } : {}),
     colors: [draft.color.trim()],
     sizes: normalizedSizes.length > 0 ? normalizedSizes : [allowedSizes[0]],
-    material: {
-      en: draft.department === 'accessories' ? 'Artisanal Metal & Pearl' : 'Atelier Woven Fabric',
-      fr: draft.department === 'accessories' ? 'Métal Doré & Perle' : 'Tissu Atelier Choisi',
-      ar: draft.department === 'accessories' ? 'معدن مصقول ولؤلؤ' : 'خامة أتيليه منتقاة',
-    },
-    style: {
-      en: 'Boutique Exclusive',
-      fr: 'Exclusivité Boutique',
-      ar: 'إصدار خاص',
-    },
-    length: draft.department === 'womens' && draft.womensCategory === 'abayas' ? 'maxi' : 'midi',
-    stock: 15,
+    material: resolvedMaterialLabel,
+    style: resolvedStyleLabel,
+    length:
+      draft.department === 'womens' && draft.womensCategory === 'abayas'
+        ? 'maxi'
+        : draft.department === 'accessories' || draft.womensCategory === 'hijabs'
+        ? 'standard'
+        : 'midi',
+    stock: Number.isFinite(parsedStock) ? parsedStock : 15,
     rating: 5.0,
     imageKey,
+    status: draft.status ?? 'published',
     ...(draft.customImageUrl ? { customImageUrl: draft.customImageUrl } : {}),
   };
 
@@ -502,7 +714,11 @@ export function upsertDraftProduct(
 
 export function productToEditorDraft(product: Product): ProductEditorDraft {
   const dept: ProductDepartment = product.department;
-  const allowedSizes = getSupportedSizesForDepartment(dept);
+  const allowedSizes = getSupportedSizesForProduct(
+    dept,
+    product.womensCategory,
+    product.accessoryCategory
+  );
   const filteredSizes = product.sizes.filter((s) => allowedSizes.includes(s));
 
   return {
@@ -510,9 +726,20 @@ export function productToEditorDraft(product: Product): ProductEditorDraft {
     name: product.name.en,
     description: product.description.en,
     price: String(product.price),
+    originalPrice: product.originalPrice ? String(product.originalPrice) : '',
+    stock: String(product.stock ?? 15),
+    status: product.status ?? 'published',
     department: dept,
     womensCategory: product.womensCategory ?? 'dresses',
     accessoryCategory: product.accessoryCategory ?? 'necklace',
+    productTypeId: product.productTypeId,
+    materialId: product.materialId,
+    materialIds: product.materialIds ?? (product.materialId ? [product.materialId] : []),
+    materialComposition: product.materialComposition?.en ?? '',
+    soleMaterialId: requiresSoleMaterial(dept, product.accessoryCategory)
+      ? product.soleMaterialId
+      : undefined,
+    dimensions: product.dimensions ?? '',
     season: product.season ?? 'all-season',
     color: product.colors[0] ?? 'Rose Pink',
     sizes: filteredSizes.length > 0 ? filteredSizes : [allowedSizes[0]],

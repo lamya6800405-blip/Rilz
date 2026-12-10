@@ -81,11 +81,13 @@
 
   /* Bottom Bar Accent Outlines & Favorite Heart */
   --color-heart: #C43E52;
+  --color-rilz-outline: #EC4899;
   --color-bag-outline: #70263D;
   --color-user-outline: #9E6240;
+  --color-location-pin: #38BDF8;
 
   /* Smart Order Tracking Independent Border Tokens */
-  --color-tracking-button-border: #619DC6;
+  --color-tracking-button-border: #DEC4A9;
   --color-tracking-map-border: #619DC6;
 
   /* Overlays & Luxury Soft Shadows */
@@ -225,11 +227,13 @@
   --color-info-text: #C5E0F5;
 
   --color-heart: #E26B7E;
+  --color-rilz-outline: #F472B6;
   --color-bag-outline: #D99CAD;
   --color-user-outline: #D49A74;
+  --color-location-pin: #38BDF8;
 
   /* Smart Order Tracking Independent Border Tokens */
-  --color-tracking-button-border: #74B0D8;
+  --color-tracking-button-border: #46343B;
   --color-tracking-map-border: #74B0D8;
 
   --color-overlay: rgba(14, 9, 11, 0.68);

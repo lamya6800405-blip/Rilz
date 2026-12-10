@@ -76,6 +76,33 @@ export function canPerformProtectedAction(role: UserRole): boolean {
   return role !== 'guest';
 }
 
+import {
+  getMaterialDescriptor,
+  getProductTypeDescriptor,
+  getSoleMaterialDescriptor,
+} from './marketplace-taxonomy';
+
+export function isProductPubliclyVisible(product: Product): boolean {
+  return product.status !== 'draft';
+}
+
+function productMatchesMaterialIds(
+  product: Product,
+  selectedIds: readonly string[] | undefined
+): boolean {
+  if (!selectedIds || selectedIds.length === 0) return true;
+  const candidateIds = new Set<string>();
+  if (product.materialId) candidateIds.add(product.materialId);
+  if (product.materialIds) {
+    for (const id of product.materialIds) candidateIds.add(id);
+  }
+  if (candidateIds.size > 0) {
+    return selectedIds.some((id) => candidateIds.has(id));
+  }
+  const fallback = product.material.en.toLowerCase();
+  return selectedIds.some((id) => fallback.includes(id.replace(/_/g, ' ')));
+}
+
 export function filterWomensProducts(
   products: Product[],
   filters: WomensFilterState,
@@ -84,6 +111,7 @@ export function filterWomensProducts(
   const q = searchQuery.trim().toLowerCase();
 
   return products.filter((p) => {
+    if (!isProductPubliclyVisible(p)) return false;
     if (p.department !== 'womens') return false;
 
     if (
@@ -94,14 +122,23 @@ export function filterWomensProducts(
       return false;
     }
 
+    if (
+      filters.subTab === 'hijabs' &&
+      filters.hijabType &&
+      filters.hijabType !== 'all' &&
+      p.productTypeId !== filters.hijabType
+    ) {
+      return false;
+    }
+
+    if (filters.materialIds && filters.materialIds.length > 0) {
+      if (!productMatchesMaterialIds(p, filters.materialIds)) return false;
+    }
+
     if (filters.season !== 'all') {
       if (p.season !== filters.season && p.season !== 'all-season') {
         return false;
       }
-      // When explicitly picking Summer or Winter season, prefer matching seasonal pieces first,
-      // and allow all-season items only if no specific mismatch; actually let's require exact season or all-season?
-      // Wait: if someone picks Summer, showing summer pieces (and optionally all-season) is helpful,
-      // or let's make sure winter coats do NOT show in Summer and summer dresses do NOT show in Winter!
       if (filters.season === 'summer' && p.season === 'winter') return false;
       if (filters.season === 'winter' && p.season === 'summer') return false;
     }
@@ -131,7 +168,9 @@ export function filterWomensProducts(
     }
 
     if (q) {
-      const hay = `${p.name.en} ${p.name.fr} ${p.name.ar} ${p.storeName} ${p.description.en}`.toLowerCase();
+      const typeLabel = getProductTypeDescriptor(p.productTypeId);
+      const matLabel = getMaterialDescriptor(p.materialId);
+      const hay = `${p.name.en} ${p.name.fr} ${p.name.ar} ${p.storeName} ${p.description.en} ${p.material.en} ${p.material.fr} ${p.material.ar} ${typeLabel?.label.en ?? ''} ${typeLabel?.label.fr ?? ''} ${typeLabel?.label.ar ?? ''} ${matLabel?.label.en ?? ''} ${matLabel?.label.fr ?? ''} ${matLabel?.label.ar ?? ''}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
 
@@ -148,10 +187,66 @@ export function filterAccessoriesProducts(
   const detailQ = filters.specifyDetails.trim().toLowerCase();
 
   return products.filter((p) => {
+    if (!isProductPubliclyVisible(p)) return false;
     if (p.department !== 'accessories') return false;
 
     if (filters.subTab !== 'all' && filters.subTab !== 'details') {
       if (p.accessoryCategory !== filters.subTab) return false;
+    }
+
+    if (filters.season && filters.season !== 'all') {
+      if (p.season && p.season !== filters.season && p.season !== 'all-season') {
+        return false;
+      }
+      if (filters.season === 'summer' && p.season === 'winter') return false;
+      if (filters.season === 'winter' && p.season === 'summer') return false;
+    }
+
+    if (
+      filters.subTab === 'shoes' &&
+      filters.shoeType &&
+      filters.shoeType !== 'all' &&
+      p.productTypeId !== filters.shoeType
+    ) {
+      return false;
+    }
+
+    if (
+      filters.subTab === 'bags' &&
+      filters.bagType &&
+      filters.bagType !== 'all' &&
+      p.productTypeId !== filters.bagType
+    ) {
+      return false;
+    }
+
+    if (filters.materialIds && filters.materialIds.length > 0) {
+      if (!productMatchesMaterialIds(p, filters.materialIds)) return false;
+    }
+
+    if (
+      filters.subTab === 'shoes' &&
+      filters.soleMaterialId &&
+      filters.soleMaterialId !== 'all' &&
+      p.soleMaterialId !== filters.soleMaterialId
+    ) {
+      return false;
+    }
+
+    if (filters.size && filters.size !== 'all' && !p.sizes.includes(filters.size)) {
+      return false;
+    }
+
+    if (
+      typeof filters.maxPrice === 'number' &&
+      Number.isFinite(filters.maxPrice) &&
+      p.price > filters.maxPrice
+    ) {
+      return false;
+    }
+
+    if (filters.storeId && filters.storeId !== 'all' && p.storeId !== filters.storeId) {
+      return false;
     }
 
     if (filters.detailOption !== 'all') {
@@ -167,12 +262,15 @@ export function filterAccessoriesProducts(
     }
 
     if (detailQ) {
-      const hay = `${p.name.en} ${p.name.fr} ${p.name.ar} ${p.description.en} ${p.description.fr} ${p.material.en} ${p.style.en}`.toLowerCase();
+      const hay = `${p.name.en} ${p.name.fr} ${p.name.ar} ${p.description.en} ${p.description.fr} ${p.material.en} ${p.style.en} ${p.dimensions ?? ''}`.toLowerCase();
       if (!hay.includes(detailQ)) return false;
     }
 
     if (q) {
-      const hay = `${p.name.en} ${p.name.fr} ${p.name.ar} ${p.storeName}`.toLowerCase();
+      const typeLabel = getProductTypeDescriptor(p.productTypeId);
+      const matLabel = getMaterialDescriptor(p.materialId);
+      const soleLabel = getSoleMaterialDescriptor(p.soleMaterialId);
+      const hay = `${p.name.en} ${p.name.fr} ${p.name.ar} ${p.storeName} ${p.material.en} ${p.material.fr} ${p.material.ar} ${typeLabel?.label.en ?? ''} ${typeLabel?.label.fr ?? ''} ${typeLabel?.label.ar ?? ''} ${matLabel?.label.en ?? ''} ${matLabel?.label.fr ?? ''} ${matLabel?.label.ar ?? ''} ${soleLabel?.label.en ?? ''} ${soleLabel?.label.fr ?? ''} ${soleLabel?.label.ar ?? ''}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
 
@@ -189,12 +287,17 @@ export function searchMarketplace(
   if (!q) return { products: [], stores: [] };
 
   const matchedProducts = products.filter((p) => {
-    const hay = `${p.name.en} ${p.name.fr} ${p.name.ar} ${p.storeName} ${p.material.en}`.toLowerCase();
+    if (!isProductPubliclyVisible(p)) return false;
+    const typeLabel = getProductTypeDescriptor(p.productTypeId);
+    const matLabel = getMaterialDescriptor(p.materialId);
+    const soleLabel = getSoleMaterialDescriptor(p.soleMaterialId);
+    const hay = `${p.name.en} ${p.name.fr} ${p.name.ar} ${p.storeName} ${p.material.en} ${p.material.fr} ${p.material.ar} ${p.womensCategory ?? ''} ${p.accessoryCategory ?? ''} ${typeLabel?.label.en ?? ''} ${typeLabel?.label.fr ?? ''} ${typeLabel?.label.ar ?? ''} ${matLabel?.label.en ?? ''} ${matLabel?.label.fr ?? ''} ${matLabel?.label.ar ?? ''} ${soleLabel?.label.en ?? ''} ${soleLabel?.label.fr ?? ''} ${soleLabel?.label.ar ?? ''}`.toLowerCase();
     return hay.includes(q);
   });
 
   const matchedStores = stores.filter((s) => {
-    const hay = `${s.name.en} ${s.name.fr} ${s.name.ar} ${s.tagline.en} ${s.tagline.fr}`.toLowerCase();
+    if (s.status !== 'published') return false;
+    const hay = `${s.name.en} ${s.name.fr} ${s.name.ar} ${s.tagline.en} ${s.tagline.fr} ${s.tagline.ar}`.toLowerCase();
     return hay.includes(q);
   });
 

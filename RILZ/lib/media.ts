@@ -11,6 +11,12 @@ import atelierNourPearlCraft from '@/src/assets/images/atelier_nour_pearl_craft_
 import atelierAzurFabricArchive from '@/src/assets/images/atelier_azur_fabric_archive_1796206180100.jpg';
 import atelierAureliaHorologyCraft from '@/src/assets/images/atelier_aurelia_horology_craft_1796206180557.jpg';
 import atelierAureliaCrownStudio from '@/src/assets/images/atelier_aurelia_crown_studio_1796206181007.jpg';
+import hijabModalShayla from '@/src/assets/images/hijab_modal_shayla_1796819879125.jpg';
+import hijabSatinKhimar from '@/src/assets/images/hijab_satin_khimar_1796819880071.jpg';
+import shoesHeelsFlats from '@/src/assets/images/shoes_heels_flats_1796819880701.jpg';
+import shoesWinterBoots from '@/src/assets/images/shoes_winter_boots_1796819881199.jpg';
+import bagsEverydayTote from '@/src/assets/images/bags_everyday_tote_1796819881989.jpg';
+import bagsEveningClutch from '@/src/assets/images/bags_evening_clutch_1796819881536.jpg';
 import type { Product, StoreEditorialMediaKey } from './types';
 
 export const PRODUCT_IMAGES: Record<Product['imageKey'], StaticImageData> = {
@@ -20,6 +26,12 @@ export const PRODUCT_IMAGES: Record<Product['imageKey'], StaticImageData> = {
   winter_burgundy_coat: winterBurgundyCoat,
   summer_cerulean_dress: summerCeruleanDress,
   accessories_gold_watch_jewelry: accessoriesGoldWatchJewelry,
+  hijab_modal_shayla: hijabModalShayla,
+  hijab_satin_khimar: hijabSatinKhimar,
+  shoes_heels_flats: shoesHeelsFlats,
+  shoes_winter_boots: shoesWinterBoots,
+  bags_everyday_tote: bagsEverydayTote,
+  bags_evening_clutch: bagsEveningClutch,
 };
 
 export const STORE_EDITORIAL_IMAGES: Record<StoreEditorialMediaKey, StaticImageData> = {

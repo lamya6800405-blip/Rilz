@@ -28,6 +28,7 @@ import {
   type CreateStoreStep,
 } from '@/lib/create-store';
 import { resolveFashionColorHex } from '@/lib/store-atelier';
+import { AtelierProximityText } from './AtelierProximityText';
 
 interface CreateStorePreviewPublishStepProps {
   t: Translations;
@@ -77,7 +78,7 @@ export function CreateStorePreviewPublishStep({
 
         <div className="space-y-2">
           <h2 className="font-display text-3xl sm:text-4xl font-semibold text-[var(--color-text-primary)]">
-            {t.createStore.publishedTitle}
+            <AtelierProximityText>{t.createStore.publishedTitle}</AtelierProximityText>
           </h2>
           <p className="text-sm text-[var(--color-text-secondary)] max-w-xl mx-auto leading-relaxed">
             {t.createStore.publishedSuccess}
@@ -205,7 +206,7 @@ export function CreateStorePreviewPublishStep({
         <div className="lg:col-span-8 rounded-[28px] bg-[var(--color-surface)] border border-[var(--color-border)] p-5 sm:p-6 shadow-[var(--shadow-sm)] space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--color-border-subtle)] pb-4">
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--color-text-primary)]">
-              {t.createStore.stepPreview}
+              <AtelierProximityText>{t.createStore.stepPreview}</AtelierProximityText>
             </h2>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -294,7 +295,9 @@ export function CreateStorePreviewPublishStep({
                         previewMode === 'mobile' ? 'text-xl break-words' : 'text-2xl sm:text-3xl truncate'
                       }`}
                     >
-                      {identity.storeName.trim() || t.createStore.miniPreviewPlaceholderName}
+                      <AtelierProximityText className={previewMode === 'mobile' ? undefined : 'truncate'}>
+                        {identity.storeName.trim() || t.createStore.miniPreviewPlaceholderName}
+                      </AtelierProximityText>
                     </h3>
                     <p dir="ltr" className="text-xs text-[var(--color-text-muted)] truncate">
                       rilz.fashion/stores/{identity.slug || t.createStore.slugPlaceholder}
@@ -338,7 +341,9 @@ export function CreateStorePreviewPublishStep({
             <div className="p-5 sm:p-7 space-y-4">
               <div className="flex items-center justify-between gap-2">
                 <h4 className="font-display text-xl font-semibold text-[var(--color-text-primary)]">
-                  {t.stores.storeCatalog} ({draftProducts.length})
+                  <AtelierProximityText>
+                    {t.stores.storeCatalog} ({draftProducts.length})
+                  </AtelierProximityText>
                 </h4>
                 <button
                   type="button"
@@ -399,9 +404,16 @@ export function CreateStorePreviewPublishStep({
                       </div>
                       <div className="p-3.5 flex-1 flex flex-col justify-between gap-2">
                         <div className="space-y-1">
-                          <h5 className="font-display text-base font-semibold text-[var(--color-text-primary)] line-clamp-2">
-                            {product.name[language]}
-                          </h5>
+                          <div className="flex items-start justify-between gap-2">
+                            <h5 className="font-display text-base font-semibold text-[var(--color-text-primary)] line-clamp-2">
+                              {product.name[language]}
+                            </h5>
+                            {product.status === 'draft' && (
+                              <span className="rounded-full bg-[var(--color-background-secondary)] border border-[var(--color-border)] px-2 py-0.5 text-[10px] font-semibold text-[var(--color-text-muted)] shrink-0">
+                                {t.createStore.draftBadge}
+                              </span>
+                            )}
+                          </div>
                           <div className="flex items-center gap-1.5 text-[11px] text-[var(--color-text-secondary)]">
                             <span
                               className="w-2.5 h-2.5 rounded-full border border-[var(--color-border)]"
@@ -432,7 +444,7 @@ export function CreateStorePreviewPublishStep({
         <aside className="lg:col-span-4 lg:sticky lg:top-24 space-y-4">
           <div className="rounded-[28px] bg-[var(--color-surface)] border border-[var(--color-border)] p-6 shadow-[var(--shadow-sm)] space-y-5">
             <h3 className="font-display text-2xl font-semibold text-[var(--color-text-primary)] border-b border-[var(--color-border-subtle)] pb-3">
-              {t.createStore.summaryTitle}
+              <AtelierProximityText>{t.createStore.summaryTitle}</AtelierProximityText>
             </h3>
 
             <ul className="space-y-2.5">

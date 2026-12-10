@@ -16,6 +16,7 @@ import {
 import { Check, ChevronLeft, ChevronRight, Heart } from 'lucide-react';
 import type { AddToCartFlyMeta, Language, Product } from '@/lib/types';
 import type { Translations } from '@/lib/i18n';
+import { AtelierProximityText } from './AtelierProximityText';
 import {
   RAIL_GARMENTS,
   RAIL_SWATCHES,
@@ -780,7 +781,7 @@ export function AtelierRailShowcase({
               {t.home.railEyebrow}
             </p>
             <h2 className="mt-1 font-display text-2xl sm:text-3xl lg:text-[34px] font-semibold leading-tight text-[var(--color-text-primary)]">
-              {t.home.railTitle}
+              <AtelierProximityText>{t.home.railTitle}</AtelierProximityText>
             </h2>
           </div>
 
@@ -1072,7 +1073,7 @@ export function AtelierRailShowcase({
                         data-testid="rail-detail-title"
                         className="font-display text-2xl sm:text-3xl font-semibold leading-tight text-[var(--color-text-primary)]"
                       >
-                        {selectedGarment.name[language]}
+                        <AtelierProximityText>{selectedGarment.name[language]}</AtelierProximityText>
                       </h3>
                       <p
                         data-testid="rail-detail-price"

@@ -12,6 +12,7 @@ import {
 } from './AtelierMotion';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { AtelierProximityText } from './AtelierProximityText';
 
 interface AboutSectionProps {
   t: Translations;
@@ -122,7 +123,7 @@ export function AboutSection({
               {t.about.eyebrow}
             </p>
             <h1 className="font-display text-3xl sm:text-5xl font-semibold text-[var(--color-text-primary)] leading-tight">
-              {t.about.title}
+              <AtelierProximityText>{t.about.title}</AtelierProximityText>
             </h1>
             <p className="text-base leading-relaxed text-[var(--color-text-secondary)]">
               {t.about.lead}
@@ -154,8 +155,8 @@ export function AboutSection({
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--color-text-primary)] flex items-center gap-2">
-                <Film className="w-6 h-6 text-[var(--color-text-accent)]" />
-                {t.about.videoTitle}
+                <Film className="w-6 h-6 text-[var(--color-text-accent)] shrink-0" />
+                <AtelierProximityText>{t.about.videoTitle}</AtelierProximityText>
               </h2>
               <p className="text-sm text-[var(--color-text-secondary)] mt-1">
                 {t.about.videoSubtitle}

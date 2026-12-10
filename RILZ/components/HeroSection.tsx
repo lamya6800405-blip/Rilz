@@ -23,6 +23,7 @@ import {
 import { ATELIER_EASE, ATELIER_SPRING } from '@/lib/atelier-motion';
 import type { Translations } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
+import { AtelierProximityText } from './AtelierProximityText';
 
 interface HeroLookSlide {
   id: HeroLookId;
@@ -131,7 +132,7 @@ export function HeroSection({
               transition={{ duration: reducedMotion ? 0 : 0.44, delay: reducedMotion ? 0 : 0.05, ease: ATELIER_EASE }}
               className="font-display text-3xl sm:text-4xl lg:text-[44px] font-semibold leading-[1.08] tracking-[-0.015em] text-[var(--color-text-primary)] text-balance"
             >
-              {t.home.heroTitle}
+              <AtelierProximityText>{t.home.heroTitle}</AtelierProximityText>
             </motion.h1>
 
             <motion.p

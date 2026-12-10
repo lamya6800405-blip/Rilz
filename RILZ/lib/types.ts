@@ -20,6 +20,7 @@ export type WomensSubTab =
   | 'all'
   | 'dresses'
   | 'abayas'
+  | 'hijabs'
   | 'casual'
   | 'evening'
   | 'categories';
@@ -28,6 +29,8 @@ export type SeasonTheme = 'all' | 'summer' | 'winter';
 
 export type AccessoriesSubTab =
   | 'all'
+  | 'shoes'
+  | 'bags'
   | 'watch'
   | 'necklace'
   | 'earrings'
@@ -39,6 +42,73 @@ export type AccessoryDetailOption =
   | 'outing'
   | 'crown'
   | 'wreath';
+
+export type HijabTypeId =
+  | 'shayla'
+  | 'square_hijab'
+  | 'instant_hijab'
+  | 'khimar'
+  | 'sports_hijab';
+
+export type ShoeTypeId = 'flats' | 'heels' | 'boots';
+
+export type BagTypeId = 'everyday_bags' | 'clutch' | 'evening_mini_bag';
+
+export type ProductTypeId = HijabTypeId | ShoeTypeId | BagTypeId;
+
+export type HijabMaterialId =
+  | 'jersey'
+  | 'chiffon'
+  | 'modal'
+  | 'satin'
+  | 'silk'
+  | 'cotton'
+  | 'linen'
+  | 'crepe'
+  | 'pashmina';
+
+export type ShoeMaterialId =
+  | 'full_grain_leather'
+  | 'patent_leather'
+  | 'pebbled_leather'
+  | 'suede'
+  | 'nubuck'
+  | 'pu_leather'
+  | 'mesh_knit'
+  | 'canvas'
+  | 'satin'
+  | 'velvet'
+  | 'raffia'
+  | 'woven_straw';
+
+export type BagMaterialId =
+  | 'cowhide_calfskin'
+  | 'saffiano_leather'
+  | 'pebbled_caviar_leather'
+  | 'lambskin_nappa'
+  | 'suede'
+  | 'pu_leather'
+  | 'microfiber_leather'
+  | 'pvc_leather'
+  | 'canvas'
+  | 'nylon'
+  | 'polyester'
+  | 'crochet'
+  | 'linen'
+  | 'straw';
+
+export type StructuredMaterialId = HijabMaterialId | ShoeMaterialId | BagMaterialId;
+
+export type MaterialGroupId =
+  | 'natural_leather'
+  | 'synthetic_pu'
+  | 'textiles_fabrics'
+  | 'faux_vegan'
+  | 'fabrics_textiles';
+
+export type SoleMaterialId = 'rubber' | 'eva_foam' | 'cork';
+
+export type ProductPublishStatus = 'published' | 'draft';
 
 export interface LocalizedText {
   en: string;
@@ -132,9 +202,15 @@ export interface Product {
   name: LocalizedText;
   description: LocalizedText;
   department: 'womens' | 'accessories';
-  womensCategory?: 'dresses' | 'abayas' | 'casual' | 'evening';
-  accessoryCategory?: 'watch' | 'necklace' | 'earrings' | 'crown' | 'wreath';
+  womensCategory?: 'dresses' | 'abayas' | 'hijabs' | 'casual' | 'evening';
+  accessoryCategory?: 'shoes' | 'bags' | 'watch' | 'necklace' | 'earrings' | 'crown' | 'wreath';
   accessoryOccasion?: 'evening' | 'outing';
+  productTypeId?: ProductTypeId;
+  materialId?: StructuredMaterialId;
+  materialIds?: StructuredMaterialId[];
+  materialComposition?: LocalizedText;
+  soleMaterialId?: SoleMaterialId;
+  dimensions?: string;
   season?: 'summer' | 'winter' | 'all-season';
   price: number;
   originalPrice?: number;
@@ -153,12 +229,19 @@ export interface Product {
     | 'casual_parisian_set'
     | 'winter_burgundy_coat'
     | 'summer_cerulean_dress'
-    | 'accessories_gold_watch_jewelry';
+    | 'accessories_gold_watch_jewelry'
+    | 'hijab_modal_shayla'
+    | 'hijab_satin_khimar'
+    | 'shoes_heels_flats'
+    | 'shoes_winter_boots'
+    | 'bags_everyday_tote'
+    | 'bags_evening_clutch';
   customImageUrl?: string;
   badge?: LocalizedText;
   isBestseller?: boolean;
   isExclusiveDrop?: boolean;
   salesCount?: number;
+  status?: ProductPublishStatus;
 }
 
 export interface GeoCoordinates {
@@ -189,6 +272,13 @@ export interface OrderTrackingEvent {
   timestamp?: string;
 }
 
+export interface StoreAtelierRailItem {
+  productId: string;
+  enabled: boolean;
+  order: number;
+  collectionTag?: string;
+}
+
 export interface Store {
   id: string;
   slug: string;
@@ -197,6 +287,7 @@ export interface Store {
   description: LocalizedText;
   ownerName: string;
   ownerEmail: string;
+  phone?: string;
   accentColor: string;
   bannerTone: string;
   rating: number;
@@ -210,6 +301,7 @@ export interface Store {
   supportsSilkGarmentBag?: boolean;
   sizingSystem?: StoreSizingSystem;
   location?: StoreLocation;
+  atelierRail?: StoreAtelierRailItem[];
 }
 
 export interface CartItem {
@@ -366,6 +458,8 @@ export interface AssistantConfig {
 export interface WomensFilterState {
   subTab: WomensSubTab;
   season: SeasonTheme;
+  hijabType?: 'all' | HijabTypeId;
+  materialIds?: HijabMaterialId[];
   color: string;
   size: string;
   material: string;
@@ -376,6 +470,14 @@ export interface WomensFilterState {
 
 export interface AccessoriesFilterState {
   subTab: AccessoriesSubTab;
+  season?: SeasonTheme;
+  shoeType?: 'all' | ShoeTypeId;
+  bagType?: 'all' | BagTypeId;
+  materialIds?: (ShoeMaterialId | BagMaterialId)[];
+  soleMaterialId?: 'all' | SoleMaterialId;
+  size?: string;
+  maxPrice?: number;
+  storeId?: string;
   detailOption: AccessoryDetailOption;
   color: string;
   specifyDetails: string;

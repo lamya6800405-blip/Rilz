@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion } from 'motion/react';
+import { AtelierProximityText } from './AtelierProximityText';
 import {
   ChevronDown,
   ChevronLeft,
@@ -283,7 +284,7 @@ function OrderConfirmationDialog({
                   id="atelier-order-confirmation-title"
                   className="font-display text-3xl sm:text-[2.15rem] font-semibold tracking-tight text-[var(--color-text-primary)] leading-tight"
                 >
-                  {copy.title}
+                  <AtelierProximityText>{copy.title}</AtelierProximityText>
                 </h1>
                 <p
                   data-testid="order-confirmation-message"

@@ -7,6 +7,7 @@ import {
   computeEyeAndHeadTracking,
   computeGuidanceLayout,
   createJumpTrajectory,
+  createSpiralActivationTrajectory,
   DEFAULT_ASSISTANT_CONFIG,
   generateLocalAssistantReply,
   GUIDANCE_FLOWS,
@@ -14,6 +15,7 @@ import {
   normalizeAssistantConfig,
   resolveAssistantState,
   sampleJumpTrajectory,
+  sampleSpiralTrajectory,
   selectNextCardTarget,
 } from './assistant-engine';
 
@@ -43,7 +45,7 @@ describe('resolveAssistantState priority hierarchy', () => {
     const state = resolveAssistantState({
       guidanceActive: true,
       chatOpen: true,
-      chatStatus: 'thinking',
+      chatStatus: 'sending',
       isViewTransitioning: true,
       directInteraction: 'tap',
       isScrolling: true,
@@ -518,5 +520,105 @@ describe('corner entrance, jump trajectory physics & dynamic card exploration', 
     });
     assert.equal(chatOverride.mode, 'chat');
     assert.equal(chatOverride.posture, 'standing');
+  });
+});
+
+describe('3D spiral activation sequence trajectory', () => {
+  it('progresses react -> spiraling -> settling -> idle and converges on centered chat anchor across desktop & mobile (LTR & RTL)', () => {
+    const viewports = [
+      { w: 1440, h: 900, isRtl: false, startX: 112, startY: 20, startScale: 0.76 },
+      { w: 1440, h: 900, isRtl: true, startX: 1220, startY: 20, startScale: 0.76 },
+      { w: 390, h: 844, isRtl: false, startX: 290, startY: 560, startScale: 0.74 },
+      { w: 390, h: 844, isRtl: true, startX: 20, startY: 560, startScale: 0.74 },
+    ];
+
+    for (const vp of viewports) {
+      const traj = createSpiralActivationTrajectory({
+        id: 'spiral-test',
+        startX: vp.startX,
+        startY: vp.startY,
+        startScale: vp.startScale,
+        viewportWidth: vp.w,
+        viewportHeight: vp.h,
+        isRtl: vp.isRtl,
+        companionBaseSize: 86,
+        reducedMotion: false,
+        startedAt: 1000,
+      });
+
+      assert.equal(traj.spiralTurns, 2);
+      assert.ok(Math.abs(traj.totalYawRad) > Math.PI * 3.9);
+
+      const react = sampleSpiralTrajectory(traj, 1000 + traj.reactMs * 0.5);
+      assert.equal(react.phase, 'react');
+      assert.equal(react.shouldOpenPanel, false);
+      assert.equal(react.done, false);
+
+      const midSpiral = sampleSpiralTrajectory(
+        traj,
+        1000 + traj.reactMs + traj.spiralMs * 0.45
+      );
+      assert.equal(midSpiral.phase, 'spiraling');
+      assert.equal(midSpiral.shouldOpenPanel, false);
+      assert.ok(Math.abs(midSpiral.yawRad) > 0.2);
+      assert.ok(midSpiral.auraOpacity > 0.3);
+      assert.ok(midSpiral.x >= 8 && midSpiral.y >= 8);
+
+      const nearHandoff = sampleSpiralTrajectory(
+        traj,
+        1000 + traj.totalMs * 0.85
+      );
+      assert.equal(nearHandoff.shouldOpenPanel, true);
+
+      const settling = sampleSpiralTrajectory(
+        traj,
+        1000 + traj.reactMs + traj.spiralMs + traj.settleMs * 0.5
+      );
+      assert.equal(settling.phase, 'settling');
+      assert.equal(settling.shouldOpenPanel, true);
+
+      const done = sampleSpiralTrajectory(traj, 1000 + traj.totalMs + 25);
+      assert.equal(done.done, true);
+      assert.equal(done.phase, 'idle');
+      assert.equal(done.yawRad, 0);
+      assert.equal(done.bankZRad, 0);
+      assert.equal(done.auraOpacity, 0);
+      assert.equal(done.shouldOpenPanel, true);
+      assert.equal(done.x, traj.endX);
+      assert.equal(done.y, traj.endY);
+
+      // End position is horizontally centered above the chat panel
+      const expectedCenterX = vp.w / 2;
+      const actualCenterX = done.x + (86 * done.scale) / 2;
+      assert.ok(Math.abs(actualCenterX - expectedCenterX) <= 3);
+    }
+  });
+
+  it('uses a calm non-spinning glide when reducedMotion is enabled', () => {
+    const traj = createSpiralActivationTrajectory({
+      id: 'spiral-rm',
+      startX: 112,
+      startY: 20,
+      startScale: 0.76,
+      viewportWidth: 1440,
+      viewportHeight: 900,
+      isRtl: false,
+      companionBaseSize: 86,
+      reducedMotion: true,
+      startedAt: 500,
+    });
+
+    assert.equal(traj.spiralTurns, 0);
+    assert.equal(traj.totalYawRad, 0);
+    assert.ok(traj.totalMs <= 300);
+
+    const mid = sampleSpiralTrajectory(traj, 500 + traj.totalMs * 0.5);
+    assert.equal(mid.yawRad, 0);
+    assert.equal(mid.bankZRad, 0);
+    assert.equal(mid.elevationY, 0);
+
+    const done = sampleSpiralTrajectory(traj, 500 + traj.totalMs + 10);
+    assert.equal(done.done, true);
+    assert.equal(done.yawRad, 0);
   });
 });

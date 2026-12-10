@@ -216,6 +216,7 @@ export function buildConfirmedOrder(params: {
   giftWrapping?: boolean;
   giftNote?: string;
   customerId?: string;
+  estimatedDeliveryAt?: string;
   now?: number;
   randomSuffix?: number;
 }): Order | null {
@@ -234,6 +235,7 @@ export function buildConfirmedOrder(params: {
     giftWrapping = false,
     giftNote = '',
     customerId,
+    estimatedDeliveryAt: providedEstimatedDeliveryAt,
     now = Date.now(),
     randomSuffix,
   } = params;
@@ -289,12 +291,18 @@ export function buildConfirmedOrder(params: {
       ? providedFeeDetermined
       : resolvedAddress.trim().length >= 5;
 
+  const defaultEtaOffsetMs = (deliveryMethod === 'express' ? 15 : 25) * 60_000;
+  const resolvedEstimatedDeliveryAt =
+    providedEstimatedDeliveryAt?.trim() ||
+    new Date(now + defaultEtaOffsetMs).toISOString();
+
   return {
     id: `ord-${now}-${code}`,
     orderNumber: `RLZ-${code}`,
     createdAt: new Date(now).toISOString().slice(0, 10),
     status: 'confirmed',
     paymentStatus: paymentMethod === 'card' ? 'paid' : 'pending',
+    estimatedDeliveryAt: resolvedEstimatedDeliveryAt,
     subtotal: resolvedSubtotal,
     discount: resolvedDiscount,
     deliveryFee: resolvedDeliveryFee,

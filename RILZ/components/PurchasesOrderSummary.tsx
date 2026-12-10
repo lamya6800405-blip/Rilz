@@ -20,6 +20,7 @@ import {
   EXPRESS_DELIVERY_FEE,
   type CheckoutInvoiceBreakdown,
 } from '@/lib/catalog-logic';
+import { AtelierProximityText } from './AtelierProximityText';
 
 interface PurchasesOrderSummaryProps {
   t: Translations;
@@ -108,7 +109,7 @@ export function PurchasesOrderSummary({
       className="lg:col-span-5 rounded-[28px] bg-[var(--color-background-secondary)] border border-[var(--color-border)] p-5 sm:p-6 shadow-[var(--shadow-sm)] h-fit"
     >
       <h2 className="font-display text-2xl font-semibold text-[var(--color-text-primary)] pb-3.5 border-b border-[var(--color-border)]">
-        {t.purchases.orderSummaryTitle}
+        <AtelierProximityText>{t.purchases.orderSummaryTitle}</AtelierProximityText>
       </h2>
 
       {/* Section A: Transparent Invoice Breakdown (Subtotal - Discounts + Delivery Fee + Taxes) */}

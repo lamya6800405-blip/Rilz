@@ -13,6 +13,12 @@ import {
   getStoreCardEntranceDelayMs,
   resolveFashionColorHex,
 } from '@/lib/store-atelier';
+import { getHeartWaveMotion } from '@/lib/atelier-motion';
+import {
+  computeDiscountPercent,
+  getLocalizedProductMaterialSummary,
+  getProductTypeDescriptor,
+} from '@/lib/marketplace-taxonomy';
 
 import {
   analyzeProductAvailability,
@@ -97,11 +103,14 @@ export function StoreAtelierProductCard({
 
   const cardShellRef = useRef<HTMLElement | null>(null);
   const imageFrameRef = useRef<HTMLDivElement | null>(null);
+  const heartWaveMotion = getHeartWaveMotion(reducedMotion);
   const heartControls = useAnimationControls();
   const prevFavoriteRef = useRef<boolean>(isFavorite);
   const sparkleTimerRef = useRef<number | null>(null);
   const addedTimerRef = useRef<number | null>(null);
+  const rippleSeqRef = useRef<number>(0);
   const [sparkleBurstKey, setSparkleBurstKey] = useState<number | null>(null);
+  const [activeRippleId, setActiveRippleId] = useState<number | null>(null);
 
   const activeColor = product.colors.includes(selectedColor)
     ? selectedColor
@@ -115,13 +124,19 @@ export function StoreAtelierProductCard({
     const wasFavorite = prevFavoriteRef.current;
     prevFavoriteRef.current = isFavorite;
 
-    if (!wasFavorite && isFavorite && !reducedMotion) {
+    if (!wasFavorite && isFavorite && heartWaveMotion.enabled) {
       heartControls.start({
-        scale: [1, 1.2, 1],
-        transition: { duration: 0.3, times: [0, 0.45, 1], ease: [0.22, 1, 0.36, 1] },
+        scale: [1, 1.22, 1],
+        transition: {
+          duration: heartWaveMotion.popDurationSec,
+          times: [0, 0.42, 1],
+          ease: heartWaveMotion.ease,
+        },
       });
       queueMicrotask(() => {
         setSparkleBurstKey((k) => (k ?? 0) + 1);
+        rippleSeqRef.current += 1;
+        setActiveRippleId(rippleSeqRef.current);
       });
       if (sparkleTimerRef.current !== null) {
         window.clearTimeout(sparkleTimerRef.current);
@@ -129,11 +144,20 @@ export function StoreAtelierProductCard({
       sparkleTimerRef.current = window.setTimeout(() => {
         sparkleTimerRef.current = null;
         setSparkleBurstKey(null);
-      }, 450);
+      }, 520);
     } else if (wasFavorite && !isFavorite) {
-      queueMicrotask(() => setSparkleBurstKey(null));
+      queueMicrotask(() => {
+        setSparkleBurstKey(null);
+        setActiveRippleId(null);
+      });
     }
-  }, [isFavorite, reducedMotion, heartControls]);
+  }, [
+    isFavorite,
+    heartWaveMotion.enabled,
+    heartWaveMotion.popDurationSec,
+    heartWaveMotion.ease,
+    heartControls,
+  ]);
 
   useEffect(() => {
     return () => {
@@ -220,6 +244,12 @@ export function StoreAtelierProductCard({
   const badgeLabel = product.badge?.[language];
   const showingAlternate = Boolean(altImage && isImageHovered && !inspectMode);
   const showingInspectDetail = Boolean(inspectMode && detailImage);
+  const materialSummary = getLocalizedProductMaterialSummary(product, language);
+  const typeDescriptor = getProductTypeDescriptor(product.productTypeId);
+  const discountPercent = computeDiscountPercent(
+    availability.effectivePrice,
+    product.originalPrice
+  );
 
   return (
     <motion.article
@@ -244,6 +274,82 @@ export function StoreAtelierProductCard({
       data-testid={`store-product-card-${product.id}`}
       className="group relative flex flex-col rounded-[26px] bg-[var(--color-surface)] border border-[var(--color-border)] overflow-hidden shadow-[var(--shadow-sm)] transition-shadow duration-200 hover:shadow-[var(--shadow-md)]"
     >
+      {/* Unhurried 980ms Luminous Red Radial Light Wave Originating From Top-Right Heart Out to Card Edges */}
+      <AnimatePresence>
+        {activeRippleId !== null && heartWaveMotion.enabled && (
+          <div
+            key={activeRippleId}
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute inset-0 z-[15] rounded-[26px] overflow-hidden"
+          >
+            <motion.div
+              data-testid="store-heart-like-ripple"
+              data-product-id={product.id}
+              initial={heartWaveMotion.waveInitial}
+              animate={{
+                scale: heartWaveMotion.waveAnimate.scale,
+                opacity: [...heartWaveMotion.waveAnimate.opacity],
+              }}
+              exit={{ opacity: 0 }}
+              transition={{
+                duration: heartWaveMotion.durationSec,
+                ease: heartWaveMotion.ease,
+                opacity: {
+                  duration: heartWaveMotion.durationSec,
+                  times: [...heartWaveMotion.waveOpacityTimes],
+                  ease: 'easeInOut',
+                },
+              }}
+              onAnimationComplete={() => {
+                setActiveRippleId((curr) => (curr === activeRippleId ? null : curr));
+              }}
+              style={{
+                willChange: 'transform, opacity',
+                background:
+                  'radial-gradient(circle, rgba(239, 68, 68, 0.38) 0%, rgba(239, 68, 68, 0.3) 20%, rgba(225, 29, 72, 0.22) 40%, rgba(239, 68, 68, 0.11) 60%, rgba(239, 68, 68, 0.035) 78%, rgba(239, 68, 68, 0.008) 90%, rgba(239, 68, 68, 0) 100%)',
+              }}
+              className="absolute top-[27px] end-[27px] -mt-16 -me-16 w-32 h-32 rounded-full origin-center"
+            />
+            <motion.div
+              initial={{ scale: 0.4, opacity: 0 }}
+              animate={{ scale: 6.2, opacity: [0, 0.9, 0.45, 0] }}
+              exit={{ opacity: 0 }}
+              transition={{
+                duration: heartWaveMotion.originBloomDurationSec,
+                ease: heartWaveMotion.ease,
+                opacity: {
+                  duration: heartWaveMotion.originBloomDurationSec,
+                  times: [0, 0.16, 0.56, 1],
+                  ease: 'easeInOut',
+                },
+              }}
+              style={{
+                willChange: 'transform, opacity',
+                background:
+                  'radial-gradient(circle, rgba(239, 68, 68, 0.52) 0%, rgba(244, 63, 94, 0.24) 32%, rgba(239, 68, 68, 0.06) 62%, rgba(239, 68, 68, 0) 88%)',
+              }}
+              className="absolute top-[27px] end-[27px] -mt-9 -me-9 w-18 h-18 rounded-full origin-center"
+            />
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: [...heartWaveMotion.borderOpacityKeyframes] }}
+              exit={{ opacity: 0 }}
+              transition={{
+                duration: heartWaveMotion.durationSec,
+                times: [...heartWaveMotion.borderOpacityTimes],
+                ease: 'easeInOut',
+              }}
+              style={{
+                willChange: 'opacity',
+                boxShadow:
+                  'inset 0 0 42px 8px rgba(239, 68, 68, 0.26), inset 0 0 0 1.5px rgba(239, 68, 68, 0.42)',
+              }}
+              className="absolute inset-0 rounded-[26px]"
+            />
+          </div>
+        )}
+      </AnimatePresence>
+
       {/* Bounded Photographic Viewport (Untinted, clean overflow boundary for zoom/crossfade) */}
       <div
         ref={imageFrameRef}
@@ -448,7 +554,10 @@ export function StoreAtelierProductCard({
       <div className="flex flex-col flex-1 justify-between gap-3 p-4">
         <div className="space-y-2.5">
           <div className="flex items-center justify-between gap-2 text-xs text-[var(--color-text-secondary)]">
-            <span className="truncate font-medium">{product.material[language]}</span>
+            <span className="truncate font-medium">
+              {typeDescriptor ? `${typeDescriptor.shortLabel[language]} · ` : ''}
+              {materialSummary}
+            </span>
             <span className="inline-flex items-center gap-1 font-semibold tabular-nums shrink-0">
               <Star className="w-3.5 h-3.5 fill-[var(--color-brand-secondary)] text-[var(--color-text-accent)]" />
               {product.rating.toFixed(1)}
@@ -561,7 +670,7 @@ export function StoreAtelierProductCard({
 
         {/* Price & Variant-Aware Add to Bag */}
         <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--color-border-subtle)]">
-          <div className="flex items-baseline gap-2 tabular-nums">
+          <div className="flex flex-wrap items-baseline gap-1.5 tabular-nums">
             <span className="text-base font-bold text-[var(--color-text-primary)]">
               {t.common.currency}
               {availability.effectivePrice}
@@ -570,6 +679,11 @@ export function StoreAtelierProductCard({
               <span className="text-xs line-through text-[var(--color-text-muted)]">
                 {t.common.currency}
                 {product.originalPrice}
+              </span>
+            )}
+            {discountPercent !== null && (
+              <span className="text-[11px] font-semibold text-[var(--color-text-accent)]">
+                -{discountPercent}%
               </span>
             )}
           </div>

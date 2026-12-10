@@ -99,6 +99,76 @@ test('accessories filtering supports watch, necklace, earrings, crown, wreath, a
     specifyDetails: 'pearl',
   });
   assert.ok(pearlDetail.length >= 3);
+
+  const shaylaSummer = filterWomensProducts(SEED_PRODUCTS, {
+    subTab: 'hijabs',
+    hijabType: 'shayla',
+    season: 'summer',
+    color: 'all',
+    size: 'all',
+    material: 'all',
+    style: 'all',
+    length: 'all',
+    maxPrice: 600,
+  });
+  assert.ok(shaylaSummer.length >= 2);
+  assert.ok(shaylaSummer.every((p) => p.womensCategory === 'hijabs' && p.productTypeId === 'shayla'));
+  assert.equal(shaylaSummer.some((p) => p.season === 'winter'), false);
+
+  const modalSilkHijabs = filterWomensProducts(SEED_PRODUCTS, {
+    subTab: 'hijabs',
+    hijabType: 'all',
+    materialIds: ['modal', 'silk'],
+    season: 'all',
+    color: 'all',
+    size: 'all',
+    material: 'all',
+    style: 'all',
+    length: 'all',
+    maxPrice: 600,
+  });
+  assert.ok(modalSilkHijabs.some((p) => p.materialId === 'modal'));
+  assert.ok(modalSilkHijabs.some((p) => p.materialId === 'silk'));
+
+  const winterBootsRubber = filterAccessoriesProducts(SEED_PRODUCTS, {
+    subTab: 'shoes',
+    season: 'winter',
+    shoeType: 'boots',
+    soleMaterialId: 'rubber',
+    size: '39',
+    detailOption: 'all',
+    color: 'all',
+    specifyDetails: '',
+  });
+  assert.ok(winterBootsRubber.length >= 1);
+  assert.ok(winterBootsRubber.every((p) => p.productTypeId === 'boots' && p.soleMaterialId === 'rubber'));
+
+  const everydayBagsSaffiano = filterAccessoriesProducts(SEED_PRODUCTS, {
+    subTab: 'bags',
+    bagType: 'everyday_bags',
+    materialIds: ['saffiano_leather', 'pebbled_caviar_leather'],
+    detailOption: 'all',
+    color: 'all',
+    specifyDetails: '',
+  });
+  assert.ok(everydayBagsSaffiano.length >= 2);
+
+  // Draft products must stay hidden from customer catalog filtering
+  const withDraft = [
+    ...SEED_PRODUCTS,
+    { ...SEED_PRODUCTS[12], id: 'prod-draft-hidden', status: 'draft' as const },
+  ];
+  const visibleHijabs = filterWomensProducts(withDraft, {
+    subTab: 'hijabs',
+    season: 'all',
+    color: 'all',
+    size: 'all',
+    material: 'all',
+    style: 'all',
+    length: 'all',
+    maxPrice: 600,
+  });
+  assert.equal(visibleHijabs.some((p) => p.id === 'prod-draft-hidden'), false);
 });
 
 test('cart calculation applies complimentary shipping over $250 and totals accurately', () => {

@@ -15,6 +15,7 @@ import type {
 } from '@/lib/types';
 import type { Translations } from '@/lib/i18n';
 import { AssistantCharacter } from './AssistantCharacter';
+import { AtelierProximityText } from './AtelierProximityText';
 import { ATELIER_SPRING } from '@/lib/atelier-motion';
 import {
   Dialog,
@@ -131,7 +132,7 @@ export function SettingsModal({
       >
         <DialogHeader className="pe-10 text-start">
           <DialogTitle className="font-display text-2xl sm:text-3xl font-semibold text-[var(--color-text-primary)]">
-            {t.settings.title}
+            <AtelierProximityText>{t.settings.title}</AtelierProximityText>
           </DialogTitle>
           <DialogDescription className="text-xs sm:text-sm text-[var(--color-text-secondary)]">
             {t.settings.subtitle}
@@ -222,6 +223,7 @@ export function SettingsModal({
                 config={assistantConfig}
                 expression="happy"
                 size={60}
+                renderMode="2d"
               />
               <span className="text-xs font-semibold text-[var(--color-text-primary)]">{assistantConfig.name}</span>
             </div>

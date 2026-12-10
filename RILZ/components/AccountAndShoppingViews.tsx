@@ -3,6 +3,7 @@
 import React, { useCallback, useRef, useState, useSyncExternalStore } from 'react';
 import Image from 'next/image';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AtelierProximityText } from './AtelierProximityText';
 import {
   CheckCircle2,
   ChevronDown,
@@ -140,7 +141,7 @@ export function AuthModal({
       >
         <DialogHeader className="pe-10 text-start">
           <DialogTitle className="font-display text-2xl sm:text-3xl font-semibold text-[var(--color-text-primary)]">
-            {t.auth.signInSignUpTitle}
+            <AtelierProximityText>{t.auth.signInSignUpTitle}</AtelierProximityText>
           </DialogTitle>
           <DialogDescription className="text-xs sm:text-sm text-[var(--color-text-secondary)]">
             {t.auth.signInSignUpSubtitle}
@@ -276,8 +277,10 @@ export function FavoritesView({
     <section className="rounded-[34px] bg-[var(--color-surface)] border border-[var(--color-border)] p-6 sm:p-8 shadow-[var(--shadow-sm)] space-y-6">
       <div>
         <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[var(--color-text-primary)] flex items-center gap-2.5">
-          <Heart className="w-7 h-7 fill-[var(--color-heart)] text-[var(--color-heart)]" />
-          {t.favorites.title} ({likedProducts.length})
+          <Heart className="w-7 h-7 fill-[var(--color-heart)] text-[var(--color-heart)] shrink-0" />
+          <AtelierProximityText>
+            {t.favorites.title} ({likedProducts.length})
+          </AtelierProximityText>
         </h1>
         <p className="text-sm text-[var(--color-text-secondary)] mt-1">
           {t.favorites.subtitle}
@@ -677,7 +680,7 @@ export function PurchasesView({
           </div>
           <div>
             <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[var(--color-text-primary)] leading-tight">
-              {t.purchases.title}
+              <AtelierProximityText>{t.purchases.title}</AtelierProximityText>
             </h1>
             <p className="text-xs sm:text-sm text-[var(--color-text-secondary)]">
               {t.purchases.editorialSubtitle}
@@ -1329,7 +1332,9 @@ export function AccountView({
           </div>
           <div>
             <h1 className="font-display text-3xl font-semibold text-[var(--color-text-primary)]">
-              {isGuest ? t.auth.guestStatusTitle : user.name}
+              <AtelierProximityText>
+                {isGuest ? t.auth.guestStatusTitle : user.name}
+              </AtelierProximityText>
             </h1>
             <p className="text-xs font-semibold text-[var(--color-text-secondary)] mt-0.5 flex items-center gap-1.5">
               <Shield className="w-3.5 h-3.5 text-[var(--color-text-accent)]" />

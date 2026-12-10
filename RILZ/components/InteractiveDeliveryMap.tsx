@@ -97,7 +97,7 @@ export function InteractiveDeliveryMap({
     return (
       <div
         data-testid="tracking-map-fallback"
-        className="relative rounded-[24px] border-[1.75px] border-[var(--color-tracking-map-border)] bg-gradient-to-br from-[#EFE0CE] via-[#E8D5C0] to-[#E2CBB2] dark:from-[#2C2025] dark:via-[#34262C] dark:to-[#271C21] p-5 sm:p-6 overflow-hidden"
+        className="relative rounded-[24px] border-2 border-[var(--color-tracking-map-border)] bg-gradient-to-br from-[#EFE0CE] via-[#E8D5C0] to-[#E2CBB2] dark:from-[#2C2025] dark:via-[#34262C] dark:to-[#271C21] p-5 sm:p-6 overflow-hidden"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1.5 max-w-xl">
@@ -130,7 +130,7 @@ export function InteractiveDeliveryMap({
   return (
     <div
       data-testid="interactive-delivery-map"
-      className="relative rounded-[24px] border-[1.75px] border-[var(--color-tracking-map-border)] bg-[#E8D5C0] dark:bg-[#2E2227] overflow-hidden shadow-[var(--shadow-sm)] select-none"
+      className="relative rounded-[24px] border-2 border-[var(--color-tracking-map-border)] bg-[#E8D5C0] dark:bg-[#2E2227] overflow-hidden shadow-[var(--shadow-sm)] select-none"
     >
       {/* Top Bar Inside Map: Title + Zoom Controls */}
       <div className="relative z-20 flex items-center justify-between gap-3 px-4 py-2.5 bg-[#F4E6D6]/90 dark:bg-[#241A1E]/88 backdrop-blur-xs border-b border-[#70263D]/15 dark:border-[#DF9EB1]/15">

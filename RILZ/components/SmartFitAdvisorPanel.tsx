@@ -25,6 +25,7 @@ import type {
   Store,
   WeightUnit,
 } from '@/lib/types';
+import { AtelierProximityText } from './AtelierProximityText';
 import type { Translations } from '@/lib/i18n';
 import {
   REFERENCE_BRAND_OPTIONS,
@@ -444,7 +445,7 @@ export function SmartFitAdvisorPanel({
                 </span>
                 <div className="min-w-0">
                   <h3 className="font-display text-lg font-semibold text-[var(--color-text-primary)] leading-snug">
-                    {sf.panelTitle}
+                    <AtelierProximityText>{sf.panelTitle}</AtelierProximityText>
                   </h3>
                   <p className="text-[11px] text-[var(--color-text-muted)] leading-relaxed">
                     {sf.triggerSubtitle}

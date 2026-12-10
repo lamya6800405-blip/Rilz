@@ -121,3 +121,54 @@ export function getAtelierToastTokens(theme: 'light' | 'dark'): AtelierToastToke
     accent: '#70263D',
   };
 }
+
+export const HEART_WAVE_DURATION_SEC = 0.98;
+export const HEART_ORIGIN_BLOOM_DURATION_SEC = 0.72;
+export const HEART_POP_DURATION_SEC = 0.44;
+
+export interface HeartWaveMotionSpec {
+  enabled: boolean;
+  durationSec: number;
+  originBloomDurationSec: number;
+  popDurationSec: number;
+  ease: readonly [number, number, number, number];
+  waveInitial: { scale: number; opacity: number };
+  waveAnimate: { scale: number; opacity: readonly number[] };
+  waveOpacityTimes: readonly number[];
+  borderOpacityKeyframes: readonly number[];
+  borderOpacityTimes: readonly number[];
+}
+
+export function getHeartWaveMotion(reducedMotion: boolean): HeartWaveMotionSpec {
+  if (reducedMotion) {
+    return {
+      enabled: false,
+      durationSec: 0,
+      originBloomDurationSec: 0,
+      popDurationSec: 0,
+      ease: ATELIER_EASE,
+      waveInitial: { scale: 1, opacity: 0 },
+      waveAnimate: { scale: 1, opacity: [0] },
+      waveOpacityTimes: [0],
+      borderOpacityKeyframes: [0],
+      borderOpacityTimes: [0],
+    };
+  }
+
+  return {
+    enabled: true,
+    durationSec: HEART_WAVE_DURATION_SEC,
+    originBloomDurationSec: HEART_ORIGIN_BLOOM_DURATION_SEC,
+    popDurationSec: HEART_POP_DURATION_SEC,
+    ease: ATELIER_EASE,
+    waveInitial: { scale: 0.35, opacity: 0 },
+    waveAnimate: {
+      scale: 16.5,
+      opacity: [0, 0.95, 0.86, 0.46, 0],
+    },
+    waveOpacityTimes: [0, 0.12, 0.44, 0.76, 1],
+    borderOpacityKeyframes: [0, 0.26, 0.92, 0.52, 0],
+    borderOpacityTimes: [0, 0.22, 0.52, 0.78, 1],
+  };
+}
+

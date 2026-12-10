@@ -27,8 +27,35 @@ export interface TrackingTimelineRow {
 
 export interface EstimatedDeliveryInfo {
   available: boolean;
+  hasExactTimestamp: boolean;
+  targetTimestampMs: number | null;
   formatted: string | null;
   fallbackMessage: string;
+}
+
+export type DeliveryCountdownState =
+  | 'unavailable'
+  | 'date_only'
+  | 'counting_down'
+  | 'expired';
+
+export interface EstimatedDeliveryCountdownInfo {
+  state: DeliveryCountdownState;
+  formattedDateTime: string | null;
+  countdownText: string | null;
+  targetTimestampMs: number | null;
+  remainingMs: number | null;
+  etaKey: string | null;
+  fallbackMessage: string;
+}
+
+export interface StoreContactInfo {
+  storeId: string | null;
+  storeName: string;
+  phone: string | null;
+  telHref: string | null;
+  email: string | null;
+  address: string | null;
 }
 
 export interface OrderTrackingSnapshot {
@@ -106,6 +133,60 @@ export function resolveOrderStore(
     if (byName) return byName;
   }
   return null;
+}
+
+export function resolveStoreContactInfo(
+  order: Pick<Order, 'storeId' | 'items'>,
+  stores: readonly Store[],
+  language: Language
+): StoreContactInfo {
+  const store = resolveOrderStore(order, stores);
+  const storeId = store?.id ?? order.storeId ?? null;
+  const storeName = store?.name[language] ?? order.items[0]?.storeName ?? 'RILZ Atelier';
+  const rawPhone = store?.phone?.trim() || null;
+  let telHref: string | null = null;
+  if (rawPhone) {
+    const normalizedDigits = rawPhone.replace(/[^\d+]/g, '');
+    if (normalizedDigits.length >= 4) {
+      telHref = `tel:${normalizedDigits}`;
+    }
+  }
+  return {
+    storeId,
+    storeName,
+    phone: rawPhone,
+    telHref,
+    email: store?.ownerEmail?.trim() || null,
+    address: store?.location?.address ?? null,
+  };
+}
+
+export function ensureActiveOrderCountdownEtas(
+  orders: readonly Order[],
+  nowMs: number = Date.now()
+): Order[] {
+  let changed = false;
+  const next = orders.map((order) => {
+    if (!isOrderActiveForTrackingButton(order)) {
+      return order;
+    }
+    const existingRaw = (order.estimatedDeliveryAt ?? '').trim();
+    if (existingRaw && !Number.isNaN(Date.parse(existingRaw))) {
+      return order;
+    }
+    const durationMinutes =
+      order.deliveryMethod === 'express'
+        ? 15
+        : order.status === 'shipped'
+        ? 12
+        : 25;
+    changed = true;
+    return {
+      ...order,
+      estimatedDeliveryAt: new Date(nowMs + durationMinutes * 60_000).toISOString(),
+    };
+  });
+  return changed ? next : [...orders];
 }
 
 export function canUserViewOrderPrivateLocation(
@@ -207,12 +288,18 @@ export function formatEstimatedDeliveryTime(
     language === 'ar'
       ? 'سيتوفر وقت التوصيل المتوقع قريباً.'
       : language === 'fr'
-      ? 'Votre heure de livraison estimée sera disponible prochainement.'
-      : 'Your estimated delivery time will be available soon.';
+      ? 'L’heure de livraison estimée sera disponible prochainement.'
+      : 'Estimated delivery time will be available soon.';
 
   const raw = (order.estimatedDeliveryAt ?? order.estimatedDelivery ?? '').trim();
   if (!raw) {
-    return { available: false, formatted: null, fallbackMessage };
+    return {
+      available: false,
+      hasExactTimestamp: false,
+      targetTimestampMs: null,
+      formatted: null,
+      fallbackMessage,
+    };
   }
 
   const locale = language === 'ar' ? 'ar-SA' : language === 'fr' ? 'fr-FR' : 'en-US';
@@ -237,11 +324,19 @@ export function formatEstimatedDeliveryTime(
       });
       return {
         available: true,
+        hasExactTimestamp: false,
+        targetTimestampMs: null,
         formatted: formatter.format(localDate),
         fallbackMessage,
       };
     }
-    return { available: false, formatted: null, fallbackMessage };
+    return {
+      available: false,
+      hasExactTimestamp: false,
+      targetTimestampMs: null,
+      formatted: null,
+      fallbackMessage,
+    };
   }
 
   const normalizedIso = /^\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}/.test(raw)
@@ -249,7 +344,13 @@ export function formatEstimatedDeliveryTime(
     : raw;
   const parsed = new Date(normalizedIso);
   if (Number.isNaN(parsed.getTime())) {
-    return { available: false, formatted: null, fallbackMessage };
+    return {
+      available: false,
+      hasExactTimestamp: false,
+      targetTimestampMs: null,
+      formatted: null,
+      fallbackMessage,
+    };
   }
 
   const formatOptions: Intl.DateTimeFormatOptions = {
@@ -265,8 +366,142 @@ export function formatEstimatedDeliveryTime(
   const formatter = new Intl.DateTimeFormat(locale, formatOptions);
   return {
     available: true,
+    hasExactTimestamp: true,
+    targetTimestampMs: parsed.getTime(),
     formatted: formatter.format(parsed),
     fallbackMessage,
+  };
+}
+
+export function formatCountdownDuration(remainingMs: number, _language?: Language): string {
+  const totalSeconds = Math.max(1, Math.ceil(remainingMs / 1000));
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+  const mm = String(minutes).padStart(2, '0');
+  const ss = String(seconds).padStart(2, '0');
+
+  if (hours >= 1) {
+    const hh = String(hours).padStart(2, '0');
+    return `${hh}:${mm}:${ss}`;
+  }
+
+  return `${mm}:${ss}`;
+}
+
+export function shouldShowTrackingCountdown(order: Pick<Order, 'status'>): boolean {
+  return isOrderActiveForTrackingButton(order);
+}
+
+export function computeEstimatedDeliveryCountdown(
+  order: Pick<Order, 'estimatedDeliveryAt' | 'estimatedDelivery'>,
+  language: Language,
+  nowMs: number = Date.now(),
+  timeZone?: string
+): EstimatedDeliveryCountdownInfo {
+  const info = formatEstimatedDeliveryTime(order, language, timeZone);
+  const rawKey = (order.estimatedDeliveryAt ?? order.estimatedDelivery ?? '').trim() || null;
+
+  if (!info.available) {
+    return {
+      state: 'unavailable',
+      formattedDateTime: null,
+      countdownText: null,
+      targetTimestampMs: null,
+      remainingMs: null,
+      etaKey: null,
+      fallbackMessage: info.fallbackMessage,
+    };
+  }
+
+  if (!info.hasExactTimestamp || info.targetTimestampMs === null) {
+    return {
+      state: 'date_only',
+      formattedDateTime: info.formatted,
+      countdownText: null,
+      targetTimestampMs: null,
+      remainingMs: null,
+      etaKey: rawKey,
+      fallbackMessage: info.fallbackMessage,
+    };
+  }
+
+  const remainingMs = info.targetTimestampMs - nowMs;
+  if (remainingMs <= 0) {
+    const expiredText = '00:00';
+    return {
+      state: 'expired',
+      formattedDateTime: info.formatted,
+      countdownText: expiredText,
+      targetTimestampMs: info.targetTimestampMs,
+      remainingMs: 0,
+      etaKey: rawKey,
+      fallbackMessage: info.fallbackMessage,
+    };
+  }
+
+  return {
+    state: 'counting_down',
+    formattedDateTime: info.formatted,
+    countdownText: formatCountdownDuration(remainingMs, language),
+    targetTimestampMs: info.targetTimestampMs,
+    remainingMs,
+    etaKey: rawKey,
+    fallbackMessage: info.fallbackMessage,
+  };
+}
+
+export function canCustomerConfirmArrival(
+  order: Pick<Order, 'status' | 'estimatedDeliveryAt' | 'estimatedDelivery'>,
+  nowMs: number = Date.now()
+): boolean {
+  if (!isOrderActiveForTrackingButton(order)) {
+    return false;
+  }
+  const eta = formatEstimatedDeliveryTime(order, 'en');
+  return eta.hasExactTimestamp && eta.targetTimestampMs !== null && eta.targetTimestampMs <= nowMs;
+}
+
+export function confirmCustomerOrderArrival(
+  order: Order,
+  nowIso: string = new Date().toISOString(),
+  nowMs?: number
+): Order {
+  const parsedNow = Date.parse(nowIso);
+  const effectiveNowMs =
+    typeof nowMs === 'number' && Number.isFinite(nowMs)
+      ? nowMs
+      : Number.isFinite(parsedNow)
+      ? parsedNow
+      : Date.now();
+
+  if (!canCustomerConfirmArrival(order, effectiveNowMs)) {
+    return order;
+  }
+
+  const displayStamp = nowIso.slice(0, 16).replace('T', ' ');
+  const existingEvents: OrderTrackingEvent[] = order.trackingEvents ? [...order.trackingEvents] : [];
+  return {
+    ...order,
+    status: 'completed',
+    storeAcceptedAt: order.storeAcceptedAt ?? displayStamp,
+    dispatchedAt: order.dispatchedAt ?? displayStamp,
+    deliveredAt: order.deliveredAt ?? displayStamp,
+    courierLocation: undefined,
+    trackingAcknowledgedDelivered: true,
+    trackingEvents: [
+      ...existingEvents,
+      {
+        id: `evt-customer-arrival-${Date.now()}-${existingEvents.length + 1}`,
+        stage: 'delivered',
+        label: {
+          en: 'Delivery Confirmed by Customer',
+          fr: 'Réception confirmée par la cliente',
+          ar: 'أكدت العميلة استلام الطلب',
+        },
+        timestamp: displayStamp,
+      },
+    ],
   };
 }
 
@@ -582,25 +817,32 @@ export function computeFlyFromButtonTransform(
 
 export interface FloatingTrackButtonLayout {
   left: number;
+  top: number | null;
   size: number;
 }
 
 export function computeFloatingTrackButtonPosition(params: {
-  navRect: Pick<RectGeometry, 'left' | 'width' | 'height'>;
+  navRect: Pick<RectGeometry, 'left' | 'width' | 'height'> & { top?: number };
   viewportWidth: number;
   isRtl: boolean;
   gap?: number;
   edgeMargin?: number;
 }): FloatingTrackButtonLayout {
   const { navRect, viewportWidth, isRtl, gap = 12, edgeMargin = 10 } = params;
-  const size = Math.max(54, Math.min(66, Math.round(navRect.height || 58)));
+  // Match the visual proportion of BottomNavBar's 44px circular navigation buttons (+2px outer border)
+  const size = Math.max(44, Math.min(48, Math.round((navRect.height || 60) - 14)));
   const navRight = navRect.left + navRect.width;
   const rawLeft = isRtl ? navRect.left - gap - size : navRight + gap;
   const maxLeft = Math.max(edgeMargin, viewportWidth - size - edgeMargin);
   const clampedLeft = Math.round(Math.max(edgeMargin, Math.min(maxLeft, rawLeft)) * 10) / 10;
+  const top =
+    typeof navRect.top === 'number'
+      ? Math.round((navRect.top + (navRect.height - size) / 2) * 10) / 10
+      : null;
 
   return {
     left: clampedLeft,
+    top,
     size,
   };
 }
@@ -611,7 +853,13 @@ export type OwnerOrderAction =
       type: 'dispatch';
       trackingNumber?: string;
       estimatedDelivery?: string;
+      estimatedDeliveryAt?: string;
       courierLocation?: CourierTelemetry;
+    }
+  | {
+      type: 'update_eta';
+      estimatedDeliveryAt?: string;
+      estimatedDelivery?: string;
     }
   | {
       type: 'update_courier';
@@ -643,7 +891,18 @@ export function applyOwnerOrderAction(
       dispatchedAt: order.dispatchedAt ?? displayStamp,
       ...(action.trackingNumber ? { trackingNumber: action.trackingNumber } : {}),
       ...(action.estimatedDelivery ? { estimatedDelivery: action.estimatedDelivery } : {}),
+      ...(action.estimatedDeliveryAt ? { estimatedDeliveryAt: action.estimatedDeliveryAt } : {}),
       ...(action.courierLocation ? { courierLocation: action.courierLocation } : {}),
+    };
+  }
+
+  if (action.type === 'update_eta') {
+    return {
+      ...order,
+      estimatedDeliveryAt: action.estimatedDeliveryAt,
+      ...(action.estimatedDelivery !== undefined
+        ? { estimatedDelivery: action.estimatedDelivery }
+        : {}),
     };
   }
 

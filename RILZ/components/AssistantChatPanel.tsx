@@ -8,6 +8,7 @@ import type { AssistantConfig, GuidanceFlowId, Language, Product } from '@/lib/t
 import type { Translations } from '@/lib/i18n';
 import { PRODUCT_IMAGES } from '@/lib/media';
 import type { StylingRecommendationItem } from '@/lib/order-confirmation';
+import { AtelierProximityText } from './AtelierProximityText';
 
 export interface CompanionChatMessage {
   id: string;
@@ -97,7 +98,7 @@ export function AssistantChatPanel({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.22 }}
             onClick={onClose}
-            className="fixed inset-0 z-40 bg-[var(--color-overlay)] backdrop-blur-[2px]"
+            className="fixed inset-0 z-40 bg-[var(--color-overlay)]"
             aria-hidden="true"
           />
 
@@ -126,7 +127,7 @@ export function AssistantChatPanel({
             <div className="flex items-center justify-between gap-3 px-5 pt-6 pb-3.5 bg-[var(--color-background-secondary)] border-b border-[var(--color-border)]">
               <div className="min-w-0">
                 <h2 className="font-display text-xl sm:text-2xl font-semibold text-[var(--color-text-primary)] flex items-center gap-2">
-                  <span>{config.name}</span>
+                  <AtelierProximityText>{config.name}</AtelierProximityText>
                   <Sparkles className="w-4 h-4 text-[var(--color-text-accent)] shrink-0" />
                 </h2>
                 <p className="text-xs text-[var(--color-text-secondary)] truncate">

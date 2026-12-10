@@ -95,7 +95,8 @@ export function BottomNavBar({
       label: t.bottomBar.rilz,
       icon: (
         <PlayCircle
-          className="w-[19px] h-[19px] shrink-0 text-[var(--color-brand-accent)]"
+          data-testid="bottom-rilz-icon"
+          className="w-[19px] h-[19px] shrink-0 text-[var(--color-rilz-outline)]"
           fill="none"
           strokeWidth={2}
         />
@@ -148,7 +149,7 @@ export function BottomNavBar({
       aria-label="Persistent Bottom Navigation"
       className={`fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] z-40 inline-flex items-center gap-1.5 sm:gap-3 rounded-full bg-[var(--color-nav)] backdrop-blur-md border border-[var(--color-border)] px-2 sm:px-2.5 py-1.5 sm:py-2 shadow-[var(--shadow-lg)] transition-[left,max-width] duration-300 ${
         hasFloatingTrackButton
-          ? 'left-[calc(50%-34px)] rtl:left-[calc(50%+34px)] sm:left-1/2 sm:rtl:left-1/2 -translate-x-1/2 max-w-[calc(100vw-88px)] sm:max-w-[calc(100vw-168px)]'
+          ? 'left-[calc(50%-28px)] rtl:left-[calc(50%+28px)] sm:left-1/2 sm:rtl:left-1/2 -translate-x-1/2 max-w-[calc(100vw-76px)] sm:max-w-[calc(100vw-160px)]'
           : 'left-1/2 -translate-x-1/2 max-w-[calc(100vw-24px)]'
       }`}
     >
@@ -196,10 +197,10 @@ export function BottomNavBar({
             onClick={() => onNavigate(item.id)}
             aria-label={item.label}
             aria-current={active ? 'page' : undefined}
-            className={`relative inline-flex items-center justify-center h-11 min-w-[44px] rounded-full shrink-0 focus-visible:outline-2 focus-visible:outline-[var(--color-focus-ring)] ${buttonTransitionClass} ${
+            className={`relative inline-flex items-center justify-center h-11 min-w-[44px] rounded-full shrink-0 outline-none focus:outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-tracking-button-border)] ${buttonTransitionClass} ${
               active
-                ? 'px-3.5 sm:px-4 gap-2 bg-[var(--color-brand-secondary-soft)] ring-1 ring-[var(--color-brand-secondary)] shadow-xs'
-                : 'px-[12px] sm:px-[12.5px] gap-0 bg-[var(--color-surface-muted)] hover:bg-[var(--color-hover)]'
+                ? 'px-3.5 sm:px-4 gap-2 bg-[var(--color-brand-secondary-soft)] border border-[var(--color-tracking-button-border)] shadow-xs'
+                : 'px-[12px] sm:px-[12.5px] gap-0 bg-[var(--color-surface-muted)] hover:bg-[var(--color-hover)] border border-[var(--color-tracking-button-border)]/55'
             }`}
           >
             {item.labelFirst ? (

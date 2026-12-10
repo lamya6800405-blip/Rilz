@@ -49,6 +49,7 @@ export function FloatingOrderTrackButton({
       const layout = computeFloatingTrackButtonPosition({
         navRect: {
           left: navRect.left,
+          top: navRect.top,
           width: navRect.width,
           height: navRect.height,
         },
@@ -60,6 +61,10 @@ export function FloatingOrderTrackButton({
 
       wrapperEl.style.left = `${layout.left}px`;
       wrapperEl.style.right = 'auto';
+      if (layout.top !== null) {
+        wrapperEl.style.top = `${layout.top}px`;
+        wrapperEl.style.bottom = 'auto';
+      }
       if (btnEl) {
         btnEl.style.width = `${layout.size}px`;
         btnEl.style.height = `${layout.size}px`;
@@ -100,70 +105,71 @@ export function FloatingOrderTrackButton({
         <motion.div
           ref={wrapperRef}
           key="rilz-floating-track-wrapper"
-          initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.78, y: 10 }}
-          animate={
-            isModalOpen
-              ? { opacity: 0, scale: 1, y: 0 }
-              : { opacity: 1, scale: 1, y: 0 }
-          }
-          exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.78, y: 8 }}
+          initial={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.8, y: 8 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.8, y: 8 }}
           transition={
             reducedMotion
               ? { duration: 0.14 }
-              : { duration: 0.38, ease: [0.22, 1, 0.36, 1] }
+              : { duration: 0.34, ease: [0.22, 1, 0.36, 1] }
           }
-          className={`fixed bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] left-[calc(50%+155px)] rtl:left-auto rtl:right-[calc(50%+155px)] z-40 ${
-            isModalOpen ? 'pointer-events-none' : 'pointer-events-auto'
-          }`}
+          className="fixed bottom-[calc(1.375rem+env(safe-area-inset-bottom,0px))] left-[calc(50%+148px)] rtl:left-auto rtl:right-[calc(50%+148px)] z-40"
         >
-          <button
-            ref={buttonRef}
-            type="button"
-            onClick={onOpen}
-            tabIndex={isModalOpen ? -1 : 0}
-            aria-hidden={isModalOpen}
-            data-testid="floating-order-track-btn"
-            aria-label={t.purchases.tracking.floatingButtonAria}
-            title={t.purchases.tracking.floatingButtonTitle}
-            aria-expanded={isModalOpen}
-            className="group relative inline-flex items-center justify-center w-[58px] h-[58px] sm:w-[62px] sm:h-[62px] rounded-full bg-[var(--color-nav)] backdrop-blur-md border-[1.75px] border-[var(--color-tracking-button-border)] shadow-[0_10px_28px_rgba(38,26,30,0.14),0_0_0_1px_rgba(97,157,198,0.16)] hover:shadow-[0_14px_34px_rgba(38,26,30,0.18),0_0_0_3px_rgba(97,157,198,0.22)] hover:-translate-y-0.5 active:scale-95 transition-[transform,box-shadow,background-color] duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-tracking-button-border)]"
+          {/* Instant atomic handoff container (zero opacity transition) so close animation never vanishes/flickers */}
+          <div
+            style={{
+              opacity: isModalOpen ? 0 : 1,
+              visibility: isModalOpen ? 'hidden' : 'visible',
+              pointerEvents: isModalOpen ? 'none' : 'auto',
+            }}
           >
-            {/* Subtle warm ivory inner halo */}
-            <span
-              aria-hidden="true"
-              className="absolute inset-[3px] rounded-full border border-[rgba(112,38,61,0.12)] dark:border-[rgba(223,158,177,0.16)] pointer-events-none"
-            />
-
-            <MapPin
-              className="w-[22px] h-[22px] text-[#70263D] dark:text-[#DF9EB1] transition-transform duration-200 group-hover:scale-105"
-              strokeWidth={1.6}
-              aria-hidden="true"
-            />
-
-            {/* Subtle active delivery pulse ONLY when genuinely in transit */}
-            {inTransit && (
-              <span
+            <button
+              ref={buttonRef}
+              type="button"
+              onClick={onOpen}
+              tabIndex={isModalOpen ? -1 : 0}
+              aria-hidden={isModalOpen}
+              data-testid="floating-order-track-btn"
+              aria-label={t.purchases.tracking.floatingButtonAria}
+              title={t.purchases.tracking.floatingButtonTitle}
+              aria-expanded={isModalOpen}
+              className="group relative inline-flex items-center justify-center w-[46px] h-[46px] sm:w-[48px] sm:h-[48px] rounded-full bg-[var(--color-surface-muted)] hover:bg-[var(--color-surface-muted)] active:bg-[var(--color-surface-muted)] focus:bg-[var(--color-surface-muted)] focus-visible:bg-[var(--color-surface-muted)] border-[1.75px] border-[var(--color-tracking-button-border)] shadow-[var(--shadow-sm)] active:scale-95 transition-[transform,box-shadow] duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-focus-ring)]"
+            >
+              <MapPin
+                data-testid="floating-order-track-pin-icon"
+                className="w-[19px] h-[19px] text-[var(--color-location-pin)] transition-transform duration-200 group-hover:scale-105"
+                strokeWidth={2}
                 aria-hidden="true"
-                data-testid="floating-track-in-transit-dot"
-                className="absolute bottom-2.5 end-2.5 flex h-2.5 w-2.5"
-              >
-                {!reducedMotion && (
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#70263D] dark:bg-[#E8B9C8] opacity-55" />
-                )}
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#70263D] dark:bg-[#E8B9C8] ring-2 ring-[#FFFDF9] dark:ring-[#261A1E]" />
-              </span>
-            )}
+              />
 
-            {/* Compact active count badge ONLY when 2+ active orders exist */}
-            {activeOrderCount > 1 && (
-              <span
-                data-testid="floating-track-count-badge"
-                className="pointer-events-none absolute -top-1 -end-1 inline-flex items-center justify-center min-w-[20px] h-[20px] px-1 rounded-full bg-[#70263D] text-[#FAF4EC] text-[10px] font-bold tabular-nums leading-none shadow-xs border border-[#FFFDF9] dark:border-[#261A1E]"
-              >
-                {activeOrderCount}
-              </span>
-            )}
-          </button>
+              {/* Subtle active delivery dot ONLY when genuinely in transit */}
+              {inTransit && (
+                <span
+                  aria-hidden="true"
+                  data-testid="floating-track-in-transit-dot"
+                  className="absolute bottom-1.5 end-1.5 flex h-2 w-2"
+                >
+                  {!reducedMotion && (
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[var(--color-brand-accent)]/45 opacity-70" />
+                  )}
+                  <span
+                    data-testid="floating-track-in-transit-dot-core"
+                    className="relative inline-flex rounded-full h-2 w-2 box-border bg-[var(--color-brand-accent)] border-[1.5px] border-[var(--color-surface-muted)]"
+                  />
+                </span>
+              )}
+
+              {/* Compact active count badge ONLY when 2+ active orders exist */}
+              {activeOrderCount > 1 && (
+                <span
+                  data-testid="floating-track-count-badge"
+                  className="pointer-events-none absolute -top-1 -end-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-[var(--color-button-primary)] text-[var(--color-button-primary-text)] text-[10px] font-bold tabular-nums leading-none shadow-xs border border-[var(--color-surface)]"
+                >
+                  {activeOrderCount}
+                </span>
+              )}
+            </button>
+          </div>
         </motion.div>
       )}
     </AnimatePresence>

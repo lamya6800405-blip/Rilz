@@ -16,6 +16,7 @@ import {
 } from './AtelierMotion';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { AtelierProximityText } from './AtelierProximityText';
 import type {
   Language,
   Product,
@@ -64,7 +65,7 @@ export function StoresSection({
       <AtelierReveal>
         <div className="rounded-[32px] bg-[var(--color-surface)] border border-[var(--color-border)] p-6 sm:p-8 shadow-[var(--shadow-sm)]">
           <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[var(--color-text-primary)]">
-            {t.stores.title}
+            <AtelierProximityText>{t.stores.title}</AtelierProximityText>
           </h1>
           <p className="text-sm text-[var(--color-text-secondary)] mt-1 max-w-2xl">
             {t.stores.subtitle}
@@ -424,7 +425,7 @@ export function CreateStoreSection({
               {t.createStore.eyebrow}
             </p>
             <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[var(--color-text-primary)] tracking-tight">
-              {t.createStore.title}
+              <AtelierProximityText>{t.createStore.title}</AtelierProximityText>
             </h1>
             <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed">
               {t.createStore.subtitle}

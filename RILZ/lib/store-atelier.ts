@@ -11,7 +11,9 @@ export type StoreLayoutVariant =
   | 'editorial-split'
   | 'serene-monograph'
   | 'seasonal-diptych'
-  | 'macro-atelier';
+  | 'macro-atelier'
+  | 'veil-sanctuary'
+  | 'leather-atelier';
 
 export interface StoreMoodBoardTile {
   id: string;
@@ -381,6 +383,161 @@ export const STORE_ATELIER_PROFILES: Record<string, StoreAtelierProfile> = {
       },
     ],
   },
+  'store-safa-veil': {
+    storeId: 'store-safa-veil',
+    monogram: 'SV',
+    heritageOrigin: {
+      en: 'Dubai · Istanbul',
+      fr: 'Dubaï · Istanbul',
+      ar: 'دبي · إسطنبول',
+    },
+    fashionCategory: {
+      en: 'Modest Hijabs, Modal Shaylas & Couture Khimars',
+      fr: 'Hijabs Modestes, Châles Modal & Khimars',
+      ar: 'الحجابات الفاخرة والشيلات والخمارات',
+    },
+    brandStory: {
+      en: 'Safa Veil & Silk curates lightweight modal wraps, hand-rolled silk square hijabs, breathable sports scarves, and flowing khimar silhouettes designed for effortless poise.',
+      fr: 'Maison Safa imagine des châles en modal aérien, foulards carrés en soie roulottés main et khimars fluides d\'une grande douceur.',
+      ar: 'تقدّم دار صفا شيلات المودال الخفيفة والإيشاربات المربعة من الحرير والخمارات المنسدلة بتصاميم تجمع الراحة والرصانة.',
+    },
+    designPhilosophy: {
+      en: 'Every weave is chosen for breathable comfort, opaque drape, and gentle sheen across warm afternoons and winter evenings.',
+      fr: 'Chaque tissage est choisi pour sa respirabilité, son opacité soignée et son éclat discret en toute saison.',
+      ar: 'يُختار كل نسيج بعناية ليوفر التهوية المثالية والثبات والتغطية المريحة طوال العام.',
+    },
+    collectionInspiration: {
+      en: 'Desert rose stone, cool sage courtyard foliage, and luminous pearl oyster silk.',
+      fr: 'Pierre rose du désert, feuillage sauge et soie nacrée lumineuse.',
+      ar: 'حجر الورد الصحراوي وأوراق الميرمية الهادئة ولمعة الحرير اللؤلؤي.',
+    },
+    storyMediaKey: 'hijab_modal_shayla',
+    hasAmbientCinemagraph: false,
+    storyVideoUrl: null,
+    layoutVariant: 'veil-sanctuary',
+    paletteSwatches: [
+      { name: { en: 'Blush Sand', fr: 'Sable Rosé', ar: 'رملي وردي' }, hex: '#D8B3A0' },
+      { name: { en: 'Champagne Silk', fr: 'Soie Champagne', ar: 'حرير شامبانيا' }, hex: '#EFE0CE' },
+      { name: { en: 'Dusty Sage', fr: 'Sauge Douce', ar: 'أخضر هادئ' }, hex: '#889982' },
+    ],
+    moodBoard: [
+      {
+        id: 'safa-shayla',
+        imageKey: 'hijab_modal_shayla',
+        aspect: 'portrait',
+        caption: {
+          en: 'Featherlight Modal Drape',
+          fr: 'Drapé Modal Aérien',
+          ar: 'انسيابية المودال الخفيف',
+        },
+        note: {
+          en: 'Soft plant-fiber breathability',
+          fr: 'Fibre végétale douce et respirante',
+          ar: 'ألياف نباتية ناعمة ومريحة',
+        },
+      },
+      {
+        id: 'safa-satin-khimar',
+        imageKey: 'hijab_satin_khimar',
+        aspect: 'portrait',
+        caption: {
+          en: 'Silk Satin & Crepe Finishes',
+          fr: 'Finitions Satin de Soie & Crêpe',
+          ar: 'تشطيبات الساتان الحريري والكريب',
+        },
+        note: {
+          en: 'Day-to-evening modest textile library',
+          fr: 'Matières modestes du jour au soir',
+          ar: 'مكتبة خامات محتشمة للنهار والسهرة',
+        },
+      },
+    ],
+  },
+  'store-maison-marche': {
+    storeId: 'store-maison-marche',
+    monogram: 'AM',
+    heritageOrigin: {
+      en: 'Florence · Paris',
+      fr: 'Florence · Paris',
+      ar: 'فلورنسا · باريس',
+    },
+    fashionCategory: {
+      en: 'Artisanal Footwear & Structured Leather Bags',
+      fr: 'Souliers Artisanaux & Maroquinerie Structurée',
+      ar: 'الأحذية الحرفية وحقائب الجلد المنظمة',
+    },
+    brandStory: {
+      en: 'Atelier Marché pairs Florentine cobbling with Parisian saddlery—sculpting full-grain winter boots, blush suede flats, pebbled everyday totes, and evening mini bags.',
+      fr: 'Atelier Marché unit savoir-faire bottier florentin et maroquinerie parisienne : bottines en cuir pleine fleur, ballerines en daim et cabas grainés.',
+      ar: 'يجمع أتيليه مارشيه بين صناعة الأحذية الفلورنسية وفن الحقائب الباريسية لتقديم أبوات شتوية وشنط توت وميني باق متقنة.',
+    },
+    designPhilosophy: {
+      en: 'Honest natural hides, resilient rubber and cork soles, and hand-painted leather edges built to age with grace.',
+      fr: 'Cuirs nobles, semelles caoutchouc ou liège durables et tranches cirées à la main.',
+      ar: 'جلود طبيعية منتقاة ونعال مطاط وفلين متينة وحواف مصقولة يدوياً.',
+    },
+    collectionInspiration: {
+      en: 'Sunlit limestone arcades, deep burgundy saddle leather, and delicate crochet resort bags.',
+      fr: 'Arcades calcaires ensoleillées, cuir bordeaux profond et pochettes crochet estivales.',
+      ar: 'أقواس الحجر الدافئ والجلد العنابي العميق وحقائب الكروشيه الصيفية.',
+    },
+    storyMediaKey: 'bags_everyday_tote',
+    hasAmbientCinemagraph: false,
+    storyVideoUrl: null,
+    layoutVariant: 'leather-atelier',
+    paletteSwatches: [
+      { name: { en: 'Warm Sand', fr: 'Sable Chaud', ar: 'رملي دافئ' }, hex: '#C6A37E' },
+      { name: { en: 'Saddle Burgundy', fr: 'Bordeaux Sellier', ar: 'عنابي سادل' }, hex: '#5D1E2D' },
+      { name: { en: 'Blush Suede', fr: 'Daim Poudré', ar: 'سويد وردي' }, hex: '#D8A39D' },
+    ],
+    moodBoard: [
+      {
+        id: 'marche-tote',
+        imageKey: 'bags_everyday_tote',
+        aspect: 'portrait',
+        caption: {
+          en: 'Structured Pebbled Calfskin',
+          fr: 'Cuir de Veau Grainé Structuré',
+          ar: 'جلد عجل محبب متماسك',
+        },
+        note: {
+          en: 'Brushed champagne hardware',
+          fr: 'Fermoir champagne brossé',
+          ar: 'قفل معدني بلون الشامبانيا',
+        },
+      },
+      {
+        id: 'marche-boots',
+        imageKey: 'shoes_winter_boots',
+        aspect: 'portrait',
+        caption: {
+          en: 'Full-Grain Winter Craft',
+          fr: 'Bottines Hiver Pleine Fleur',
+          ar: 'بوت شتوي من الجلد الطبيعي',
+        },
+        note: {
+          en: 'Grip-tested natural rubber sole',
+          fr: 'Semelle caoutchouc haute adhérence',
+          ar: 'نعل مطاطي متين مانع للانزلاق',
+        },
+      },
+      {
+        id: 'marche-evening',
+        imageKey: 'bags_evening_clutch',
+        aspect: 'portrait',
+        caption: {
+          en: 'Nappa Mini & Crochet Clutch',
+          fr: 'Mini Nappa & Pochette Crochet',
+          ar: 'ميني باق نابا وكلاتش كروشيه',
+        },
+        note: {
+          en: 'From sunset cocktail to gala dinner',
+          fr: 'Du cocktail estival aux soirées habillées',
+          ar: 'من الخروجات الصيفية إلى السهرات',
+        },
+      },
+    ],
+  },
 };
 
 export const PRODUCT_ATELIER_MEDIA: Record<string, ProductAtelierMediaKeys> = {
@@ -494,28 +651,34 @@ export function getStoreCollectionTabs(
   storeProducts: Product[],
   orders: Order[]
 ): StoreCollectionTabDescriptor[] {
+  const visibleProducts = storeProducts.filter((p) => p.status !== 'draft');
   const orderQty = buildOrderQuantityByProduct(orders);
 
-  const bestsellersCount = storeProducts.filter((p) =>
+  const bestsellersCount = visibleProducts.filter((p) =>
     isProductBestseller(p, orderQty)
   ).length;
-  const exclusiveCount = storeProducts.filter((p) =>
+  const exclusiveCount = visibleProducts.filter((p) =>
     isProductExclusiveDrop(p)
   ).length;
 
   const tabs: StoreCollectionTabDescriptor[] = [
-    { id: 'all', kind: 'all', labelKey: 'tabAll', count: storeProducts.length },
+    { id: 'all', kind: 'all', labelKey: 'tabAll', count: visibleProducts.length },
     { id: 'bestsellers', kind: 'bestsellers', labelKey: 'tabBestsellers', count: bestsellersCount },
     { id: 'exclusive', kind: 'exclusive', labelKey: 'tabExclusive', count: exclusiveCount },
   ];
 
   const womensCats = new Set(
-    storeProducts
+    visibleProducts
       .map((p) => p.womensCategory)
       .filter((c): c is NonNullable<Product['womensCategory']> => Boolean(c))
   );
-  const summerCount = storeProducts.filter((p) => p.season === 'summer').length;
-  const winterCount = storeProducts.filter((p) => p.season === 'winter').length;
+  const accCats = new Set(
+    visibleProducts
+      .map((p) => p.accessoryCategory)
+      .filter((c): c is NonNullable<Product['accessoryCategory']> => Boolean(c))
+  );
+  const summerCount = visibleProducts.filter((p) => p.season === 'summer').length;
+  const winterCount = visibleProducts.filter((p) => p.season === 'winter').length;
 
   const pushWomensCatTabs = () => {
     const order: Array<{ cat: NonNullable<Product['womensCategory']>; key: string }> = [
@@ -523,6 +686,7 @@ export function getStoreCollectionTabs(
       { cat: 'dresses', key: 'catDresses' },
       { cat: 'casual', key: 'catCasual' },
       { cat: 'abayas', key: 'catAbayas' },
+      { cat: 'hijabs', key: 'catHijabs' },
     ];
     for (const item of order) {
       if (womensCats.has(item.cat)) {
@@ -530,42 +694,28 @@ export function getStoreCollectionTabs(
           id: `wcat:${item.cat}`,
           kind: 'category',
           labelKey: item.key,
-          count: storeProducts.filter((p) => p.womensCategory === item.cat).length,
+          count: visibleProducts.filter((p) => p.womensCategory === item.cat).length,
         });
       }
     }
   };
 
-  if (womensCats.size >= 3) {
-    pushWomensCatTabs();
-    return tabs;
-  }
-
-  // Add seasonal collections naturally if store contrasts Summer & Winter edits
-  if (summerCount > 0 && winterCount > 0) {
-    tabs.push({ id: 'season:summer', kind: 'season', labelKey: 'seasonSummer', count: summerCount });
-    tabs.push({ id: 'season:winter', kind: 'season', labelKey: 'seasonWinter', count: winterCount });
-    return tabs;
-  }
-
-  if (womensCats.size > 1) {
-    pushWomensCatTabs();
-    return tabs;
-  }
-
-  const accCats = new Set(
-    storeProducts
-      .map((p) => p.accessoryCategory)
-      .filter((c): c is NonNullable<Product['accessoryCategory']> => Boolean(c))
-  );
-  if (accCats.size > 1) {
-    const watchCount = storeProducts.filter((p) => p.accessoryCategory === 'watch').length;
-    const jewelryCount = storeProducts.filter(
+  const pushAccCatTabs = () => {
+    const shoesCount = visibleProducts.filter((p) => p.accessoryCategory === 'shoes').length;
+    const bagsCount = visibleProducts.filter((p) => p.accessoryCategory === 'bags').length;
+    const watchCount = visibleProducts.filter((p) => p.accessoryCategory === 'watch').length;
+    const jewelryCount = visibleProducts.filter(
       (p) => p.accessoryCategory === 'necklace' || p.accessoryCategory === 'earrings'
     ).length;
-    const crownCount = storeProducts.filter(
+    const crownCount = visibleProducts.filter(
       (p) => p.accessoryCategory === 'crown' || p.accessoryCategory === 'wreath'
     ).length;
+    if (shoesCount > 0) {
+      tabs.push({ id: 'acat:shoes', kind: 'category', labelKey: 'catShoes', count: shoesCount });
+    }
+    if (bagsCount > 0) {
+      tabs.push({ id: 'acat:bags', kind: 'category', labelKey: 'catBags', count: bagsCount });
+    }
     if (watchCount > 0) {
       tabs.push({ id: 'acat:watch', kind: 'category', labelKey: 'catWatches', count: watchCount });
     }
@@ -575,6 +725,29 @@ export function getStoreCollectionTabs(
     if (crownCount > 0) {
       tabs.push({ id: 'acat:crowns', kind: 'category', labelKey: 'catCrowns', count: crownCount });
     }
+  };
+
+  if (womensCats.size >= 3) {
+    pushWomensCatTabs();
+    if (accCats.size > 0) {
+      pushAccCatTabs();
+    }
+    return tabs;
+  }
+
+  // Add seasonal collections naturally if store contrasts Summer & Winter edits without mixing into multiple cats
+  if (summerCount > 0 && winterCount > 0 && womensCats.size <= 2 && accCats.size === 0) {
+    tabs.push({ id: 'season:summer', kind: 'season', labelKey: 'seasonSummer', count: summerCount });
+    tabs.push({ id: 'season:winter', kind: 'season', labelKey: 'seasonWinter', count: winterCount });
+    return tabs;
+  }
+
+  if (womensCats.size > 1) {
+    pushWomensCatTabs();
+  }
+
+  if (accCats.size > 1) {
+    pushAccCatTabs();
   }
 
   return tabs;
@@ -586,44 +759,51 @@ export function filterStoreCollectionProducts(params: {
   collectionId: string;
 }): Product[] {
   const { storeProducts, orders, collectionId } = params;
-  if (collectionId === 'all') return storeProducts;
+  const visibleProducts = storeProducts.filter((p) => p.status !== 'draft');
+  if (collectionId === 'all') return visibleProducts;
 
   if (collectionId === 'bestsellers') {
     const orderQty = buildOrderQuantityByProduct(orders);
-    return storeProducts.filter((p) => isProductBestseller(p, orderQty));
+    return visibleProducts.filter((p) => isProductBestseller(p, orderQty));
   }
 
   if (collectionId === 'exclusive') {
-    return storeProducts.filter((p) => isProductExclusiveDrop(p));
+    return visibleProducts.filter((p) => isProductExclusiveDrop(p));
   }
 
   if (collectionId === 'season:summer') {
-    return storeProducts.filter((p) => p.season === 'summer');
+    return visibleProducts.filter((p) => p.season === 'summer');
   }
   if (collectionId === 'season:winter') {
-    return storeProducts.filter((p) => p.season === 'winter');
+    return visibleProducts.filter((p) => p.season === 'winter');
   }
 
   if (collectionId.startsWith('wcat:')) {
     const cat = collectionId.slice('wcat:'.length);
-    return storeProducts.filter((p) => p.womensCategory === cat);
+    return visibleProducts.filter((p) => p.womensCategory === cat);
   }
 
+  if (collectionId === 'acat:shoes') {
+    return visibleProducts.filter((p) => p.accessoryCategory === 'shoes');
+  }
+  if (collectionId === 'acat:bags') {
+    return visibleProducts.filter((p) => p.accessoryCategory === 'bags');
+  }
   if (collectionId === 'acat:watch') {
-    return storeProducts.filter((p) => p.accessoryCategory === 'watch');
+    return visibleProducts.filter((p) => p.accessoryCategory === 'watch');
   }
   if (collectionId === 'acat:jewelry') {
-    return storeProducts.filter(
+    return visibleProducts.filter(
       (p) => p.accessoryCategory === 'necklace' || p.accessoryCategory === 'earrings'
     );
   }
   if (collectionId === 'acat:crowns') {
-    return storeProducts.filter(
+    return visibleProducts.filter(
       (p) => p.accessoryCategory === 'crown' || p.accessoryCategory === 'wreath'
     );
   }
 
-  return storeProducts;
+  return visibleProducts;
 }
 
 const STANDARD_SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL'] as const;

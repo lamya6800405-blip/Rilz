@@ -74,14 +74,17 @@ describe('Create Store Studio — Pure Logic', () => {
     assert.deepEqual(validErrors, {});
   });
 
-  it('filters categories and supported sizes strictly by department', () => {
+  it('filters categories and supported sizes strictly by department and category', () => {
     assert.deepEqual(getCategoriesForDepartment('womens'), [
       'dresses',
       'abayas',
+      'hijabs',
       'casual',
       'evening',
     ]);
     assert.deepEqual(getCategoriesForDepartment('accessories'), [
+      'shoes',
+      'bags',
       'watch',
       'necklace',
       'earrings',
@@ -95,6 +98,51 @@ describe('Create Store Studio — Pure Logic', () => {
       'S',
       'M',
     ]);
+  });
+
+  it('validates hijabs, shoes with sole material, and bags cleanly without leaking sole material onto bags', () => {
+    const shoeQueue = upsertDraftProduct(
+      [],
+      {
+        ...createInitialProductEditorDraft('accessories'),
+        name: 'Velvet Winter Heel',
+        price: '250',
+        originalPrice: '310',
+        stock: '8',
+        status: 'draft',
+        accessoryCategory: 'shoes',
+        productTypeId: 'heels',
+        materialId: 'velvet',
+        materialIds: ['velvet'],
+        soleMaterialId: 'eva_foam',
+        sizes: ['37', '38', '39'],
+      },
+      'Maison Test'
+    );
+    assert.equal(shoeQueue[0].accessoryCategory, 'shoes');
+    assert.equal(shoeQueue[0].soleMaterialId, 'eva_foam');
+    assert.equal(shoeQueue[0].originalPrice, 310);
+    assert.equal(shoeQueue[0].stock, 8);
+    assert.equal(shoeQueue[0].status, 'draft');
+
+    // Non-shoe bags must never store soleMaterialId even if leftover in draft state
+    const bagQueue = upsertDraftProduct(
+      [],
+      {
+        ...createInitialProductEditorDraft('accessories'),
+        name: 'Saffiano Day Tote',
+        price: '320',
+        accessoryCategory: 'bags',
+        productTypeId: 'everyday_bags',
+        materialId: 'saffiano_leather',
+        soleMaterialId: 'rubber',
+        dimensions: '32 x 24 x 12 cm',
+        sizes: ['Medium Tote'],
+      },
+      'Maison Test'
+    );
+    assert.equal(bagQueue[0].soleMaterialId, undefined);
+    assert.equal(bagQueue[0].dimensions, '32 x 24 x 12 cm');
   });
 
   it('validates products and supports edit-in-place without duplicating queue items', () => {

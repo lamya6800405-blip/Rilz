@@ -45,6 +45,7 @@ import {
   type RilzFeedTab,
   type RilzVideoReel,
 } from '@/lib/rilz-videos';
+import { AtelierProximityText } from './AtelierProximityText';
 
 const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
 const DATA_URL_PERSIST_LIMIT_BYTES = 2.5 * 1024 * 1024;
@@ -567,7 +568,7 @@ export function RilzVideosView({
                 </div>
                 <div className="space-y-1.5">
                   <h2 className="font-display text-2xl font-semibold text-[var(--color-text-primary)]">
-                    {t.rilzVideos.emptyFollowingTitle}
+                    <AtelierProximityText>{t.rilzVideos.emptyFollowingTitle}</AtelierProximityText>
                   </h2>
                   <p className="text-sm text-[var(--color-text-secondary)] leading-relaxed max-w-[280px] mx-auto">
                     {t.rilzVideos.emptyFollowingDesc}
@@ -916,7 +917,7 @@ export function RilzVideosView({
                   >
                     <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--color-border-subtle)]">
                       <h2 className="font-display text-lg font-semibold text-[var(--color-text-primary)]">
-                        {t.rilzVideos.commentsTitle}{' '}
+                        <AtelierProximityText>{t.rilzVideos.commentsTitle}</AtelierProximityText>{' '}
                         <span className="text-xs font-sans font-medium text-[var(--color-text-muted)] tabular-nums">
                           ({displayedCommentCount})
                         </span>
@@ -1171,7 +1172,7 @@ export function RilzVideosView({
                     id="rilz-add-video-title"
                     className="font-display text-2xl sm:text-3xl font-semibold text-[var(--color-text-primary)]"
                   >
-                    {t.rilzVideos.addVideo.modalTitle}
+                    <AtelierProximityText>{t.rilzVideos.addVideo.modalTitle}</AtelierProximityText>
                   </h2>
                   <p className="text-xs text-[var(--color-text-secondary)]">
                     {t.rilzVideos.addVideo.modalSubtitle}

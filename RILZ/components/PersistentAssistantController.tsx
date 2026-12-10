@@ -19,23 +19,40 @@ import {
   computeCornerEntranceStart,
   computeEyeAndHeadTracking,
   createJumpTrajectory,
+  createSpiralActivationTrajectory,
   generateLocalAssistantReply,
   getContextualWhisper,
   GUIDANCE_FLOWS,
   matchGuidanceIntent,
   resolveAssistantState,
   sampleJumpTrajectory,
+  sampleSpiralTrajectory,
   selectNextCardTarget,
   type CardLandingPlacement,
   type CompanionTargetPose,
   type GridZone,
   type JumpTrajectory,
   type ProductCardCandidate,
+  type SpiralActivationPhase,
+  type SpiralTrajectory,
   type ViewportRect,
 } from '@/lib/assistant-engine';
+import dynamic from 'next/dynamic';
+import {
+  createDefaultMasaRigAnimState,
+  type MasaRigAnimState,
+} from '@/lib/masa-3d-state';
 import { AssistantCharacter, type AssistantTrackingRefs } from './AssistantCharacter';
-import { AssistantChatPanel, type CompanionChatMessage } from './AssistantChatPanel';
-import { VisualGuidanceOverlay } from './VisualGuidanceOverlay';
+import type { CompanionChatMessage } from './AssistantChatPanel';
+
+const AssistantChatPanel = dynamic(
+  () => import('./AssistantChatPanel').then((m) => m.AssistantChatPanel),
+  { ssr: false }
+);
+const VisualGuidanceOverlay = dynamic(
+  () => import('./VisualGuidanceOverlay').then((m) => m.VisualGuidanceOverlay),
+  { ssr: false }
+);
 
 interface PersistentAssistantControllerProps {
   config: AssistantConfig;
@@ -157,7 +174,15 @@ export function PersistentAssistantController({
     bodyShiftY: 0,
   });
 
-  // Jump trajectory & exploration scheduler refs (never accessed during render)
+  // Jump trajectory, 3D spiral activation & exploration scheduler refs
+  const rigAnimRef = useRef<MasaRigAnimState>(createDefaultMasaRigAnimState());
+  const spiralTrajectoryRef = useRef<SpiralTrajectory | null>(null);
+  const lastSpiralPhaseRef = useRef<SpiralActivationPhase>('idle');
+  const spiralPanelOpenedRef = useRef(false);
+  const [activationPhase, setActivationPhase] = useState<SpiralActivationPhase>('idle');
+  const [rendererKind, setRendererKind] = useState<'three-webgl' | 'svg-fallback'>('three-webgl');
+  const rendererKindRef = useRef<'three-webgl' | 'svg-fallback'>('three-webgl');
+
   const jumpTrajectoryRef = useRef<JumpTrajectory | null>(null);
   const lastJumpPhaseRef = useRef<JumpPhase>('none');
   const landedCardIdRef = useRef<string | null>(null);
@@ -177,6 +202,16 @@ export function PersistentAssistantController({
   const [facing, setFacing] = useState<'left' | 'right'>(isRtl ? 'left' : 'right');
   const [pointAngleDeg, setPointAngleDeg] = useState(0);
   const [anchorModeLabel, setAnchorModeLabel] = useState<string>('logo-dock');
+
+  const isRtlRef = useRef(isRtl);
+  useEffect(() => {
+    isRtlRef.current = isRtl;
+  }, [isRtl]);
+
+  const onSetChatOpenRef = useRef(onSetChatOpen);
+  useEffect(() => {
+    onSetChatOpenRef.current = onSetChatOpen;
+  }, [onSetChatOpen]);
 
   const prevViewRef = useRef<MainView | null>(null);
   const enteredSignatureRef = useRef<string | null>(null);
@@ -508,10 +543,21 @@ export function PersistentAssistantController({
     reducedMotion,
   ]);
 
+  // Sync high-level state into mutable 3D rig state ref without triggering WebGL rebuilds
+  useEffect(() => {
+    const s = rigAnimRef.current;
+    s.expression = resolvedState.expression;
+    s.posture = resolvedState.posture;
+    s.facing = facing;
+    s.pointAngleDeg = pointAngleDeg;
+    s.jumpPhase = jumpPhase;
+    s.reducedMotion = reducedMotion;
+  }, [resolvedState.expression, resolvedState.posture, facing, pointAngleDeg, jumpPhase, reducedMotion]);
+
   // Measure target rect & compute desired pose whenever layout signals change
   const recomputeTargetPose = useCallback(() => {
     if (typeof window === 'undefined') return;
-    if (jumpTrajectoryRef.current) return;
+    if (jumpTrajectoryRef.current || spiralTrajectoryRef.current) return;
 
     const vw = window.innerWidth;
     const vh = window.innerHeight;
@@ -1029,15 +1075,79 @@ export function PersistentAssistantController({
     return () => window.removeEventListener('pointermove', onPointerMove);
   }, []);
 
-  // Unified 60fps Animation Loop (Jump Physics Curve + Position Lerp + Layered Eye/Head/Body Tracking)
+  // Unified 60fps Animation Loop (Spiral Activation + Jump Physics Curve + Position Lerp + Layered 3D/2D Tracking)
   useEffect(() => {
     let rafId = 0;
 
     const tick = (nowMs: number) => {
+      const spiralTraj = spiralTrajectoryRef.current;
       const traj = jumpTrajectoryRef.current;
       const cur = currentPoseRef.current;
+      const rigAnim = rigAnimRef.current;
+      const isWebGL = rendererKindRef.current === 'three-webgl';
 
-      if (traj) {
+      if (spiralTraj) {
+        const sample = sampleSpiralTrajectory(spiralTraj, nowMs);
+        cur.x = sample.x;
+        cur.y = sample.y;
+        cur.scale = sample.scale;
+        cur.initialized = true;
+
+        if (wrapperRef.current) {
+          const tf = `translate3d(${sample.x.toFixed(1)}px, ${sample.y.toFixed(1)}px, 0) scale(${sample.scale.toFixed(3)})`;
+          if (tf !== lastAppliedTransformRef.current) {
+            wrapperRef.current.style.transform = tf;
+            lastAppliedTransformRef.current = tf;
+          }
+        }
+        if (motionInnerRef.current && motionInnerRef.current.style.transform !== '') {
+          motionInnerRef.current.style.transform = '';
+        }
+
+        rigAnim.spiralActive = true;
+        rigAnim.spiralYawRad = sample.yawRad;
+        rigAnim.spiralBankZRad = sample.bankZRad;
+        rigAnim.spiralElevationY = sample.elevationY;
+        rigAnim.spiralAuraOpacity = sample.auraOpacity;
+        rigAnim.spiralSwirlProgress = sample.swirlProgress;
+        rigAnim.posture = 'standing';
+        rigAnim.expression = sample.phase === 'settling' ? 'happy' : 'excited';
+        rigAnim.jumpStretchY = 1;
+        rigAnim.jumpStretchXZ = 1;
+        rigAnim.jumpTiltRad = 0;
+
+        if (sample.phase !== lastSpiralPhaseRef.current) {
+          lastSpiralPhaseRef.current = sample.phase;
+          setActivationPhase(sample.phase);
+        }
+
+        if (sample.shouldOpenPanel && !spiralPanelOpenedRef.current) {
+          spiralPanelOpenedRef.current = true;
+          onSetChatOpenRef.current(true);
+        }
+
+        if (sample.done) {
+          spiralTrajectoryRef.current = null;
+          lastSpiralPhaseRef.current = 'idle';
+          setActivationPhase('idle');
+          rigAnim.spiralActive = false;
+          rigAnim.spiralYawRad = 0;
+          rigAnim.spiralBankZRad = 0;
+          rigAnim.spiralElevationY = 0;
+          rigAnim.spiralAuraOpacity = 0;
+          rigAnim.spiralSwirlProgress = 0;
+          const settledFacing = isRtlRef.current ? 'left' : 'right';
+          targetPoseRef.current = {
+            x: sample.x,
+            y: sample.y,
+            scale: sample.scale,
+            facing: settledFacing,
+            anchorMode: 'chat-center',
+          };
+          setAnchorModeLabel('chat-center');
+          setFacing(settledFacing);
+        }
+      } else if (traj) {
         const sample = sampleJumpTrajectory(traj, nowMs);
         cur.x = sample.x;
         cur.y = sample.y;
@@ -1051,8 +1161,21 @@ export function PersistentAssistantController({
             lastAppliedTransformRef.current = tf;
           }
         }
+
+        rigAnim.spiralActive = false;
+        rigAnim.spiralAuraOpacity = 0;
+        rigAnim.jumpStretchY = sample.scaleY;
+        rigAnim.jumpStretchXZ = sample.scaleX;
+        rigAnim.jumpTiltRad = (-sample.rotateDeg * Math.PI) / 180;
+
         if (motionInnerRef.current) {
-          motionInnerRef.current.style.transform = `scale(${sample.scaleX.toFixed(3)}, ${sample.scaleY.toFixed(3)}) rotate(${sample.rotateDeg.toFixed(2)}deg)`;
+          if (isWebGL) {
+            if (motionInnerRef.current.style.transform !== '') {
+              motionInnerRef.current.style.transform = '';
+            }
+          } else {
+            motionInnerRef.current.style.transform = `scale(${sample.scaleX.toFixed(3)}, ${sample.scaleY.toFixed(3)}) rotate(${sample.rotateDeg.toFixed(2)}deg)`;
+          }
         }
 
         if (sample.phase !== lastJumpPhaseRef.current) {
@@ -1091,6 +1214,12 @@ export function PersistentAssistantController({
         if (motionInnerRef.current && motionInnerRef.current.style.transform !== '') {
           motionInnerRef.current.style.transform = '';
         }
+
+        rigAnim.spiralActive = false;
+        rigAnim.spiralAuraOpacity = 0;
+        rigAnim.jumpStretchY = 1;
+        rigAnim.jumpStretchXZ = 1;
+        rigAnim.jumpTiltRad = 0;
       }
 
       // Layered Cursor / Product Gaze Tracking (eyes -> head -> torso)
@@ -1098,12 +1227,13 @@ export function PersistentAssistantController({
       let gazeX = cursorRef.current.active ? cursorRef.current.x : cur.x + compSize / 2;
       let gazeY = cursorRef.current.active ? cursorRef.current.y : cur.y + compSize / 2;
       let trackingEnabled =
+        !spiralTraj &&
         config.enableMouseTracking &&
         cursorRef.current.active &&
         !config.minimized &&
         !heroInteractiveRef.current;
 
-      if (landedCardIdRef.current && cardReaction === 'admire') {
+      if (!spiralTraj && landedCardIdRef.current && cardReaction === 'admire') {
         // Look softly downward toward the garment on the card she is sitting on
         gazeX = cur.x + compSize * 0.5;
         gazeY = cur.y + compSize * 2.2;
@@ -1128,6 +1258,12 @@ export function PersistentAssistantController({
       ct.headShiftY += (desiredTrack.headShiftY - ct.headShiftY) * tLerp;
       ct.bodyShiftX += (desiredTrack.bodyShiftX - ct.bodyShiftX) * tLerp;
       ct.bodyShiftY += (desiredTrack.bodyShiftY - ct.bodyShiftY) * tLerp;
+
+      // Feed 3D Rig gaze & subtle posture drift cleanly without triggering React re-renders
+      rigAnim.gazeX = ct.pupilX / 3.1;
+      rigAnim.gazeY = ct.pupilY / 2.4;
+      rigAnim.headRollOffset = (-ct.headRotateDeg * Math.PI) / 180;
+      rigAnim.torsoSwayX = ct.bodyShiftX * 0.04;
 
       const mirrorMul = (jumpTrajectoryRef.current?.facing ?? targetPoseRef.current.facing) === 'left' ? -1 : 1;
       if (eyesRef.current) {
@@ -1442,24 +1578,57 @@ export function PersistentAssistantController({
     }
   };
 
+  const handleRendererReady = useCallback((kind: 'three-webgl' | 'svg-fallback') => {
+    rendererKindRef.current = kind;
+    setRendererKind(kind);
+  }, []);
+
   const handleCompanionClick = () => {
+    // Prevent overlapping duplicate animations while a spiral activation sequence is running
+    if (spiralTrajectoryRef.current) return;
+
     setDirectInteraction('tap');
     window.setTimeout(() => setDirectInteraction('none'), 350);
 
-    if (config.minimized) {
-      onChangeConfig({ ...config, minimized: false });
-      onSetChatOpen(true);
-      return;
-    }
-
-    if (guidanceFlowId) {
-      // Clicking companion while guiding opens chat or exits if double tapped — keep guidance intuitive: open chat
-      onSetChatOpen(!chatOpen);
+    if (chatOpen) {
+      setWhisperText(null);
+      onSetChatOpen(false);
       return;
     }
 
     setWhisperText(null);
-    onSetChatOpen(!chatOpen);
+    if (guidanceFlowId) {
+      setGuidanceFlowId(null);
+      setGuidanceStepIndex(0);
+    }
+    cancelActiveJumpAndPerch();
+
+    if (config.minimized) {
+      onChangeConfig({ ...config, minimized: false });
+    }
+
+    const cur = currentPoseRef.current;
+    const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
+    const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
+
+    const spiral = createSpiralActivationTrajectory({
+      id: `spiral-${Date.now()}`,
+      startX: cur.x,
+      startY: cur.y,
+      startScale: cur.scale,
+      viewportWidth: vw,
+      viewportHeight: vh,
+      isRtl,
+      companionBaseSize: COMPANION_BASE_SIZE,
+      reducedMotion,
+      startedAt: performance.now(),
+    });
+
+    spiralPanelOpenedRef.current = false;
+    lastSpiralPhaseRef.current = 'react';
+    spiralTrajectoryRef.current = spiral;
+    setActivationPhase('react');
+    setAnchorModeLabel('spiral-activation');
   };
 
   if (config.hidden) {
@@ -1473,9 +1642,17 @@ export function PersistentAssistantController({
         ref={wrapperRef}
         data-testid="global-ai-companion"
         data-assistant-state={resolvedState.mode}
-        data-assistant-expression={resolvedState.expression}
-        data-assistant-posture={resolvedState.posture}
+        data-assistant-expression={
+          activationPhase !== 'idle'
+            ? activationPhase === 'settling'
+              ? 'happy'
+              : 'excited'
+            : resolvedState.expression
+        }
+        data-assistant-posture={activationPhase !== 'idle' ? 'standing' : resolvedState.posture}
         data-assistant-motion-phase={jumpPhase}
+        data-assistant-activation={activationPhase}
+        data-assistant-renderer={rendererKind}
         data-assistant-card-id={landedCardId ?? ''}
         data-assistant-anchor-mode={anchorModeLabel}
         data-assistant-delayed={isHiddenDelay ? 'true' : 'false'}
@@ -1532,6 +1709,10 @@ export function PersistentAssistantController({
                 pointAngleDeg={pointAngleDeg}
                 reducedMotion={reducedMotion}
                 trackingRefs={trackingRefs}
+                paused={config.minimized || config.hidden || hasExternalModalOpen || isHiddenDelay}
+                spiralActive={activationPhase !== 'idle'}
+                animStateRef={rigAnimRef}
+                onRendererReady={handleRendererReady}
               />
             )}
           </button>
@@ -1581,24 +1762,26 @@ export function PersistentAssistantController({
       />
 
       {/* Interactive Step-by-Step Visual Guidance Overlay */}
-      <VisualGuidanceOverlay
-        active={Boolean(guidanceFlowId && currentGuidanceStep)}
-        step={currentGuidanceStep}
-        stepIndex={guidanceStepIndex}
-        totalSteps={activeGuidanceSteps.length}
-        targetRect={guidanceTargetRect}
-        language={language}
-        isRtl={isRtl}
-        companionBaseSize={COMPANION_BASE_SIZE}
-        t={t}
-        assistantName={config.name}
-        reducedMotion={reducedMotion}
-        onNextStep={advanceGuidance}
-        onExit={() => {
-          setGuidanceFlowId(null);
-          setGuidanceStepIndex(0);
-        }}
-      />
+      {Boolean(guidanceFlowId && currentGuidanceStep) && (
+        <VisualGuidanceOverlay
+          active={Boolean(guidanceFlowId && currentGuidanceStep)}
+          step={currentGuidanceStep}
+          stepIndex={guidanceStepIndex}
+          totalSteps={activeGuidanceSteps.length}
+          targetRect={guidanceTargetRect}
+          language={language}
+          isRtl={isRtl}
+          companionBaseSize={COMPANION_BASE_SIZE}
+          t={t}
+          assistantName={config.name}
+          reducedMotion={reducedMotion}
+          onNextStep={advanceGuidance}
+          onExit={() => {
+            setGuidanceFlowId(null);
+            setGuidanceStepIndex(0);
+          }}
+        />
+      )}
     </>
   );
 }

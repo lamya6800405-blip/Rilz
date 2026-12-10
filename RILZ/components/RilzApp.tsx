@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
 import { HERO_MASCOT_COOLDOWN_MS } from '@/lib/hero-editorial';
 import type {
@@ -15,8 +16,10 @@ import type {
   MainView,
   Order,
   Product,
+  ProductPublishStatus,
   RestockSubscription,
   Store,
+  StoreAtelierRailItem,
   StoreOriginRect,
   ThemeMode,
   UserAccount,
@@ -25,6 +28,11 @@ import type {
 } from '@/lib/types';
 import { TRANSLATIONS } from '@/lib/i18n';
 import { SEED_ORDERS, SEED_PRODUCTS, SEED_STORES } from '@/lib/seed-data';
+import {
+  buildDefaultStoreRailItems,
+  normalizeStoreRailItems,
+  sanitizePersistedStoreRailMap,
+} from '@/lib/store-rail';
 import { PRODUCT_IMAGES } from '@/lib/media';
 import { resolveFlyImageCandidate, type RectBox } from '@/lib/fly-to-cart';
 import {
@@ -33,6 +41,7 @@ import {
   computeCheckoutInvoice,
   getDefaultViewForRole,
   getTextDirection,
+  isProductPubliclyVisible,
 } from '@/lib/catalog-logic';
 import {
   DEFAULT_ASSISTANT_CONFIG,
@@ -55,25 +64,78 @@ import { TopNavBar } from './TopNavBar';
 import { BottomNavBar } from './BottomNavBar';
 import { HeroSection } from './HeroSection';
 import { AtelierRailShowcase } from './AtelierRailShowcase';
+import { HorizontalStoresStrip } from './HorizontalStoresStrip';
+import { HomepageCategoryStoreRecommendations } from './HomepageCategoryStoreRecommendations';
 import { ProductCard } from './ProductCard';
-import { ProductDetailModal } from './ProductDetailModal';
-import { WomensSection } from './WomensSection';
-import { AccessoriesSection } from './AccessoriesSection';
-import { CreateStoreSection, StorefrontModal, StoresSection } from './StoresAndBuilder';
-import { AboutSection } from './AboutSection';
-import { SettingsModal } from './SettingsModal';
-import {
-  AccountView,
-  AuthModal,
-  FavoritesView,
-  PurchasesView,
-} from './AccountAndShoppingViews';
-import { AdminControlPanel, StoreOwnerDashboard } from './OwnerAndAdminDashboards';
 import { PersistentAssistantController } from './PersistentAssistantController';
 import { FlyToCartOverlay, type FlyToCartFlight } from './FlyToCartOverlay';
-import { OrderConfirmationModal } from './OrderConfirmationModal';
 import { FloatingOrderTrackButton } from './FloatingOrderTrackButton';
-import { SmartOrderTrackingModal } from './SmartOrderTrackingModal';
+import { AtelierScrollTopCapsule } from './AtelierScrollTopCapsule';
+
+const ProductDetailModal = dynamic(
+  () => import('./ProductDetailModal').then((m) => m.ProductDetailModal),
+  { ssr: false }
+);
+const WomensSection = dynamic(
+  () => import('./WomensSection').then((m) => m.WomensSection),
+  { ssr: false }
+);
+const AccessoriesSection = dynamic(
+  () => import('./AccessoriesSection').then((m) => m.AccessoriesSection),
+  { ssr: false }
+);
+const StoresSection = dynamic(
+  () => import('./StoresAndBuilder').then((m) => m.StoresSection),
+  { ssr: false }
+);
+const CreateStoreSection = dynamic(
+  () => import('./StoresAndBuilder').then((m) => m.CreateStoreSection),
+  { ssr: false }
+);
+const StorefrontModal = dynamic(
+  () => import('./StorefrontModal').then((m) => m.StorefrontModal),
+  { ssr: false }
+);
+const AboutSection = dynamic(
+  () => import('./AboutSection').then((m) => m.AboutSection),
+  { ssr: false }
+);
+const SettingsModal = dynamic(
+  () => import('./SettingsModal').then((m) => m.SettingsModal),
+  { ssr: false }
+);
+const AccountView = dynamic(
+  () => import('./AccountAndShoppingViews').then((m) => m.AccountView),
+  { ssr: false }
+);
+const AuthModal = dynamic(
+  () => import('./AccountAndShoppingViews').then((m) => m.AuthModal),
+  { ssr: false }
+);
+const FavoritesView = dynamic(
+  () => import('./AccountAndShoppingViews').then((m) => m.FavoritesView),
+  { ssr: false }
+);
+const PurchasesView = dynamic(
+  () => import('./AccountAndShoppingViews').then((m) => m.PurchasesView),
+  { ssr: false }
+);
+const AdminControlPanel = dynamic(
+  () => import('./OwnerAndAdminDashboards').then((m) => m.AdminControlPanel),
+  { ssr: false }
+);
+const StoreOwnerDashboard = dynamic(
+  () => import('./OwnerAndAdminDashboards').then((m) => m.StoreOwnerDashboard),
+  { ssr: false }
+);
+const OrderConfirmationModal = dynamic(
+  () => import('./OrderConfirmationModal').then((m) => m.OrderConfirmationModal),
+  { ssr: false }
+);
+const SmartOrderTrackingModal = dynamic(
+  () => import('./SmartOrderTrackingModal').then((m) => m.SmartOrderTrackingModal),
+  { ssr: false }
+);
 import {
   buildConfirmedOrder,
   buildStylingSessionSeed,
@@ -83,7 +145,10 @@ import {
 import {
   applyOwnerOrderAction,
   canCustomerCompleteOrder,
+  canCustomerConfirmArrival,
   completeCustomerOrder,
+  confirmCustomerOrderArrival,
+  ensureActiveOrderCountdownEtas,
   getEligibleActiveOrders,
   type OwnerOrderAction,
   type RectGeometry,
@@ -93,7 +158,10 @@ import {
   saveBagItemToFavorites,
   updateCartItemQuantityBounded,
 } from '@/lib/purchases-experience';
-import { RilzVideosView } from './RilzVideosView';
+const RilzVideosView = dynamic(
+  () => import('./RilzVideosView').then((m) => m.RilzVideosView),
+  { ssr: false }
+);
 import {
   canUserAddRilzVideo,
   toggleIdInList,
@@ -104,7 +172,6 @@ import { toast } from 'sonner';
 import { Toaster } from '@/components/ui/sonner';
 import { Button } from '@/components/ui/button';
 import {
-  AtelierScrollProgress,
   AtelierSectionHeader,
   AtelierStaggerGrid,
   AtelierStaggerItem,
@@ -145,6 +212,8 @@ export function RilzApp() {
   const [womensFilters, setWomensFilters] = useState<WomensFilterState>({
     subTab: 'all',
     season: 'all',
+    hijabType: 'all',
+    materialIds: [],
     color: 'all',
     size: 'all',
     material: 'all',
@@ -155,6 +224,14 @@ export function RilzApp() {
 
   const [accessoriesFilters, setAccessoriesFilters] = useState<AccessoriesFilterState>({
     subTab: 'all',
+    season: 'all',
+    shoeType: 'all',
+    bagType: 'all',
+    materialIds: [],
+    soleMaterialId: 'all',
+    size: 'all',
+    maxPrice: 600,
+    storeId: 'all',
     detailOption: 'all',
     color: 'all',
     specifyDetails: '',
@@ -172,6 +249,10 @@ export function RilzApp() {
   const [reelCommentsById, setReelCommentsById] = useState<Record<string, RilzComment[]>>({});
   const [customReels, setCustomReels] = useState<RilzVideoReel[]>([]);
   const [addRilzVideoOpen, setAddRilzVideoOpen] = useState(false);
+  const [storeRailConfigs, setStoreRailConfigs] = useState<Record<string, StoreAtelierRailItem[]>>(
+    {}
+  );
+  const [selectedOwnerStoreId, setSelectedOwnerStoreId] = useState<string | null>(null);
 
   // Modals & Drawers
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -213,6 +294,7 @@ export function RilzApp() {
   const [smartTrackingOpen, setSmartTrackingOpen] = useState(false);
   const [smartTrackingOrderId, setSmartTrackingOrderId] = useState<string | null>(null);
   const [trackingOriginRect, setTrackingOriginRect] = useState<RectGeometry | null>(null);
+  const [dismissedArrivalKeys, setDismissedArrivalKeys] = useState<string[]>([]);
   const bottomNavRef = useRef<HTMLElement | null>(null);
   const floatingTrackBtnRef = useRef<HTMLButtonElement | null>(null);
   const [stylingSeed, setStylingSeed] = useState<StylingSessionSeed | null>(null);
@@ -291,18 +373,62 @@ export function RilzApp() {
           }
           if (Array.isArray(parsed.favorites)) setFavorites(parsed.favorites);
           if (Array.isArray(parsed.cart)) setCart(parsed.cart);
-          if (Array.isArray(parsed.orders)) setOrders(parsed.orders);
+          setOrders(
+            ensureActiveOrderCountdownEtas(
+              Array.isArray(parsed.orders) ? parsed.orders : SEED_ORDERS
+            )
+          );
           if (Array.isArray(parsed.restockSubscriptions)) {
             setRestockSubscriptions(parsed.restockSubscriptions);
           }
           if (parsed.customerFitProfile && parsed.customerFitProfile.consentSaved === true) {
             setCustomerFitProfile(parsed.customerFitProfile);
           }
+          let loadedProducts = SEED_PRODUCTS;
           if (Array.isArray(parsed.customStores) && parsed.customStores.length > 0) {
             setStores([...parsed.customStores, ...SEED_STORES]);
           }
           if (Array.isArray(parsed.customProducts) && parsed.customProducts.length > 0) {
-            setProducts([...parsed.customProducts, ...SEED_PRODUCTS]);
+            loadedProducts = [...parsed.customProducts, ...SEED_PRODUCTS];
+          }
+          if (parsed.productOverrides && typeof parsed.productOverrides === 'object') {
+            const overrides = parsed.productOverrides as Record<
+              string,
+              { price?: number; stock?: number; status?: ProductPublishStatus }
+            >;
+            loadedProducts = loadedProducts.map((p) => {
+              const ov = overrides[p.id];
+              if (!ov) return p;
+              const nextPrice =
+                typeof ov.price === 'number' && ov.price > 0 ? ov.price : p.price;
+              const nextStock =
+                typeof ov.stock === 'number' && ov.stock >= 0 ? ov.stock : p.stock;
+              const nextStatus =
+                ov.status === 'published' || ov.status === 'draft' ? ov.status : p.status;
+              const nextVariants =
+                typeof ov.stock === 'number' && p.variants
+                  ? ov.stock === 0
+                    ? p.variants.map((v) => ({ ...v, stock: 0 }))
+                    : p.variants.every((v) => v.stock === 0)
+                    ? p.variants.map((v, idx) => (idx === 0 ? { ...v, stock: ov.stock! } : v))
+                    : p.variants
+                  : p.variants;
+              return {
+                ...p,
+                price: nextPrice,
+                stock: nextStock,
+                ...(nextStatus ? { status: nextStatus } : {}),
+                ...(nextVariants ? { variants: nextVariants } : {}),
+              };
+            });
+          }
+          if (loadedProducts !== SEED_PRODUCTS) {
+            setProducts(loadedProducts);
+          }
+          if (parsed.storeRailConfigs && typeof parsed.storeRailConfigs === 'object') {
+            setStoreRailConfigs(
+              sanitizePersistedStoreRailMap(parsed.storeRailConfigs, loadedProducts)
+            );
           }
           if (Array.isArray(parsed.followedStoreIds)) setFollowedStoreIds(parsed.followedStoreIds);
           if (Array.isArray(parsed.likedReelIds)) setLikedReelIds(parsed.likedReelIds);
@@ -313,8 +439,11 @@ export function RilzApp() {
           if (Array.isArray(parsed.customReels)) {
             setCustomReels(parsed.customReels);
           }
-        } else if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
-          setTheme('dark');
+        } else {
+          setOrders(ensureActiveOrderCountdownEtas(SEED_ORDERS));
+          if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) {
+            setTheme('dark');
+          }
         }
       } catch {
         // Ignore invalid local storage
@@ -331,6 +460,23 @@ export function RilzApp() {
       const customProducts = products.filter(
         (p) => !SEED_PRODUCTS.some((seed) => seed.id === p.id)
       );
+      const productOverrides: Record<
+        string,
+        { price?: number; stock?: number; status?: ProductPublishStatus }
+      > = {};
+      for (const p of products) {
+        const seed = SEED_PRODUCTS.find((sp) => sp.id === p.id);
+        if (
+          seed &&
+          (p.price !== seed.price || p.stock !== seed.stock || p.status !== seed.status)
+        ) {
+          productOverrides[p.id] = {
+            price: p.price,
+            stock: p.stock,
+            ...(p.status ? { status: p.status } : {}),
+          };
+        }
+      }
       const storableCustomReels = customReels.filter(
         (reel) => !reel.customVideoUrl?.startsWith('blob:')
       );
@@ -348,6 +494,8 @@ export function RilzApp() {
           ...(customerFitProfile?.consentSaved === true ? { customerFitProfile } : {}),
           customStores,
           customProducts,
+          productOverrides,
+          storeRailConfigs,
           followedStoreIds,
           likedReelIds,
           savedReelIds,
@@ -371,6 +519,7 @@ export function RilzApp() {
     customerFitProfile,
     stores,
     products,
+    storeRailConfigs,
     followedStoreIds,
     likedReelIds,
     savedReelIds,
@@ -648,6 +797,8 @@ export function RilzApp() {
       const nextSubscriptions = [nextRecord, ...restockSubscriptions];
 
       try {
+        const rawExisting = window.localStorage.getItem(STORAGE_KEY);
+        const existingObj = rawExisting ? JSON.parse(rawExisting) : {};
         const customStores = stores.filter((s) => !SEED_STORES.some((seed) => seed.id === s.id));
         const customProducts = products.filter(
           (p) => !SEED_PRODUCTS.some((seed) => seed.id === p.id)
@@ -655,6 +806,7 @@ export function RilzApp() {
         window.localStorage.setItem(
           STORAGE_KEY,
           JSON.stringify({
+            ...existingObj,
             language,
             theme,
             user,
@@ -665,6 +817,7 @@ export function RilzApp() {
             restockSubscriptions: nextSubscriptions,
             customStores,
             customProducts,
+            storeRailConfigs,
           })
         );
         const verifyRead = window.localStorage.getItem(STORAGE_KEY);
@@ -685,6 +838,7 @@ export function RilzApp() {
       restockSubscriptions,
       stores,
       products,
+      storeRailConfigs,
       language,
       theme,
       assistantConfig,
@@ -934,6 +1088,27 @@ export function RilzApp() {
     [t.purchases.tracking.completeOrderSuccessToast]
   );
 
+  const handleConfirmOrderArrival = useCallback(
+    (orderId: string): boolean => {
+      const target = orders.find((ord) => ord.id === orderId);
+      if (!target || !canCustomerConfirmArrival(target)) {
+        return false;
+      }
+      setOrders((prev) =>
+        prev.map((ord) =>
+          ord.id === orderId ? confirmCustomerOrderArrival(ord) : ord
+        )
+      );
+      toast.success(t.purchases.tracking.completeOrderSuccessToast);
+      return true;
+    },
+    [orders, t.purchases.tracking.completeOrderSuccessToast]
+  );
+
+  const handleDismissArrivalKey = useCallback((key: string) => {
+    setDismissedArrivalKeys((prev) => (prev.includes(key) ? prev : [...prev, key]));
+  }, []);
+
   const eligibleActiveOrders = useMemo(
     () => getEligibleActiveOrders(orders, user),
     [orders, user]
@@ -1004,11 +1179,56 @@ export function RilzApp() {
   const handlePublishStore = (newStore: Store, newProducts: Product[]) => {
     setStores((prev) => [newStore, ...prev]);
     setProducts((prev) => [...newProducts, ...prev]);
+    setStoreRailConfigs((prev) => ({
+      ...prev,
+      [newStore.id]: buildDefaultStoreRailItems(newStore.id, newProducts),
+    }));
+    setSelectedOwnerStoreId(newStore.id);
     setUser((prev) =>
       prev.role === 'store_owner' ? { ...prev, ownedStoreId: newStore.id } : prev
     );
     toast.success(`${newStore.name[language]} · ${t.adminDashboard.publishedBadge}`);
   };
+
+  const handleSaveStoreRail = useCallback(
+    (storeId: string, nextItems: StoreAtelierRailItem[]) => {
+      const normalized = normalizeStoreRailItems(storeId, nextItems, products);
+      setStoreRailConfigs((prev) => ({
+        ...prev,
+        [storeId]: normalized,
+      }));
+      toast.success(t.ownerDashboard.railSavedToast);
+    },
+    [products, t.ownerDashboard.railSavedToast]
+  );
+
+  const handleUpdateOwnerProduct = useCallback(
+    (
+      productId: string,
+      updates: { price: number; stock: number; status?: ProductPublishStatus }
+    ) => {
+      setProducts((prev) =>
+        prev.map((p) => {
+          if (p.id !== productId) return p;
+          const nextVariants = p.variants
+            ? updates.stock === 0
+              ? p.variants.map((v) => ({ ...v, stock: 0 }))
+              : p.variants.every((v) => v.stock === 0)
+              ? p.variants.map((v, idx) => (idx === 0 ? { ...v, stock: updates.stock } : v))
+              : p.variants
+            : undefined;
+          return {
+            ...p,
+            price: updates.price,
+            stock: updates.stock,
+            ...(updates.status ? { status: updates.status } : {}),
+            ...(nextVariants ? { variants: nextVariants } : {}),
+          };
+        })
+      );
+    },
+    []
+  );
 
   const handleApproveStore = (storeId: string) => {
     setStores((prev) =>
@@ -1020,34 +1240,82 @@ export function RilzApp() {
     setWomensFilters((prev) => ({ ...prev, subTab: tab }));
   };
 
+  const handleNavigateRecommendedCategory = useCallback(
+    (category: 'hijabs' | 'shoes' | 'bags') => {
+      if (category === 'hijabs') {
+        setWomensFilters((prev) => ({
+          ...prev,
+          subTab: 'hijabs',
+          hijabType: 'all',
+          materialIds: [],
+        }));
+        setActiveView('womens');
+      } else {
+        setAccessoriesFilters((prev) => ({
+          ...prev,
+          subTab: category,
+          shoeType: 'all',
+          bagType: 'all',
+          materialIds: [],
+          soleMaterialId: 'all',
+          size: 'all',
+        }));
+        setActiveView('accessories');
+      }
+      if (typeof window !== 'undefined') {
+        window.scrollTo({
+          top: 0,
+          behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        });
+      }
+    },
+    [prefersReducedMotion]
+  );
+
+  // Publicly visible catalog excludes owner-saved drafts
+  const publicProducts = useMemo(
+    () => products.filter(isProductPubliclyVisible),
+    [products]
+  );
+
   // Filtered home feed respects search query when entered
   const homeFeedProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return products;
-    return products.filter((p) =>
+    if (!q) return publicProducts;
+    return publicProducts.filter((p) =>
       `${p.name.en} ${p.name.fr} ${p.name.ar} ${p.storeName} ${p.material.en}`
         .toLowerCase()
         .includes(q)
     );
-  }, [products, searchQuery]);
+  }, [publicProducts, searchQuery]);
+
+  const ownedStores = useMemo(() => {
+    const matched = stores.filter(
+      (s) =>
+        s.id === user.ownedStoreId ||
+        (Boolean(user.email) && s.ownerEmail === user.email) ||
+        !SEED_STORES.some((seed) => seed.id === s.id)
+    );
+    return matched.length > 0 ? matched : stores.slice(0, 1);
+  }, [stores, user.ownedStoreId, user.email]);
 
   const ownerStore =
-    stores.find((s) => s.id === user.ownedStoreId) ||
-    stores.find((s) => s.ownerEmail === user.email) ||
+    ownedStores.find((s) => s.id === selectedOwnerStoreId) ||
+    ownedStores.find((s) => s.id === user.ownedStoreId) ||
+    ownedStores[0] ||
     stores[0];
 
   const catalogSummary = useMemo(
     () =>
-      products
+      publicProducts
         .slice(0, 8)
         .map((p) => `${p.name[language]} ($${p.price}, ${p.storeName})`)
         .join('; '),
-    [products, language]
+    [publicProducts, language]
   );
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--color-background)] text-[var(--color-text-primary)]">
-      <AtelierScrollProgress />
       <Toaster theme={theme} position="top-center" />
       {/* Persistent Top Navigation Bar */}
       <TopNavBar
@@ -1061,7 +1329,7 @@ export function RilzApp() {
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         onOpenSettings={() => setSettingsOpen(true)}
-        products={products}
+        products={publicProducts}
         stores={stores}
         onSelectProduct={(p) => openProductModal(p)}
         onSelectStore={(s) => handleOpenStorefront(s)}
@@ -1078,7 +1346,7 @@ export function RilzApp() {
             transition={{ duration: 0.2 }}
           >
             {activeView === 'home' && (
-              <div className="space-y-5">
+              <div className="space-y-7">
                 {/* Luxury Editorial Lookbook Hero */}
                 <HeroSection
                   t={t}
@@ -1097,7 +1365,7 @@ export function RilzApp() {
                 <AtelierRailShowcase
                   t={t}
                   language={language}
-                  products={products}
+                  products={publicProducts}
                   favorites={favorites}
                   canInteract={canPerformProtectedAction(user.role)}
                   onToggleFavorite={handleToggleFavorite}
@@ -1105,8 +1373,19 @@ export function RilzApp() {
                   onOpenProductDetail={(p) => openProductModal(p)}
                 />
 
+                {/* Horizontal Stores Strip — Live Store Carousel & Fly-to-Center Preview */}
+                <HorizontalStoresStrip
+                  stores={stores}
+                  products={publicProducts}
+                  language={language}
+                  t={t}
+                  reducedMotion={prefersReducedMotion}
+                  onOpenFullStorefront={handleOpenStorefront}
+                  onSelectProduct={(p) => openProductModal(p)}
+                />
+
                 {/* Multi-Store Marketplace Product Feed */}
-                <section className="space-y-5">
+                <section className="space-y-5 pt-4 border-t border-[var(--color-border-subtle)]">
                   <AtelierSectionHeader
                     title={t.home.marketplaceTitle}
                     subtitle={t.home.marketplaceSubtitle}
@@ -1142,6 +1421,16 @@ export function RilzApp() {
                     ))}
                   </AtelierStaggerGrid>
                 </section>
+
+                {/* Featured Category Ateliers: Hijabs, Shoes & Bags Recommendations */}
+                <HomepageCategoryStoreRecommendations
+                  stores={stores}
+                  products={publicProducts}
+                  language={language}
+                  t={t}
+                  onOpenStorefront={handleOpenStorefront}
+                  onNavigateCategory={handleNavigateRecommendedCategory}
+                />
               </div>
             )}
 
@@ -1149,7 +1438,7 @@ export function RilzApp() {
               <WomensSection
                 t={t}
                 language={language}
-                products={products}
+                products={publicProducts}
                 filters={womensFilters}
                 onChangeFilters={setWomensFilters}
                 searchQuery={searchQuery}
@@ -1166,7 +1455,8 @@ export function RilzApp() {
               <AccessoriesSection
                 t={t}
                 language={language}
-                products={products}
+                products={publicProducts}
+                stores={stores}
                 filters={accessoriesFilters}
                 onChangeFilters={setAccessoriesFilters}
                 searchQuery={searchQuery}
@@ -1184,7 +1474,7 @@ export function RilzApp() {
                 t={t}
                 language={language}
                 stores={stores}
-                products={products}
+                products={publicProducts}
                 onOpenStorefront={handleOpenStorefront}
               />
             )}
@@ -1221,14 +1511,20 @@ export function RilzApp() {
                 t={t}
                 language={language}
                 store={ownerStore}
+                ownedStores={ownedStores}
+                onSelectOwnerStore={setSelectedOwnerStoreId}
                 products={products}
                 orders={orders}
+                storeRailConfig={storeRailConfigs[ownerStore.id] ?? ownerStore.atelierRail}
+                reducedMotion={prefersReducedMotion}
                 onGoToCreateStore={() => setActiveView('create-store')}
                 onOpenStorefront={handleOpenStorefront}
                 onOpenAddRilzVideo={
                   canUserAddRilzVideo(user.role) ? handleOpenAddRilzVideo : undefined
                 }
                 onOwnerOrderAction={handleOwnerOrderAction}
+                onSaveStoreRail={handleSaveStoreRail}
+                onUpdateProductSpecs={handleUpdateOwnerProduct}
               />
             )}
 
@@ -1247,7 +1543,7 @@ export function RilzApp() {
               <FavoritesView
                 t={t}
                 language={language}
-                products={products}
+                products={publicProducts}
                 favorites={favorites}
                 onRemoveFavorite={handleToggleFavorite}
                 onAddToCart={handleQuickAdd}
@@ -1266,7 +1562,7 @@ export function RilzApp() {
                 t={t}
                 language={language}
                 stores={stores}
-                products={products}
+                products={publicProducts}
                 user={user}
                 reducedMotion={prefersReducedMotion}
                 customReels={customReels}
@@ -1371,6 +1667,21 @@ export function RilzApp() {
         onOpen={() => handleOpenSmartTracking(undefined, floatingTrackBtnRef.current)}
       />
 
+      {/* Luxury Burgundy Atelier Scroll-to-Top Capsule */}
+      <AtelierScrollTopCapsule
+        language={language}
+        activeView={activeView}
+        label={t.bottomBar.scrollToTop}
+        hasExternalModalOpen={
+          settingsOpen ||
+          authModalOpen ||
+          Boolean(selectedProduct) ||
+          Boolean(selectedStore) ||
+          Boolean(confirmedOrder) ||
+          Boolean(smartTrackingOpen)
+        }
+      />
+
       {/* Top-Level Portal Overlay for Fly-to-Cart Bezier Animations */}
       <FlyToCartOverlay
         mounted={hydrated}
@@ -1432,7 +1743,12 @@ export function RilzApp() {
 
       <StorefrontModal
         store={selectedStore}
-        products={products}
+        products={publicProducts}
+        storeRailConfig={
+          selectedStore
+            ? (storeRailConfigs[selectedStore.id] ?? selectedStore.atelierRail)
+            : undefined
+        }
         orders={orders}
         cart={cart}
         language={language}
@@ -1440,6 +1756,7 @@ export function RilzApp() {
         favorites={favorites}
         reducedMotion={prefersReducedMotion}
         originRect={selectedStoreOrigin}
+        hasProductModalOpen={Boolean(selectedProduct)}
         onClose={handleCloseStorefront}
         onToggleFavorite={handleToggleFavorite}
         onQuickAdd={handleQuickAdd}
@@ -1529,7 +1846,10 @@ export function RilzApp() {
         reducedMotion={prefersReducedMotion}
         anchorButtonRef={floatingTrackBtnRef}
         originRect={trackingOriginRect}
+        dismissedArrivalKeys={dismissedArrivalKeys}
+        onDismissArrivalKey={handleDismissArrivalKey}
         onCompleteOrder={handleCustomerCompleteOrder}
+        onConfirmOrderArrival={handleConfirmOrderArrival}
         onClose={() => setSmartTrackingOpen(false)}
       />
 

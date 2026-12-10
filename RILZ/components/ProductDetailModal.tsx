@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
 import Image from 'next/image';
+import { AtelierProximityText } from './AtelierProximityText';
 import {
   ArrowLeft,
   Check,
@@ -53,6 +54,14 @@ import {
   hasSavedFitMeasurements,
   recommendProductFit,
 } from '@/lib/smart-fit';
+import {
+  computeDiscountPercent,
+  getLocalizedProductMaterialSummary,
+  getMaterialDescriptor,
+  getProductTypeDescriptor,
+  getSoleMaterialDescriptor,
+  requiresSoleMaterial,
+} from '@/lib/marketplace-taxonomy';
 import { SmartFitAdvisorPanel } from './SmartFitAdvisorPanel';
 
 interface ProductDetailModalProps {
@@ -324,6 +333,23 @@ function ProductDetailExpansionSession({
   const currentDetailImgSrc = analysis.effectiveCustomImageUrl || variantImageSrc.src;
   const availabilityCopy = t.productModal.availability;
 
+  const categoryHint =
+    product.womensCategory === 'hijabs'
+      ? 'hijabs'
+      : product.accessoryCategory === 'shoes'
+      ? 'shoes'
+      : product.accessoryCategory === 'bags'
+      ? 'bags'
+      : undefined;
+  const typeDescriptor = getProductTypeDescriptor(product.productTypeId);
+  const primaryMaterialDesc = getMaterialDescriptor(product.materialId, categoryHint);
+  const materialSummary = getLocalizedProductMaterialSummary(product, language);
+  const soleDescriptor =
+    requiresSoleMaterial(product.department, product.accessoryCategory) && product.soleMaterialId
+      ? getSoleMaterialDescriptor(product.soleMaterialId)
+      : null;
+  const discountPercent = computeDiscountPercent(analysis.effectivePrice, product.originalPrice);
+
   const [smartFitOpen, setSmartFitOpen] = useState(false);
   const [localSessionFitProfile, setLocalSessionFitProfile] =
     useState<Partial<CustomerFitProfile> | null>(null);
@@ -391,19 +417,24 @@ function ProductDetailExpansionSession({
       docEl.style.paddingRight = `${scrollbarWidth}px`;
     }
 
-    const storefrontBackdrop = document.querySelector(
-      '[data-testid="storefront-modal-backdrop"]'
-    ) as HTMLElement | null;
-    const prevStorefrontOverflow = storefrontBackdrop ? storefrontBackdrop.style.overflowY : '';
-    if (storefrontBackdrop) {
-      storefrontBackdrop.style.overflowY = 'hidden';
+    const storefrontScrollEl = (document.querySelector(
+      '[data-testid="storefront-modal-scroll"]'
+    ) ??
+      document.querySelector(
+        '[data-testid="storefront-modal-backdrop"]'
+      )) as HTMLElement | null;
+    const prevStorefrontOverflow = storefrontScrollEl
+      ? storefrontScrollEl.style.overflowY
+      : '';
+    if (storefrontScrollEl) {
+      storefrontScrollEl.style.overflowY = 'hidden';
     }
 
     return () => {
       docEl.style.overflow = prevOverflow;
       docEl.style.paddingRight = prevPaddingRight;
-      if (storefrontBackdrop && storefrontBackdrop.isConnected) {
-        storefrontBackdrop.style.overflowY = prevStorefrontOverflow;
+      if (storefrontScrollEl && storefrontScrollEl.isConnected) {
+        storefrontScrollEl.style.overflowY = prevStorefrontOverflow;
       }
       restoreHiddenCard();
       if (rafIdRef.current !== null) {
@@ -1005,14 +1036,14 @@ function ProductDetailExpansionSession({
 
                 <div>
                   <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--color-text-primary)]">
-                    {product.name[language]}
+                    <AtelierProximityText>{product.name[language]}</AtelierProximityText>
                   </h2>
                   <p className="mt-2 text-sm leading-relaxed text-[var(--color-text-secondary)]">
                     {product.description[language]}
                   </p>
                 </div>
 
-                <div className="flex items-baseline gap-3 tabular-nums">
+                <div className="flex flex-wrap items-baseline gap-3 tabular-nums">
                   <span
                     data-testid="detail-variant-price"
                     className="text-2xl font-bold text-[var(--color-text-accent)]"
@@ -1024,6 +1055,14 @@ function ProductDetailExpansionSession({
                     <span className="text-sm line-through text-[var(--color-text-muted)]">
                       {t.common.currency}
                       {product.originalPrice}
+                    </span>
+                  )}
+                  {discountPercent !== null && (
+                    <span
+                      data-testid="detail-discount-label"
+                      className="text-xs font-semibold text-[var(--color-text-accent)]"
+                    >
+                      -{discountPercent}% {t.productModal.discountOff}
                     </span>
                   )}
                 </div>
@@ -1227,21 +1266,59 @@ function ProductDetailExpansionSession({
                   onPromptSignIn={onPromptSignIn}
                 />
 
-                {/* Material & Style details */}
-                <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-[var(--color-text-secondary)] pt-1">
-                  <span>
-                    {t.productModal.material}:{' '}
-                    <strong className="text-[var(--color-text-primary)]">
-                      {product.material[language]}
-                    </strong>
-                  </span>
-                  <span>·</span>
-                  <span>
-                    {t.productModal.style}:{' '}
-                    <strong className="text-[var(--color-text-primary)]">
-                      {product.style[language]}
-                    </strong>
-                  </span>
+                {/* Material, Type, Sole & Dimensions details */}
+                <div className="rounded-2xl bg-[var(--color-background-secondary)]/70 border border-[var(--color-border-subtle)] p-3.5 space-y-1.5 text-xs text-[var(--color-text-secondary)]">
+                  <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+                    {typeDescriptor && (
+                      <span data-testid="detail-product-type">
+                        {t.productModal.productType}:{' '}
+                        <strong className="text-[var(--color-text-primary)]">
+                          {typeDescriptor.label[language]}
+                        </strong>
+                      </span>
+                    )}
+                    <span data-testid="detail-material-summary">
+                      {t.productModal.material}:{' '}
+                      <strong className="text-[var(--color-text-primary)]">
+                        {materialSummary}
+                      </strong>
+                    </span>
+                    {soleDescriptor && (
+                      <span data-testid="detail-sole-material">
+                        {t.productModal.soleMaterial}:{' '}
+                        <strong className="text-[var(--color-text-primary)]">
+                          {soleDescriptor.label[language]}
+                        </strong>
+                      </span>
+                    )}
+                    {product.dimensions && (
+                      <span data-testid="detail-dimensions">
+                        {t.productModal.dimensions}:{' '}
+                        <strong className="text-[var(--color-text-primary)] tabular-nums">
+                          {product.dimensions}
+                        </strong>
+                      </span>
+                    )}
+                    <span>
+                      {t.productModal.style}:{' '}
+                      <strong className="text-[var(--color-text-primary)]">
+                        {product.style[language]}
+                      </strong>
+                    </span>
+                  </div>
+                  {primaryMaterialDesc && (
+                    <p className="text-[11px] leading-relaxed text-[var(--color-text-muted)]">
+                      {primaryMaterialDesc.description[language]}
+                    </p>
+                  )}
+                  {product.materialComposition && (
+                    <p className="text-[11px] text-[var(--color-text-secondary)]">
+                      {t.productModal.materialComposition}:{' '}
+                      <strong className="text-[var(--color-text-primary)]">
+                        {product.materialComposition[language]}
+                      </strong>
+                    </p>
+                  )}
                 </div>
               </div>
 
@@ -1373,7 +1450,8 @@ function ProductDetailExpansionSession({
           >
             <div className="flex items-center justify-between gap-2 text-xs text-[var(--color-text-secondary)]">
               <span className="truncate font-medium">
-                {product.storeName} · {product.material[language]}
+                {product.storeName}
+                {typeDescriptor ? ` · ${typeDescriptor.shortLabel[language]}` : ''} · {materialSummary}
               </span>
               <span className="inline-flex items-center gap-1 font-semibold tabular-nums shrink-0">
                 <Star className="w-3.5 h-3.5 fill-[var(--color-brand-secondary)] text-[var(--color-text-accent)]" />
@@ -1423,7 +1501,7 @@ function ProductDetailExpansionSession({
 
               <div>
                 <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--color-text-primary)]">
-                  {product.name[language]}
+                  <AtelierProximityText>{product.name[language]}</AtelierProximityText>
                 </h2>
                 <p className="mt-2 text-sm leading-relaxed text-[var(--color-text-secondary)]">
                   {product.description[language]}

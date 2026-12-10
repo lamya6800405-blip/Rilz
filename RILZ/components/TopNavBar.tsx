@@ -25,6 +25,7 @@ import {
   TOP_NAV_PILL_LIFT_TRANSITION,
   TOP_NAV_PILL_SPRING,
 } from '@/lib/top-nav-pill';
+import { HeaderScrollThread } from './HeaderScrollThread';
 
 interface TopNavBarProps {
   t: Translations;
@@ -66,6 +67,7 @@ export function TopNavBar({
   const inWomensMode = activeView === 'womens';
   const activeKey = getActiveTopNavKey(activeView, womensSubTab, navItems);
 
+  const headerCapsuleRef = useRef<HTMLDivElement | null>(null);
   const navListRef = useRef<HTMLDivElement | null>(null);
   const tabButtonRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const displayedKeyRef = useRef<string | null>(null);
@@ -279,6 +281,7 @@ export function TopNavBar({
     { id: 'all', label: t.womensNav.womens },
     { id: 'dresses', label: t.womensNav.dresses },
     { id: 'abayas', label: t.womensNav.abayas },
+    { id: 'hijabs', label: t.womensNav.hijabs },
     { id: 'casual', label: t.womensNav.casual },
     { id: 'evening', label: t.womensNav.evening },
     { id: 'categories', label: t.womensNav.categories },
@@ -290,7 +293,16 @@ export function TopNavBar({
 
   return (
     <header className="sticky top-3 z-40 mx-auto w-full max-w-[1380px] px-3 sm:px-6">
-      <div className="relative flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 rounded-[28px] lg:rounded-full bg-[var(--color-nav)] backdrop-blur-md border border-[var(--color-border)] px-3.5 sm:px-5 py-2 shadow-[var(--shadow-md)]">
+      <div
+        ref={headerCapsuleRef}
+        className="relative flex flex-wrap lg:flex-nowrap items-center justify-between gap-2 rounded-[28px] lg:rounded-full bg-[var(--color-nav)] backdrop-blur-md border border-[var(--color-border)] px-3.5 sm:px-5 py-2 shadow-[var(--shadow-md)]"
+      >
+        <HeaderScrollThread
+          containerRef={headerCapsuleRef}
+          language={language}
+          activeView={activeView}
+          role={role}
+        />
         {/* Brand Wordmark */}
         <div className="flex items-center gap-2 shrink-0">
           <button

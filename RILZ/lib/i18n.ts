@@ -19,6 +19,7 @@ export interface Translations {
     womens: string;
     dresses: string;
     abayas: string;
+    hijabs: string;
     casual: string;
     evening: string;
     categories: string;
@@ -31,6 +32,12 @@ export interface Translations {
     winter: string;
     summerBadge: string;
     winterBadge: string;
+    hijabsEyebrow: string;
+    hijabsTitle: string;
+    hijabsSubtitle: string;
+    hijabTypesLabel: string;
+    allHijabTypes: string;
+    hijabMaterialsLabel: string;
     color: string;
     size: string;
     material: string;
@@ -48,10 +55,25 @@ export interface Translations {
     title: string;
     subtitle: string;
     accessories: string;
+    shoes: string;
+    bags: string;
     watch: string;
     necklace: string;
     earrings: string;
     details: string;
+    shoeTypesLabel: string;
+    allShoeTypes: string;
+    bagTypesLabel: string;
+    allBagTypes: string;
+    materialsLabel: string;
+    soleMaterialLabel: string;
+    allSoleMaterials: string;
+    sizeLabel: string;
+    priceRangeLabel: string;
+    storeLabel: string;
+    allStores: string;
+    emptyTitle: string;
+    emptyDesc: string;
     detailsTitle: string;
     eveningWear: string;
     outfit: string;
@@ -67,6 +89,7 @@ export interface Translations {
     rilz: string;
     purchases: string;
     account: string;
+    scrollToTop: string;
   };
   home: {
     heroEyebrow: string;
@@ -107,6 +130,27 @@ export interface Translations {
     marketplaceSubtitle: string;
     allStoresFeed: string;
     viewAllStores: string;
+    storesStripEyebrow: string;
+    storesStripTitle: string;
+    storesStripSubtitle: string;
+    storesStripPrevAria: string;
+    storesStripNextAria: string;
+    storesStripHint: string;
+    storesStripProductsCount: string;
+    storesStripExploreBtn: string;
+    storesStripCloseAria: string;
+    storesStripSignaturePieces: string;
+    storesStripShippingLabel: string;
+    storesStripReturnLabel: string;
+    featuredHijabStoresTitle: string;
+    featuredHijabStoresSubtitle: string;
+    featuredShoeStoresTitle: string;
+    featuredShoeStoresSubtitle: string;
+    featuredBagStoresTitle: string;
+    featuredBagStoresSubtitle: string;
+    viewAllCategoryBtn: string;
+    recommendedPiecesCount: string;
+    recommendedVisitStore: string;
   };
   stores: {
     title: string;
@@ -136,6 +180,9 @@ export interface Translations {
     catDresses: string;
     catCasual: string;
     catAbayas: string;
+    catHijabs: string;
+    catShoes: string;
+    catBags: string;
     catWatches: string;
     catJewelry: string;
     catCrowns: string;
@@ -147,6 +194,22 @@ export interface Translations {
     savedCountLabel: string;
     availableSizesLabel: string;
     availableColorsLabel: string;
+    railEyebrow: string;
+    railTitle: string;
+    railHint: string;
+    railScrollLeftAria: string;
+    railScrollRightAria: string;
+    railEmptyTitle: string;
+    railEmptyDesc: string;
+    railOutOfStockLabel: string;
+    railFilterAll: string;
+    railTags: {
+      signature: string;
+      evening: string;
+      seasonal: string;
+      essentials: string;
+      accessories: string;
+    };
   };
   createStore: {
     eyebrow: string;
@@ -200,6 +263,29 @@ export interface Translations {
     productPricePlaceholder: string;
     productDeptLabel: string;
     productCategoryLabel: string;
+    productTypeLabel: string;
+    productMaterialLabel: string;
+    productMaterialMultiHint: string;
+    productCompositionLabel: string;
+    productCompositionPlaceholder: string;
+    productSoleMaterialLabel: string;
+    productSoleMaterialOptional: string;
+    productDimensionsLabel: string;
+    productDimensionsPlaceholder: string;
+    productOriginalPriceLabel: string;
+    productOriginalPricePlaceholder: string;
+    productStockLabel: string;
+    productStatusLabel: string;
+    statusPublished: string;
+    statusDraft: string;
+    draftBadge: string;
+    publishedBadge: string;
+    discountBadge: string;
+    guideStep1Dept: string;
+    guideStep2Category: string;
+    guideStep3Type: string;
+    guideStep4Material: string;
+    guideStep5Details: string;
     productSeasonLabel: string;
     productColorLabel: string;
     productSizeLabel: string;
@@ -247,6 +333,10 @@ export interface Translations {
     validationTagline: string;
     validationPolicies: string;
     validationProduct: string;
+    validationType: string;
+    validationMaterial: string;
+    validationOriginalPrice: string;
+    validationStock: string;
     validationSizes: string;
     validationImageType: string;
     validationImageSize: string;
@@ -461,6 +551,24 @@ export interface Translations {
       completeOrderConfirmAction: string;
       completeOrderCancelAction: string;
       completeOrderSuccessToast: string;
+      estimatedDeliveryTimeLabel: string;
+      etaWindowReached: string;
+      arrivalDialogTitle: string;
+      arrivalDialogSubtitle: string;
+      arrivalReceivedBtn: string;
+      arrivalReceivedConfirmTitle: string;
+      arrivalReceivedConfirmDesc: string;
+      arrivalReceivedConfirmAction: string;
+      arrivalReceivedBackAction: string;
+      arrivalNotReceivedBtn: string;
+      arrivalNotReceivedMessage: string;
+      arrivalContactStoreLabel: string;
+      arrivalStoreIdLabel: string;
+      arrivalPhoneUnavailable: string;
+      arrivalEmailFallbackLabel: string;
+      arrivalDismissBtn: string;
+      arrivalReopenBtn: string;
+      arrivalErrorFallback: string;
     };
     discounts: string;
     deliveryFee: string;
@@ -499,6 +607,11 @@ export interface Translations {
     selectColor: string;
     selectSize: string;
     material: string;
+    materialComposition: string;
+    productType: string;
+    soleMaterial: string;
+    dimensions: string;
+    discountOff: string;
     style: string;
     length: string;
     inStock: string;
@@ -616,7 +729,36 @@ export interface Translations {
     dispatchOrderBtn: string;
     deliverOrderBtn: string;
     recordCheckpointBtn: string;
+    etaInputLabel: string;
+    saveEtaBtn: string;
     noStoreOrders: string;
+    manageRailBtn: string;
+    manageRailTitle: string;
+    manageRailSubtitle: string;
+    railPreviewTitle: string;
+    railOrderListTitle: string;
+    railCatalogTitle: string;
+    addToRailBtn: string;
+    onRailBadge: string;
+    removeFromRailBtn: string;
+    moveUpAria: string;
+    moveDownAria: string;
+    dragReorderHint: string;
+    enableItemLabel: string;
+    disableItemLabel: string;
+    collectionTagLabel: string;
+    tagNone: string;
+    savePublishRailBtn: string;
+    cancelRailBtn: string;
+    railSavedToast: string;
+    railEmptyOwnerMsg: string;
+    railSummaryCount: string;
+    editProductBtn: string;
+    saveProductBtn: string;
+    cancelEditBtn: string;
+    priceInputLabel: string;
+    stockInputLabel: string;
+    switchStoreLabel: string;
   };
   adminDashboard: {
     title: string;
@@ -729,6 +871,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       womens: 'Women\'s',
       dresses: 'Dresses',
       abayas: 'Abayas',
+      hijabs: 'Hijabs',
       casual: 'Casual Wear',
       evening: 'Evening Wear',
       categories: 'Categories',
@@ -741,6 +884,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       winter: 'Winter',
       summerBadge: 'Summer Cerulean Palette Active',
       winterBadge: 'Winter Burgundy Palette Active',
+      hijabsEyebrow: 'Women’s Modest Headwear',
+      hijabsTitle: 'Curated Hijabs Atelier',
+      hijabsSubtitle: 'Filter across Shaylas, Square Hijabs, Instant Styles, Khimars, and Sports Hijabs.',
+      hijabTypesLabel: 'Hijab Style',
+      allHijabTypes: 'All Hijabs',
+      hijabMaterialsLabel: 'Fabric & Drape Material',
       color: 'Color',
       size: 'Size',
       material: 'Material',
@@ -756,12 +905,27 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     },
     accessoriesNav: {
       title: 'Signature Accessories Atelier',
-      subtitle: 'Curated timepieces, fine necklaces, sculptural earrings, and bespoke occasion details.',
+      subtitle: 'Curated footwear, structured leather bags, timepieces, jewelry, and occasion pieces.',
       accessories: 'Accessories',
+      shoes: 'Shoes',
+      bags: 'Bags',
       watch: 'Watch',
       necklace: 'Necklace',
       earrings: 'Earrings',
       details: 'Details',
+      shoeTypesLabel: 'Shoe Style',
+      allShoeTypes: 'All Shoes',
+      bagTypesLabel: 'Bag Style',
+      allBagTypes: 'All Bags',
+      materialsLabel: 'Material',
+      soleMaterialLabel: 'Sole Material',
+      allSoleMaterials: 'All Soles',
+      sizeLabel: 'Size',
+      priceRangeLabel: 'Max Price',
+      storeLabel: 'Boutique',
+      allStores: 'All Boutiques',
+      emptyTitle: 'No accessories match these criteria',
+      emptyDesc: 'Adjust type, material, size, or price range to view more pieces.',
       detailsTitle: 'Occasion & Detail Refinement',
       eveningWear: 'Evening Wear',
       outfit: 'Outfit',
@@ -777,6 +941,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       rilz: 'Rilz',
       purchases: 'My Purchases',
       account: 'My Account',
+      scrollToTop: 'Scroll to top',
     },
     home: {
       heroEyebrow: 'RILZ Couture House · Autumn–Winter Editorial',
@@ -818,6 +983,28 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       marketplaceSubtitle: 'Fresh arrivals across independent RILZ fashion houses',
       allStoresFeed: 'All Boutiques',
       viewAllStores: 'View All Stores',
+      storesStripEyebrow: 'DISCOVER ATELIERS',
+      storesStripTitle: 'Horizontal Stores Strip',
+      storesStripSubtitle:
+        'Browse independent fashion houses and open an instant boutique preview directly from the strip',
+      storesStripPrevAria: 'Scroll stores left',
+      storesStripNextAria: 'Scroll stores right',
+      storesStripHint: 'Drag or use arrows to browse',
+      storesStripProductsCount: 'pieces',
+      storesStripExploreBtn: 'Open Full Storefront',
+      storesStripCloseAria: 'Close store preview',
+      storesStripSignaturePieces: 'Signature Pieces',
+      storesStripShippingLabel: 'Shipping',
+      storesStripReturnLabel: 'Returns',
+      featuredHijabStoresTitle: 'Featured Hijab Ateliers',
+      featuredHijabStoresSubtitle: 'Boutiques curated by published shayla, silk square, khimar, and instant hijab assortments',
+      featuredShoeStoresTitle: 'Featured Shoe Stores',
+      featuredShoeStoresSubtitle: 'Workshops offering artisanal flats, sculpted heels, and winter leather boots',
+      featuredBagStoresTitle: 'Featured Bag Stores',
+      featuredBagStoresSubtitle: 'Independent houses crafting structured everyday totes, clutches, and mini evening bags',
+      viewAllCategoryBtn: 'View All',
+      recommendedPiecesCount: 'pieces',
+      recommendedVisitStore: 'Visit Store',
     },
     stores: {
       title: 'Independent Fashion Houses',
@@ -847,6 +1034,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       catDresses: 'Dresses',
       catCasual: 'Casual',
       catAbayas: 'Abayas',
+      catHijabs: 'Hijabs',
+      catShoes: 'Shoes',
+      catBags: 'Bags',
       catWatches: 'Timepieces',
       catJewelry: 'Fine Jewelry',
       catCrowns: 'Crowns & Wreaths',
@@ -858,6 +1048,22 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       savedCountLabel: 'Saved',
       availableSizesLabel: 'Size',
       availableColorsLabel: 'Shade',
+      railEyebrow: 'Curated Showroom',
+      railTitle: 'The Atelier Rail',
+      railHint: 'Drag or scroll horizontally',
+      railScrollLeftAria: 'Scroll rail left',
+      railScrollRightAria: 'Scroll rail right',
+      railEmptyTitle: 'Atelier Rail is being curated',
+      railEmptyDesc: 'Browse the full boutique collection below while new hanging pieces are prepared.',
+      railOutOfStockLabel: 'Currently Unavailable',
+      railFilterAll: 'All Pieces',
+      railTags: {
+        signature: 'Signature',
+        evening: 'Evening',
+        seasonal: 'Seasonal',
+        essentials: 'Essentials',
+        accessories: 'Accessories',
+      },
     },
     createStore: {
       eyebrow: 'RILZ Boutique Studio',
@@ -911,6 +1117,29 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       productPricePlaceholder: '240',
       productDeptLabel: 'Department',
       productCategoryLabel: 'Category',
+      productTypeLabel: 'Product Type',
+      productMaterialLabel: 'Material / Fabric',
+      productMaterialMultiHint: 'Select main material (and optional secondary blend materials)',
+      productCompositionLabel: 'Fabric / Material Blend Note (Optional)',
+      productCompositionPlaceholder: 'e.g. 85% Mulberry Silk · 15% Linen',
+      productSoleMaterialLabel: 'Sole Material (Optional)',
+      productSoleMaterialOptional: 'Optional outsole specification',
+      productDimensionsLabel: 'Bag Dimensions (Optional)',
+      productDimensionsPlaceholder: 'e.g. 30 × 22 × 11 cm',
+      productOriginalPriceLabel: 'Original Price ($) — Optional',
+      productOriginalPricePlaceholder: 'Optional compare-at price for discount',
+      productStockLabel: 'Available Stock',
+      productStatusLabel: 'Listing Status',
+      statusPublished: 'Published',
+      statusDraft: 'Draft',
+      draftBadge: 'Draft',
+      publishedBadge: 'Published',
+      discountBadge: 'OFF',
+      guideStep1Dept: '1. Department',
+      guideStep2Category: '2. Category',
+      guideStep3Type: '3. Product Type',
+      guideStep4Material: '4. Material',
+      guideStep5Details: '5. Details & Inventory',
       productSeasonLabel: 'Season',
       productColorLabel: 'Primary Color',
       productSizeLabel: 'Available Sizes',
@@ -958,6 +1187,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       validationTagline: 'Please write an editorial tagline (6–90 characters).',
       validationPolicies: 'Please provide both your shipping and return policies (at least 6 characters each).',
       validationProduct: 'Please enter a valid item name and a positive price.',
+      validationType: 'Select a specific product type for this category.',
+      validationMaterial: 'Select a primary material for this creation.',
+      validationOriginalPrice: 'Compare-at price must be greater than the selling price.',
+      validationStock: 'Enter a valid non-negative integer stock quantity.',
       validationSizes: 'Select at least one available size.',
       validationImageType: 'Please choose a PNG, JPG, or WebP image file.',
       validationImageSize: 'Image file exceeds the size limit.',
@@ -1201,6 +1434,24 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         completeOrderConfirmAction: 'Confirm Completion',
         completeOrderCancelAction: 'Keep Active',
         completeOrderSuccessToast: 'Order marked as completed and saved in Recent Purchases.',
+        estimatedDeliveryTimeLabel: 'Estimated Delivery Time',
+        etaWindowReached: 'Estimated delivery window reached',
+        arrivalDialogTitle: 'Have you received your order?',
+        arrivalDialogSubtitle: 'Please let us know whether you have received your parcel from {store}.',
+        arrivalReceivedBtn: 'Yes, I received it',
+        arrivalReceivedConfirmTitle: 'Confirm delivery receipt?',
+        arrivalReceivedConfirmDesc: 'Confirming delivery moves your order to Stage 3 (Delivered) and keeps it saved in Recent Purchases.',
+        arrivalReceivedConfirmAction: 'Yes, Confirm Received',
+        arrivalReceivedBackAction: 'Back',
+        arrivalNotReceivedBtn: 'Not received yet',
+        arrivalNotReceivedMessage: 'Your order is still active. Please reach out directly to the store using the contact details below.',
+        arrivalContactStoreLabel: 'Contact Store',
+        arrivalStoreIdLabel: 'Store ID',
+        arrivalPhoneUnavailable: "The store's phone number is currently unavailable. Please contact customer support.",
+        arrivalEmailFallbackLabel: 'Boutique Email',
+        arrivalDismissBtn: 'Close',
+        arrivalReopenBtn: 'Confirm Arrival',
+        arrivalErrorFallback: 'Unable to update your order right now. Please try again.',
       },
       discounts: 'Discounts',
       deliveryFee: 'Delivery Fee',
@@ -1240,6 +1491,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       selectColor: 'Color',
       selectSize: 'Size',
       material: 'Material',
+      materialComposition: 'Material Composition',
+      productType: 'Type',
+      soleMaterial: 'Sole Material',
+      dimensions: 'Dimensions',
+      discountOff: 'OFF',
       style: 'Style',
       length: 'Length',
       inStock: 'available in stock',
@@ -1374,7 +1630,36 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       dispatchOrderBtn: 'Dispatch Order',
       deliverOrderBtn: 'Confirm Delivered',
       recordCheckpointBtn: 'Log Courier Point',
+      etaInputLabel: 'Estimated Delivery',
+      saveEtaBtn: 'Set ETA',
       noStoreOrders: 'No customer orders recorded for this boutique yet.',
+      manageRailBtn: 'Manage Atelier Rail',
+      manageRailTitle: 'Manage The Atelier Rail',
+      manageRailSubtitle: 'Curate, reorder, and publish hanging pieces linked directly to your boutique catalog.',
+      railPreviewTitle: 'Live Storefront Rail Preview',
+      railOrderListTitle: 'Hanging Sequence on Rail',
+      railCatalogTitle: 'Boutique Catalog Pieces',
+      addToRailBtn: 'Add to Rail',
+      onRailBadge: 'On Rail',
+      removeFromRailBtn: 'Remove from Rail',
+      moveUpAria: 'Move piece earlier on rail',
+      moveDownAria: 'Move piece later on rail',
+      dragReorderHint: 'Drag rows or use the arrows to reorder how pieces hang.',
+      enableItemLabel: 'Visible on rail',
+      disableItemLabel: 'Hidden from rail',
+      collectionTagLabel: 'Rail Grouping',
+      tagNone: 'No grouping tag',
+      savePublishRailBtn: 'Save & Publish Rail',
+      cancelRailBtn: 'Cancel',
+      railSavedToast: 'Atelier Rail updated and published to your storefront.',
+      railEmptyOwnerMsg: 'No pieces are currently hanging on your rail. Add items from your catalog below or save empty to hide them.',
+      railSummaryCount: 'enabled on storefront rail',
+      editProductBtn: 'Edit Price / Stock',
+      saveProductBtn: 'Save',
+      cancelEditBtn: 'Cancel',
+      priceInputLabel: 'Price',
+      stockInputLabel: 'Stock',
+      switchStoreLabel: 'Active Boutique',
     },
     adminDashboard: {
       title: 'Platform Control Panel',
@@ -1485,6 +1770,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       womens: 'Femme',
       dresses: 'Robes',
       abayas: 'Abayas',
+      hijabs: 'Hijabs',
       casual: 'Tenues Décontractées',
       evening: 'Tenues de Soirée',
       categories: 'Catégories',
@@ -1497,6 +1783,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       winter: 'Hiver',
       summerBadge: 'Palette Céruléenne Été Active',
       winterBadge: 'Palette Bordeaux Hiver Active',
+      hijabsEyebrow: 'Voiles & Hijabs Femme',
+      hijabsTitle: 'Atelier Hijabs',
+      hijabsSubtitle: 'Filtrez par Châle (Shayla), Foulard carré, Hijab prêt-à-porter, Khimar et Hijab de sport.',
+      hijabTypesLabel: 'Type de Hijab',
+      allHijabTypes: 'Tous les Hijabs',
+      hijabMaterialsLabel: 'Matière & Tissu',
       color: 'Couleur',
       size: 'Taille',
       material: 'Matière',
@@ -1512,12 +1804,27 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     },
     accessoriesNav: {
       title: 'Atelier Accessoires Signature',
-      subtitle: 'Montres raffinées, colliers délicats, boucles sculpturales et ornements de cérémonie.',
+      subtitle: 'Chaussures, sacs, montres raffinées, colliers délicats et ornements de cérémonie.',
       accessories: 'Accessoires',
+      shoes: 'Chaussures',
+      bags: 'Sacs',
       watch: 'Montre',
       necklace: 'Collier',
       earrings: 'Boucles d\'oreilles',
       details: 'Détails',
+      shoeTypesLabel: 'Type de Chaussures',
+      allShoeTypes: 'Toutes les Chaussures',
+      bagTypesLabel: 'Type de Sacs',
+      allBagTypes: 'Tous les Sacs',
+      materialsLabel: 'Matière',
+      soleMaterialLabel: 'Matière de la Semelle',
+      allSoleMaterials: 'Toutes les Semelles',
+      sizeLabel: 'Pointure / Taille',
+      priceRangeLabel: 'Prix Max',
+      storeLabel: 'Boutique',
+      allStores: 'Toutes les Boutiques',
+      emptyTitle: 'Aucun accessoire ne correspond à ces critères',
+      emptyDesc: 'Ajustez le type, la matière, la taille ou le budget pour voir d\'autres créations.',
       detailsTitle: 'Précision Occasion & Détails',
       eveningWear: 'Tenue de Soirée',
       outfit: 'Tenue Complète',
@@ -1533,6 +1840,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       rilz: 'Rilz',
       purchases: 'Mes Achats',
       account: 'Mon Compte',
+      scrollToTop: 'Retour en haut',
     },
     home: {
       heroEyebrow: 'Maison RILZ · Édition Automne–Hiver',
@@ -1574,6 +1882,28 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       marketplaceSubtitle: 'Nouveautés issues des créatrices partenaires sur RILZ',
       allStoresFeed: 'Toutes les Boutiques',
       viewAllStores: 'Voir les Boutiques',
+      storesStripEyebrow: 'DÉCOUVRIR LES MAISONS',
+      storesStripTitle: 'Galerie des Boutiques',
+      storesStripSubtitle:
+        'Parcourez les maisons indépendantes et ouvrez un aperçu en direct depuis la galerie',
+      storesStripPrevAria: 'Faire défiler les boutiques à gauche',
+      storesStripNextAria: 'Faire défiler les boutiques à droite',
+      storesStripHint: 'Glisser ou utiliser les flèches',
+      storesStripProductsCount: 'pièces',
+      storesStripExploreBtn: 'Ouvrir la Boutique Complète',
+      storesStripCloseAria: 'Fermer l\'aperçu boutique',
+      storesStripSignaturePieces: 'Pièces Signatures',
+      storesStripShippingLabel: 'Livraison',
+      storesStripReturnLabel: 'Retours',
+      featuredHijabStoresTitle: 'Boutiques de hijabs à découvrir',
+      featuredHijabStoresSubtitle: 'Maisons sélectionnées pour leurs châles, carrés de soie, khimars et hijabs instantanés',
+      featuredShoeStoresTitle: 'Boutiques de chaussures à découvrir',
+      featuredShoeStoresSubtitle: 'Ateliers dédiés aux chaussures plates, escarpins et bottes d\'hiver',
+      featuredBagStoresTitle: 'Boutiques de sacs à découvrir',
+      featuredBagStoresSubtitle: 'Maisons proposant sacs du quotidien, pochettes et mini-sacs de soirée',
+      viewAllCategoryBtn: 'Voir tout',
+      recommendedPiecesCount: 'pièces',
+      recommendedVisitStore: 'Visiter la boutique',
     },
     stores: {
       title: 'Maisons de Mode Indépendantes',
@@ -1603,6 +1933,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       catDresses: 'Robes',
       catCasual: 'Décontracté',
       catAbayas: 'Abayas',
+      catHijabs: 'Hijabs',
+      catShoes: 'Chaussures',
+      catBags: 'Sacs',
       catWatches: 'Horlogerie',
       catJewelry: 'Joaillerie',
       catCrowns: 'Couronnes & Diadèmes',
@@ -1614,6 +1947,22 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       savedCountLabel: 'Favoris',
       availableSizesLabel: 'Taille',
       availableColorsLabel: 'Nuance',
+      railEyebrow: 'Salon d’Exposition',
+      railTitle: 'The Atelier Rail',
+      railHint: 'Glisser ou faire défiler horizontalement',
+      railScrollLeftAria: 'Faire défiler le portant à gauche',
+      railScrollRightAria: 'Faire défiler le portant à droite',
+      railEmptyTitle: 'Le portant est en cours de préparation',
+      railEmptyDesc: 'Découvrez l’ensemble de la collection de la boutique ci-dessous.',
+      railOutOfStockLabel: 'Indisponible',
+      railFilterAll: 'Toutes les pièces',
+      railTags: {
+        signature: 'Signature',
+        evening: 'Soirée',
+        seasonal: 'Saison',
+        essentials: 'Essentiels',
+        accessories: 'Accessoires',
+      },
     },
     createStore: {
       eyebrow: 'Studio Atelier RILZ',
@@ -1667,6 +2016,29 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       productPricePlaceholder: '240',
       productDeptLabel: 'Rayon',
       productCategoryLabel: 'Catégorie',
+      productTypeLabel: 'Type de Produit',
+      productMaterialLabel: 'Matière / Tissu',
+      productMaterialMultiHint: 'Sélectionnez la matière principale (et des matières secondaires optionnelles)',
+      productCompositionLabel: 'Composition Textile (Optionnelle)',
+      productCompositionPlaceholder: 'ex. 85 % Soie de Mûrier · 15 % Lin',
+      productSoleMaterialLabel: 'Matière de la Semelle (Optionnelle)',
+      productSoleMaterialOptional: 'Précision optionnelle de semelle extérieure',
+      productDimensionsLabel: 'Dimensions du Sac (Optionnelles)',
+      productDimensionsPlaceholder: 'ex. 30 × 22 × 11 cm',
+      productOriginalPriceLabel: 'Prix d\'Origine ($) — Optionnel',
+      productOriginalPricePlaceholder: 'Ancien prix pour afficher la remise',
+      productStockLabel: 'Stock Disponible',
+      productStatusLabel: 'Statut de Publication',
+      statusPublished: 'Publié',
+      statusDraft: 'Brouillon',
+      draftBadge: 'Brouillon',
+      publishedBadge: 'Publié',
+      discountBadge: 'REMISE',
+      guideStep1Dept: '1. Rayon',
+      guideStep2Category: '2. Catégorie',
+      guideStep3Type: '3. Type',
+      guideStep4Material: '4. Matière',
+      guideStep5Details: '5. Détails & Stock',
       productSeasonLabel: 'Saison',
       productColorLabel: 'Couleur Principale',
       productSizeLabel: 'Tailles Disponibles',
@@ -1714,6 +2086,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       validationTagline: 'Veuillez rédiger un slogan éditorial (6 à 90 caractères).',
       validationPolicies: 'Veuillez renseigner vos politiques de livraison et de retour (6 car. min).',
       validationProduct: 'Veuillez saisir un nom d\'article valide et un prix positif.',
+      validationType: 'Sélectionnez un type pour cette catégorie.',
+      validationMaterial: 'Sélectionnez une matière principale.',
+      validationOriginalPrice: 'Le prix barré doit être supérieur au prix de vente.',
+      validationStock: 'Indiquez un stock entier positif ou nul.',
       validationSizes: 'Sélectionnez au moins une taille disponible.',
       validationImageType: 'Veuillez choisir une image PNG, JPG ou WebP.',
       validationImageSize: 'Le fichier image dépasse la taille autorisée.',
@@ -1957,6 +2333,24 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         completeOrderConfirmAction: 'Confirmer la finalisation',
         completeOrderCancelAction: 'Garder active',
         completeOrderSuccessToast: 'Commande marquée comme livrée et conservée dans Achats Récents.',
+        estimatedDeliveryTimeLabel: 'Heure de Livraison Estimée',
+        etaWindowReached: 'Heure de livraison estimée atteinte',
+        arrivalDialogTitle: 'Avez-vous reçu votre commande ?',
+        arrivalDialogSubtitle: 'Indiquez-nous si vous avez bien reçu votre colis de {store}.',
+        arrivalReceivedBtn: 'Oui, je l’ai reçue',
+        arrivalReceivedConfirmTitle: 'Confirmer la réception de la commande ?',
+        arrivalReceivedConfirmDesc: 'Cette confirmation fait passer votre commande à l’étape 3 (Livrée) et la conserve dans Achats Récents.',
+        arrivalReceivedConfirmAction: 'Oui, confirmer la réception',
+        arrivalReceivedBackAction: 'Retour',
+        arrivalNotReceivedBtn: 'Pas encore reçue',
+        arrivalNotReceivedMessage: 'Votre commande reste active. Vous pouvez contacter la boutique directement à l’aide des coordonnées ci-dessous.',
+        arrivalContactStoreLabel: 'Contacter la boutique',
+        arrivalStoreIdLabel: 'ID de la boutique',
+        arrivalPhoneUnavailable: 'Le numéro de téléphone de la boutique est actuellement indisponible. Veuillez contacter le service client.',
+        arrivalEmailFallbackLabel: 'E-mail de la boutique',
+        arrivalDismissBtn: 'Fermer',
+        arrivalReopenBtn: 'Confirmer l’arrivée',
+        arrivalErrorFallback: 'Impossible de mettre à jour la commande pour le moment. Veuillez réessayer.',
       },
       discounts: 'Remises',
       deliveryFee: 'Frais de livraison',
@@ -1996,6 +2390,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       selectColor: 'Couleur',
       selectSize: 'Taille',
       material: 'Matière',
+      materialComposition: 'Composition',
+      productType: 'Type',
+      soleMaterial: 'Matière de la Semelle',
+      dimensions: 'Dimensions',
+      discountOff: 'REMISE',
       style: 'Style',
       length: 'Longueur',
       inStock: 'en stock',
@@ -2130,7 +2529,36 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       dispatchOrderBtn: 'Expédier',
       deliverOrderBtn: 'Confirmer Livraison',
       recordCheckpointBtn: 'Position Coursier',
+      etaInputLabel: 'Livraison estimée',
+      saveEtaBtn: 'Définir l’heure',
       noStoreOrders: 'Aucune commande enregistrée pour cette boutique.',
+      manageRailBtn: 'Gérer Atelier Rail',
+      manageRailTitle: 'Gérer The Atelier Rail',
+      manageRailSubtitle: 'Sélectionnez, réorganisez et publiez les pièces suspendues liées à votre catalogue.',
+      railPreviewTitle: 'Aperçu en Direct sur la Vitrine',
+      railOrderListTitle: 'Ordre d’Exposition sur le Portant',
+      railCatalogTitle: 'Pièces du Catalogue Boutique',
+      addToRailBtn: 'Ajouter au Portant',
+      onRailBadge: 'Sur le Portant',
+      removeFromRailBtn: 'Retirer du Portant',
+      moveUpAria: 'Monter la pièce sur le portant',
+      moveDownAria: 'Descendre la pièce sur le portant',
+      dragReorderHint: 'Glissez les lignes ou utilisez les flèches pour modifier l’ordre.',
+      enableItemLabel: 'Visible sur le portant',
+      disableItemLabel: 'Masquée du portant',
+      collectionTagLabel: 'Catégorie du Portant',
+      tagNone: 'Sans étiquette',
+      savePublishRailBtn: 'Enregistrer & Publier',
+      cancelRailBtn: 'Annuler',
+      railSavedToast: 'Atelier Rail mis à jour et publié sur votre vitrine.',
+      railEmptyOwnerMsg: 'Aucune pièce n’est actuellement suspendue. Ajoutez des articles ci-dessous.',
+      railSummaryCount: 'actives sur le portant',
+      editProductBtn: 'Prix / Stock',
+      saveProductBtn: 'Enregistrer',
+      cancelEditBtn: 'Annuler',
+      priceInputLabel: 'Prix',
+      stockInputLabel: 'Stock',
+      switchStoreLabel: 'Boutique Active',
     },
     adminDashboard: {
       title: 'Panneau de Contrôle Global',
@@ -2241,6 +2669,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       womens: 'نسائي',
       dresses: 'فساتين',
       abayas: 'عبايات',
+      hijabs: 'الحجابات',
       casual: 'ملابس كاجوال',
       evening: 'ملابس سهرة',
       categories: 'الفئات',
@@ -2253,6 +2682,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       winter: 'الشتاء',
       summerBadge: 'تم تفعيل ألوان قسم الصيف السماوية',
       winterBadge: 'تم تفعيل ألوان قسم الشتاء العنابية',
+      hijabsEyebrow: 'أزياء النساء · الحجابات',
+      hijabsTitle: 'أتيليه الحجابات المختارة',
+      hijabsSubtitle: 'استعرضي الشيلة والإيشارب المربع والحجاب الجاهز والخمار والحجاب الرياضي.',
+      hijabTypesLabel: 'نوع الحجاب',
+      allHijabTypes: 'كل الحجابات',
+      hijabMaterialsLabel: 'الخامة والنسيج',
       color: 'اللون',
       size: 'المقاس',
       material: 'الخامة',
@@ -2268,12 +2703,27 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     },
     accessoriesNav: {
       title: 'قسم الإكسسوارات الفاخرة',
-      subtitle: 'ساعات راقية، عقود، أقراط، وتفاصيل المناسبات المصممة بعناية.',
+      subtitle: 'أحذية وحقائب وساعات راقية وعقود وتفاصيل المناسبات المصممة بعناية.',
       accessories: 'الإكسسوارات',
+      shoes: 'الأحذية',
+      bags: 'الشنط',
       watch: 'ساعة',
       necklace: 'عقد',
       earrings: 'أقراط',
       details: 'تفاصيل',
+      shoeTypesLabel: 'نوع الحذاء',
+      allShoeTypes: 'كل الأحذية',
+      bagTypesLabel: 'نوع الحقيبة',
+      allBagTypes: 'كل الشنط',
+      materialsLabel: 'الخامة',
+      soleMaterialLabel: 'مادة النعل',
+      allSoleMaterials: 'كل أنواع النعل',
+      sizeLabel: 'المقاس',
+      priceRangeLabel: 'الحد الأقصى للسعر',
+      storeLabel: 'المتجر',
+      allStores: 'كل المتاجر',
+      emptyTitle: 'لا توجد إكسسوارات مطابقة لهذه التصفية',
+      emptyDesc: 'جرّبي تعديل النوع أو الخامة أو المقاس أو نطاق السعر.',
       detailsTitle: 'تخصيص المناسبة والتفاصيل',
       eveningWear: 'سهرة',
       outfit: 'طقم متكامل',
@@ -2289,6 +2739,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       rilz: 'ريلز',
       purchases: 'مشترياتي',
       account: 'حسابي',
+      scrollToTop: 'العودة إلى الأعلى',
     },
     home: {
       heroEyebrow: 'دار RILZ للأزياء · إصدار الخريف والشتاء',
@@ -2330,6 +2781,28 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       marketplaceSubtitle: 'إبداعات متنوعة من متاجر RILZ المستقلة',
       allStoresFeed: 'جميع المتاجر',
       viewAllStores: 'استعراض المتاجر',
+      storesStripEyebrow: 'اكتشفي دور الأزياء',
+      storesStripTitle: 'شريط المتاجر الأفقي',
+      storesStripSubtitle:
+        'تصفحي دور الأزياء المستقلة وافتحي معاينة فورية لأي متجر مباشرة من الشريط',
+      storesStripPrevAria: 'تمرير المتاجر لليسار',
+      storesStripNextAria: 'تمرير المتاجر لليمين',
+      storesStripHint: 'اسحبي أفقياً أو استخدمي الأسهم',
+      storesStripProductsCount: 'قطعة',
+      storesStripExploreBtn: 'دخول المتجر الكامل',
+      storesStripCloseAria: 'إغلاق معاينة المتجر',
+      storesStripSignaturePieces: 'أبرز القطع',
+      storesStripShippingLabel: 'الشحن',
+      storesStripReturnLabel: 'الإرجاع',
+      featuredHijabStoresTitle: 'متاجر الحجابات المميزة',
+      featuredHijabStoresSubtitle: 'متاجر منتقاة تعرض تشكيلة حقيقية من الشيلات والإيشاربات والخمارات',
+      featuredShoeStoresTitle: 'متاجر الأحذية المميزة',
+      featuredShoeStoresSubtitle: 'دور متخصصة في الأحذية المسطحة والكعب العالي والأبوات الشتوية',
+      featuredBagStoresTitle: 'متاجر الشنط المميزة',
+      featuredBagStoresSubtitle: 'متاجر تقدّم الشنط اليومية والكلاتش وحقائب السهرة الصغيرة',
+      viewAllCategoryBtn: 'عرض الكل',
+      recommendedPiecesCount: 'قطعة',
+      recommendedVisitStore: 'زيارة المتجر',
     },
     stores: {
       title: 'المتاجر المنشأة على RILZ',
@@ -2359,6 +2832,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       catDresses: 'الفساتين',
       catCasual: 'كاجوال',
       catAbayas: 'العبايات',
+      catHijabs: 'الحجابات',
+      catShoes: 'الأحذية',
+      catBags: 'الشنط',
       catWatches: 'الساعات',
       catJewelry: 'المجوهرات',
       catCrowns: 'التيجان والأطواق',
@@ -2370,6 +2846,22 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       savedCountLabel: 'المفضلة',
       availableSizesLabel: 'المقاس',
       availableColorsLabel: 'اللون',
+      railEyebrow: 'معرض الدار المختار',
+      railTitle: 'The Atelier Rail',
+      railHint: 'اسحبي أفقياً لاستعراض القطع',
+      railScrollLeftAria: 'تمرير الحامل لليسار',
+      railScrollRightAria: 'تمرير الحامل لليمين',
+      railEmptyTitle: 'يجري تنسيق حامل الأزياء حالياً',
+      railEmptyDesc: 'استعرضي التشكيلة الكاملة للمتجر أدناه بينما تُجهّز القطع المعلّقة.',
+      railOutOfStockLabel: 'غير متوفر حالياً',
+      railFilterAll: 'جميع القطع',
+      railTags: {
+        signature: 'قطع مميزة',
+        evening: 'سهرة',
+        seasonal: 'موسمية',
+        essentials: 'أساسية',
+        accessories: 'إكسسوارات',
+      },
     },
     createStore: {
       eyebrow: 'استوديو إنشاء المتاجر RILZ',
@@ -2423,6 +2915,29 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       productPricePlaceholder: '240',
       productDeptLabel: 'القسم',
       productCategoryLabel: 'الفئة',
+      productTypeLabel: 'نوع المنتج',
+      productMaterialLabel: 'الخامة / القماش',
+      productMaterialMultiHint: 'اختاري الخامة الأساسية (ويمكنك إضافة خامات مكمّلة اختيارياً)',
+      productCompositionLabel: 'نسبة مزج الخامات (اختياري)',
+      productCompositionPlaceholder: 'مثال: ٨٥٪ حرير طبيعي · ١٥٪ كتان',
+      productSoleMaterialLabel: 'مادة النعل (اختياري)',
+      productSoleMaterialOptional: 'تحديد مادة النعل الخارجي للحذاء',
+      productDimensionsLabel: 'أبعاد الحقيبة (اختياري)',
+      productDimensionsPlaceholder: 'مثال: ٣٠ × ٢٢ × ١١ سم',
+      productOriginalPriceLabel: 'السعر قبل الخصم ($) — اختياري',
+      productOriginalPricePlaceholder: 'اختياري لعرض نسبة الخصم',
+      productStockLabel: 'الكمية بالمخزون',
+      productStatusLabel: 'حالة النشر',
+      statusPublished: 'منشور',
+      statusDraft: 'مسودة',
+      draftBadge: 'مسودة',
+      publishedBadge: 'منشور',
+      discountBadge: 'خصم',
+      guideStep1Dept: '١. القسم',
+      guideStep2Category: '٢. الفئة',
+      guideStep3Type: '٣. النوع',
+      guideStep4Material: '٤. الخامة',
+      guideStep5Details: '٥. التفاصيل والمخزون',
       productSeasonLabel: 'الموسم',
       productColorLabel: 'اللون الأساسي',
       productSizeLabel: 'المقاسات المتاحة',
@@ -2470,6 +2985,10 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       validationTagline: 'يرجى كتابة وصف تحريري مختصر (٦–٩٠ حرفاً).',
       validationPolicies: 'يرجى كتابة سياسة الشحن وسياسة الاسترجاع (٦ أحرف على الأقل لكل منهما).',
       validationProduct: 'يرجى إدخال اسم القطعة وسعر صحيح.',
+      validationType: 'اختاري نوع المنتج ضمن هذه الفئة.',
+      validationMaterial: 'اختاري الخامة الأساسية للقطعة.',
+      validationOriginalPrice: 'يجب أن يكون السعر قبل الخصم أعلى من سعر البيع.',
+      validationStock: 'أدخلي كمية مخزون صحيحة غير سالبة.',
       validationSizes: 'اختاري مقاساً متاحاً واحداً على الأقل.',
       validationImageType: 'يرجى اختيار ملف صورة بصيغة PNG أو JPG أو WebP.',
       validationImageSize: 'حجم ملف الصورة يتجاوز الحد المسموح.',
@@ -2713,6 +3232,24 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         completeOrderConfirmAction: 'تأكيد الإكمال',
         completeOrderCancelAction: 'إبقاء الطلب نشطاً',
         completeOrderSuccessToast: 'تم إكمال الطلب وحفظه في المشتريات السابقة.',
+        estimatedDeliveryTimeLabel: 'وقت التوصيل المتوقع',
+        etaWindowReached: 'حلّ موعد التوصيل المتوقع',
+        arrivalDialogTitle: 'هل استلمت الطلب؟',
+        arrivalDialogSubtitle: 'أخبرينا ما إذا كنتِ قد استلمتِ طردكِ من {store}.',
+        arrivalReceivedBtn: 'نعم، استلمت الطلب',
+        arrivalReceivedConfirmTitle: 'هل تؤكدين استلام الطلب؟',
+        arrivalReceivedConfirmDesc: 'سيؤدي التأكيد إلى انتقال الطلب للمرحلة ٣ (تم التسليم) وحفظه في المشتريات السابقة.',
+        arrivalReceivedConfirmAction: 'نعم، تأكيد الاستلام',
+        arrivalReceivedBackAction: 'رجوع',
+        arrivalNotReceivedBtn: 'لم أستلمه بعد',
+        arrivalNotReceivedMessage: 'لا يزال طلبكِ نشطاً. يمكنكِ التواصل مباشرة مع المتجر عبر بيانات الاتصال التالية.',
+        arrivalContactStoreLabel: 'التواصل مع المتجر',
+        arrivalStoreIdLabel: 'معرّف المتجر',
+        arrivalPhoneUnavailable: 'رقم هاتف المتجر غير متوفر حالياً. يرجى التواصل مع خدمة العملاء.',
+        arrivalEmailFallbackLabel: 'البريد الإلكتروني للمتجر',
+        arrivalDismissBtn: 'إغلاق',
+        arrivalReopenBtn: 'تأكيد الوصول',
+        arrivalErrorFallback: 'تعذر تحديث حالة الطلب حالياً. يرجى المحاولة مرة أخرى.',
       },
       discounts: 'الخصومات',
       deliveryFee: 'رسوم التوصيل',
@@ -2752,6 +3289,11 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       selectColor: 'اللون',
       selectSize: 'المقاس',
       material: 'الخامة',
+      materialComposition: 'تكوين الخامة',
+      productType: 'النوع',
+      soleMaterial: 'مادة النعل',
+      dimensions: 'الأبعاد',
+      discountOff: 'خصم',
       style: 'الأسلوب',
       length: 'الطول',
       inStock: 'متوفرة بالمخزون',
@@ -2881,7 +3423,36 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       dispatchOrderBtn: 'بدء التوصيل',
       deliverOrderBtn: 'تأكيد التسليم',
       recordCheckpointBtn: 'تحديث موقع المندوب',
+      etaInputLabel: 'موعد التوصيل المتوقع',
+      saveEtaBtn: 'تحديد الموعد',
       noStoreOrders: 'لا توجد طلبات مسجلة لهذا المتجر حالياً.',
+      manageRailBtn: 'إدارة Atelier Rail',
+      manageRailTitle: 'إدارة حامل الأزياء (Atelier Rail)',
+      manageRailSubtitle: 'اختاري القطع المرتبطة بكتالوج متجركِ، وأعيدي ترتيبها وانشريها على الواجهة.',
+      railPreviewTitle: 'معاينة الحامل المباشرة في المتجر',
+      railOrderListTitle: 'ترتيب القطع المعلّقة على الحامل',
+      railCatalogTitle: 'منتجات كتالوج المتجر',
+      addToRailBtn: 'إضافة إلى الحامل',
+      onRailBadge: 'مضاف للحامل',
+      removeFromRailBtn: 'إزالة من الحامل',
+      moveUpAria: 'تحريك القطعة للأعلى',
+      moveDownAria: 'تحريك القطعة للأسفل',
+      dragReorderHint: 'اسحبي الصفوف أو استخدمي الأسهم لإعادة ترتيب العرض على الحامل.',
+      enableItemLabel: 'ظاهرة على الحامل',
+      disableItemLabel: 'مخفية عن الحامل',
+      collectionTagLabel: 'تصنيف المجموعة',
+      tagNone: 'بدون تصنيف',
+      savePublishRailBtn: 'حفظ ونشر التعديلات',
+      cancelRailBtn: 'إلغاء',
+      railSavedToast: 'تم تحديث ونشر حامل الأزياء في واجهة متجركِ.',
+      railEmptyOwnerMsg: 'لا توجد قطع معلّقة حالياً. أضيفي قطعاً من الكتالوج أدناه.',
+      railSummaryCount: 'قطعة مفعّلة على الحامل',
+      editProductBtn: 'تعديل السعر / المخزون',
+      saveProductBtn: 'حفظ',
+      cancelEditBtn: 'إلغاء',
+      priceInputLabel: 'السعر',
+      stockInputLabel: 'المخزون',
+      switchStoreLabel: 'المتجر النشط',
     },
     adminDashboard: {
       title: 'لوحة تحكم الإدارة العامة',

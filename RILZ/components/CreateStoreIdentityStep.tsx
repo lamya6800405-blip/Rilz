@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
+import { AtelierProximityText } from './AtelierProximityText';
 import {
   AlertCircle,
   ArrowRight,
@@ -141,7 +142,7 @@ export function CreateStoreIdentityStep({
       <div className="lg:col-span-7 rounded-[28px] bg-[var(--color-surface)] border border-[var(--color-border)] p-6 sm:p-8 shadow-[var(--shadow-sm)] space-y-6">
         <div className="flex items-center justify-between gap-3 border-b border-[var(--color-border-subtle)] pb-4">
           <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[var(--color-text-primary)]">
-            {t.createStore.stepIdentity}
+            <AtelierProximityText>{t.createStore.stepIdentity}</AtelierProximityText>
           </h2>
         </div>
 

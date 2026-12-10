@@ -21,7 +21,16 @@ import {
   type CapturedProductCardHandle,
 } from '@/lib/capture-card-origin';
 import type { ProductCardOriginScope } from '@/lib/product-expansion';
-import { ATELIER_SPRING, computePointerTilt } from '@/lib/atelier-motion';
+import {
+  ATELIER_SPRING,
+  computePointerTilt,
+  getHeartWaveMotion,
+} from '@/lib/atelier-motion';
+import {
+  computeDiscountPercent,
+  getLocalizedProductMaterialSummary,
+  getProductTypeDescriptor,
+} from '@/lib/marketplace-taxonomy';
 import { Card } from '@/components/ui/card';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 
@@ -50,9 +59,13 @@ export function ProductCard({
 }: ProductCardProps) {
   const imageSrc = PRODUCT_IMAGES[product.imageKey];
   const hasAnyStock = getTotalAvailableProductStock(product) > 0;
+  const materialSummary = getLocalizedProductMaterialSummary(product, language);
+  const typeDescriptor = getProductTypeDescriptor(product.productTypeId);
+  const discountPercent = computeDiscountPercent(product.price, product.originalPrice);
   const cardShellRef = useRef<HTMLDivElement | null>(null);
   const imageContainerRef = useRef<HTMLDivElement | null>(null);
   const prefersReducedMotion = Boolean(useReducedMotion());
+  const heartWaveMotion = getHeartWaveMotion(prefersReducedMotion);
   const heartPopControls = useAnimationControls();
   const prevFavoriteRef = useRef<boolean>(isFavorite);
   const rippleSeqRef = useRef<number>(0);
@@ -69,13 +82,13 @@ export function ProductCard({
     prevFavoriteRef.current = isFavorite;
 
     if (!wasFavorite && isFavorite) {
-      if (!prefersReducedMotion) {
+      if (heartWaveMotion.enabled) {
         heartPopControls.start({
-          scale: [1, 1.24, 1],
+          scale: [1, 1.22, 1],
           transition: {
-            duration: 0.32,
-            times: [0, 0.45, 1],
-            ease: [0.16, 1, 0.3, 1],
+            duration: heartWaveMotion.popDurationSec,
+            times: [0, 0.42, 1],
+            ease: heartWaveMotion.ease,
           },
         });
         queueMicrotask(() => {
@@ -88,7 +101,13 @@ export function ProductCard({
         setActiveRippleId(null);
       });
     }
-  }, [isFavorite, prefersReducedMotion, heartPopControls]);
+  }, [
+    isFavorite,
+    heartWaveMotion.enabled,
+    heartWaveMotion.popDurationSec,
+    heartWaveMotion.ease,
+    heartPopControls,
+  ]);
 
   const openWithOrigin = (triggerEl?: HTMLElement | null) => {
     const captured = captureProductCardOrigin({
@@ -137,6 +156,87 @@ export function ProductCard({
           />
         )}
 
+        {/* Unhurried 980ms Luminous Red Radial Light Wave Originating From Top-Right Heart Out to Card Edges */}
+        <AnimatePresence>
+          {activeRippleId !== null && heartWaveMotion.enabled && (
+            <div
+              key={activeRippleId}
+              aria-hidden="true"
+              className="pointer-events-none select-none absolute inset-0 z-[25] rounded-[28px] overflow-hidden"
+            >
+              {/* 1. Primary expanding luminous crimson wave across photography & card edges */}
+              <motion.div
+                data-testid="heart-like-ripple"
+                data-product-id={product.id}
+                initial={heartWaveMotion.waveInitial}
+                animate={{
+                  scale: heartWaveMotion.waveAnimate.scale,
+                  opacity: [...heartWaveMotion.waveAnimate.opacity],
+                }}
+                exit={{ opacity: 0 }}
+                transition={{
+                  duration: heartWaveMotion.durationSec,
+                  ease: heartWaveMotion.ease,
+                  opacity: {
+                    duration: heartWaveMotion.durationSec,
+                    times: [...heartWaveMotion.waveOpacityTimes],
+                    ease: 'easeInOut',
+                  },
+                }}
+                onAnimationComplete={() => {
+                  setActiveRippleId((curr) => (curr === activeRippleId ? null : curr));
+                }}
+                style={{
+                  willChange: 'transform, opacity',
+                  background:
+                    'radial-gradient(circle, rgba(239, 68, 68, 0.38) 0%, rgba(239, 68, 68, 0.3) 20%, rgba(225, 29, 72, 0.22) 40%, rgba(239, 68, 68, 0.11) 60%, rgba(239, 68, 68, 0.035) 78%, rgba(239, 68, 68, 0.008) 90%, rgba(239, 68, 68, 0) 100%)',
+                }}
+                className="absolute top-[29px] end-[29px] -mt-16 -me-16 w-32 h-32 rounded-full origin-center"
+              />
+
+              {/* 2. Seamless soft ruby halo directly around the clicked heart */}
+              <motion.div
+                initial={{ scale: 0.4, opacity: 0 }}
+                animate={{ scale: 6.2, opacity: [0, 0.9, 0.45, 0] }}
+                exit={{ opacity: 0 }}
+                transition={{
+                  duration: heartWaveMotion.originBloomDurationSec,
+                  ease: heartWaveMotion.ease,
+                  opacity: {
+                    duration: heartWaveMotion.originBloomDurationSec,
+                    times: [0, 0.16, 0.56, 1],
+                    ease: 'easeInOut',
+                  },
+                }}
+                style={{
+                  willChange: 'transform, opacity',
+                  background:
+                    'radial-gradient(circle, rgba(239, 68, 68, 0.52) 0%, rgba(244, 63, 94, 0.24) 32%, rgba(239, 68, 68, 0.06) 62%, rgba(239, 68, 68, 0) 88%)',
+                }}
+                className="absolute top-[29px] end-[29px] -mt-9 -me-9 w-18 h-18 rounded-full origin-center"
+              />
+
+              {/* 3. Gentle perimeter border illumination as the wave meets the card's outer edges */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: [...heartWaveMotion.borderOpacityKeyframes] }}
+                exit={{ opacity: 0 }}
+                transition={{
+                  duration: heartWaveMotion.durationSec,
+                  times: [...heartWaveMotion.borderOpacityTimes],
+                  ease: 'easeInOut',
+                }}
+                style={{
+                  willChange: 'opacity',
+                  boxShadow:
+                    'inset 0 0 42px 8px rgba(239, 68, 68, 0.26), inset 0 0 0 1.5px rgba(239, 68, 68, 0.42)',
+                }}
+                className="absolute inset-0 rounded-[28px]"
+              />
+            </div>
+          )}
+        </AnimatePresence>
+
         {/* Product Image Container */}
         <div
           ref={imageContainerRef}
@@ -171,45 +271,6 @@ export function ProductCard({
               />
             )}
           </button>
-
-          {/* Edge-to-Edge 360ms GPU Heart Wave Originating From Floating Heart Icon */}
-          <AnimatePresence>
-            {activeRippleId !== null && (
-              <motion.div
-                key={activeRippleId}
-                aria-hidden="true"
-                data-testid="heart-like-ripple"
-                data-product-id={product.id}
-                initial={{ scale: 0.3, opacity: 0.95 }}
-                animate={{
-                  scale: 22,
-                  opacity: [0.95, 0.72, 0],
-                }}
-                exit={{ opacity: 0 }}
-                transition={{
-                  duration: 0.36,
-                  ease: [0.16, 1, 0.3, 1],
-                  opacity: {
-                    duration: 0.36,
-                    times: [0, 0.55, 1],
-                    ease: [0.16, 1, 0.3, 1],
-                  },
-                }}
-                onAnimationComplete={() => {
-                  setActiveRippleId((curr) => (curr === activeRippleId ? null : curr));
-                }}
-                style={{ willChange: 'transform, opacity' }}
-                className="pointer-events-none select-none absolute top-[29px] end-[29px] -mt-12 -me-12 w-24 h-24 z-10 flex items-center justify-center origin-center"
-              >
-                <Heart
-                  className="w-full h-full drop-shadow-[0_0_8px_rgba(239,68,68,0.5)]"
-                  stroke="#EF4444"
-                  fill="rgba(239, 68, 68, 0.28)"
-                  strokeWidth={1.6}
-                />
-              </motion.div>
-            )}
-          </AnimatePresence>
 
           <Tooltip>
             <TooltipTrigger
@@ -263,7 +324,8 @@ export function ProductCard({
           <div className="space-y-1">
             <div className="flex items-center justify-between gap-2 text-xs text-[var(--color-text-secondary)]">
               <span className="truncate font-medium">
-                {product.storeName} · {product.material[language]}
+                {product.storeName}
+                {typeDescriptor ? ` · ${typeDescriptor.shortLabel[language]}` : ''} · {materialSummary}
               </span>
               <span className="inline-flex items-center gap-1 font-semibold tabular-nums shrink-0">
                 <Star className="w-3.5 h-3.5 fill-[var(--color-brand-secondary)] text-[var(--color-text-accent)]" />
@@ -281,7 +343,7 @@ export function ProductCard({
           </div>
 
           <div className="flex items-center justify-between gap-2 pt-1">
-            <div className="flex items-baseline gap-2 tabular-nums">
+            <div className="flex flex-wrap items-baseline gap-1.5 tabular-nums">
               <span className="text-base font-bold text-[var(--color-text-primary)]">
                 {t.common.currency}
                 {product.price}
@@ -290,6 +352,11 @@ export function ProductCard({
                 <span className="text-xs line-through text-[var(--color-text-muted)]">
                   {t.common.currency}
                   {product.originalPrice}
+                </span>
+              )}
+              {discountPercent !== null && (
+                <span className="text-[11px] font-semibold text-[var(--color-text-accent)]">
+                  -{discountPercent}%
                 </span>
               )}
             </div>

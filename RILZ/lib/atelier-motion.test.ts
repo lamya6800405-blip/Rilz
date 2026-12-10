@@ -2,9 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ATELIER_EASE,
+  HEART_WAVE_DURATION_SEC,
   computePointerTilt,
   getAtelierRevealMotion,
   getAtelierToastTokens,
+  getHeartWaveMotion,
   getStaggerChildDelay,
 } from './atelier-motion.ts';
 
@@ -59,3 +61,19 @@ test('getAtelierToastTokens returns theme-matched luxury surfaces', () => {
   assert.equal(dark.background, '#2C2025');
   assert.equal(dark.accent, '#D99CAD');
 });
+
+test('getHeartWaveMotion uses unhurried 980ms duration and cubic-bezier(0.22, 1, 0.36, 1) curve', () => {
+  const spec = getHeartWaveMotion(false);
+  assert.equal(spec.enabled, true);
+  assert.equal(spec.durationSec, HEART_WAVE_DURATION_SEC);
+  assert.ok(spec.durationSec >= 0.85 && spec.durationSec <= 1.1);
+  assert.deepEqual(spec.ease, [0.22, 1, 0.36, 1]);
+  assert.equal(spec.waveAnimate.scale, 16.5);
+  assert.equal(spec.waveAnimate.opacity[spec.waveAnimate.opacity.length - 1], 0);
+  assert.equal(spec.borderOpacityKeyframes[spec.borderOpacityKeyframes.length - 1], 0);
+
+  const reduced = getHeartWaveMotion(true);
+  assert.equal(reduced.enabled, false);
+  assert.equal(reduced.durationSec, 0);
+});
+

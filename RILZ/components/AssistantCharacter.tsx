@@ -1,7 +1,17 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 import type { AssistantConfig, AssistantExpression, AssistantPosture } from '@/lib/types';
+import {
+  createDefaultMasaRigAnimState,
+  type MasaRigAnimState,
+} from '@/lib/masa-3d-state';
+
+const DynamicAssistantCharacter3D = dynamic(
+  () => import('./AssistantCharacter3D').then((m) => m.AssistantCharacter3D),
+  { ssr: false }
+);
 
 export interface AssistantTrackingRefs {
   torsoRef?: React.RefObject<SVGGElement | null>;
@@ -19,10 +29,84 @@ interface AssistantCharacterProps {
   pointAngleDeg?: number;
   reducedMotion?: boolean;
   trackingRefs?: AssistantTrackingRefs;
+  renderMode?: '3d' | '2d';
+  paused?: boolean;
+  spiralActive?: boolean;
+  animStateRef?: React.RefObject<MasaRigAnimState>;
+  onRendererReady?: (kind: 'three-webgl' | 'svg-fallback') => void;
   className?: string;
 }
 
-export function AssistantCharacter({
+export function AssistantCharacter(props: AssistantCharacterProps) {
+  const {
+    config,
+    expression = 'idle',
+    posture = 'standing',
+    size = 86,
+    facing = 'right',
+    pointAngleDeg = 0,
+    reducedMotion = false,
+    renderMode = '3d',
+    paused = false,
+    spiralActive = false,
+    animStateRef,
+    onRendererReady,
+    className = '',
+  } = props;
+
+  const [webglFailed, setWebglFailed] = useState(false);
+  const internalAnimRef = useRef<MasaRigAnimState>(createDefaultMasaRigAnimState());
+  const effectiveAnimRef = animStateRef ?? internalAnimRef;
+
+  useEffect(() => {
+    if (!animStateRef) {
+      const s = internalAnimRef.current;
+      s.expression = expression;
+      s.posture = posture;
+      s.facing = facing;
+      s.pointAngleDeg = pointAngleDeg;
+      s.reducedMotion = reducedMotion;
+    }
+  }, [animStateRef, expression, posture, facing, pointAngleDeg, reducedMotion]);
+
+  const handleRendererReady = useCallback(
+    (kind: 'three-webgl' | 'svg-fallback') => {
+      if (kind === 'svg-fallback') {
+        setWebglFailed(true);
+      }
+      onRendererReady?.(kind);
+    },
+    [onRendererReady]
+  );
+
+  useEffect(() => {
+    if (renderMode === '2d') {
+      onRendererReady?.('svg-fallback');
+    }
+  }, [renderMode, onRendererReady]);
+
+  if (renderMode === '2d' || webglFailed) {
+    return <AssistantCharacterFallback {...props} />;
+  }
+
+  return (
+    <DynamicAssistantCharacter3D
+      config={config}
+      size={size}
+      paused={paused}
+      expression={expression}
+      posture={posture}
+      facing={facing}
+      spiralActive={spiralActive}
+      reducedMotion={reducedMotion}
+      animStateRef={effectiveAnimRef}
+      onRendererReady={handleRendererReady}
+      className={className}
+    />
+  );
+}
+
+function AssistantCharacterFallback({
   config,
   expression = 'idle',
   posture = 'standing',

@@ -6,7 +6,6 @@ import {
   useMotionTemplate,
   useMotionValue,
   useReducedMotion,
-  useScroll,
   useSpring,
 } from 'motion/react';
 import {
@@ -18,27 +17,7 @@ import {
   getStaggerChildDelay,
 } from '@/lib/atelier-motion';
 import { cn } from '@/lib/utils';
-
-export function AtelierScrollProgress() {
-  const prefersReducedMotion = Boolean(useReducedMotion());
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 220,
-    damping: 32,
-    restDelta: 0.001,
-  });
-
-  return (
-    <motion.div
-      aria-hidden="true"
-      className={cn(
-        'fixed inset-x-0 top-0 z-50 h-[2.5px] origin-left pointer-events-none bg-gradient-to-r from-[var(--color-brand-secondary)] via-[var(--color-brand-accent)] to-[var(--color-brand-secondary)]',
-        prefersReducedMotion && 'opacity-0'
-      )}
-      style={prefersReducedMotion ? undefined : { scaleX }}
-    />
-  );
-}
+import { AtelierProximityText } from './AtelierProximityText';
 
 export function AtelierReveal({
   children,
@@ -89,7 +68,7 @@ export function AtelierSectionHeader({
           className="space-y-1"
         >
           <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[var(--color-text-primary)]">
-            {title}
+            <AtelierProximityText>{title}</AtelierProximityText>
           </h2>
           {subtitle && (
             <p className="text-sm text-[var(--color-text-muted)] max-w-2xl">
